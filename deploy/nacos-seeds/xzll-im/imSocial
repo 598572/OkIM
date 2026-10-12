@@ -1,0 +1,75 @@
+# OkIM 开源部署种子——由 deploy/tools/make-okim-nacos-configs.py 从 Nacos 导出转换而来。
+# 凭据全部为 ${OKIM_*:默认值} 占位符，默认值与 deploy/env.example 一致；
+# 改密码只需改 .env 一处（compose 会把同一变量注入基础设施与服务）。
+# 手工编辑本文件会被下次生成覆盖；环境差异请改 deploy/env.example。
+
+server:
+    port: 8086
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 20MB
+  datasource:
+    url: jdbc:mysql://${global.host_mysql}:3306/xzll_im_db_0?useSSL=false&useUnicode=true&characterEncoding=UTF-8&allowPublicKeyRetrieval=true&autoReconnect=true
+    username: root
+    password: ${OKIM_MYSQL_PASSWORD:okimLab123}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      validation-query: SELECT 1 FROM DUAL
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+
+  data:
+    redis:
+      database: 0
+      host: ${global.host_redis}
+      port: 6379
+      password: ${OKIM_REDIS_PASSWORD:}
+      timeout: 10000
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+  druid:
+    filters:
+      stat: true
+      wall: true
+      log4j: true
+    max-active: 20
+    initial-size: 1
+    max-wait: 60000
+    min-idle: 1
+    time-between-eviction-runs-millis: 60000
+    min-evictable-idle-time-millis: 300000
+    validation-query: SELECT 1 FROM DUAL
+    test-while-idle: true
+    test-on-borrow: false
+    test-on-return: false
+    pool-prepared-statements: true
+    max-open-prepared-statements: 20
+
+# mybatis-plus 是顶级配置，不在 spring 下面
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.xzll.social.entity.mysql
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+
+minio:
+  endpoint: http://${global.host_minio}:9000
+  accessKey: ${OKIM_MINIO_USER:okimminio}
+  secretKey: ${OKIM_MINIO_PASSWORD:okimminio123}
+  bucketName: imdata
+
+

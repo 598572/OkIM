@@ -1,0 +1,240 @@
+# OkIM 开源部署种子——由 deploy/tools/make-okim-nacos-configs.py 从 Nacos 导出转换而来。
+# 凭据全部为 ${OKIM_*:默认值} 占位符，默认值与 deploy/env.example 一致；
+# 改密码只需改 .env 一处（compose 会把同一变量注入基础设施与服务）。
+# 手工编辑本文件会被下次生成覆盖；环境差异请改 deploy/env.example。
+
+spring:
+  main:
+    web-application-type: none
+  data:
+    redis:
+      # redis数据库索引(默认为0)，我们使用索引为3的数据库，避免和其他数据库冲突
+      database: 0
+      # redis服务器地址（默认为localhost）
+      host: ${global.host_redis}
+      # redis端口（默认为6379）
+      port: 6379
+      # redis访问密码（默认为空）
+      # redis连接超时时间（单位毫秒）
+      timeout: 10000
+      password: ${OKIM_REDIS_PASSWORD:}
+      # redis连接池配置
+      lettuce:
+        pool:
+          # 最大可用连接数（默认为8，负数表示无限）
+          max-active: 64 # ch08压力：8→64（路由/状态/重试队列热路径）
+          # 最大空闲连接数（默认为8，负数表示无限）
+          max-idle: 32
+          # 最小空闲连接数（默认为0，该值只有为正数才有用）
+          min-idle: 8
+          # 从连接池中获取连接最大等待时间（默认为-1，单位为毫秒，负数表示无限）
+
+# MyBatis配置
+mybatis:
+  # 搜索指定包
+  typeAliasesPackage: com.xzll.*.mapper
+
+
+
+im:
+  connect:
+    ack:
+      early-ack-enabled: true
+  netty:
+    # ============= 基础Netty配置 =============
+    nettyPort: 10001
+    prometheusPort: 10000
+    soBackLog: 65535
+    # 生产环境建议改为false
+    debug: false  
+
+    # ==================== 线程配置 ====================
+     # 0=自动，或指定具体数值如 2
+    bossThreads: 0    
+    #  0=自动，或指定具体数值如 32     
+    workerThreads: 0  
+    
+    # ==================== 缓冲区配置（高QPS关键） ====================
+    # 32KB，平衡点
+    socketBufferSize: 32768           
+    # 32KB
+    writeBufferLowWaterMark: 32768    
+    # 128KB
+    writeBufferHighWaterMark: 131072  
+
+
+    # ==================== 压缩开关 ====================
+    # 高QPS建议关闭
+    enableCompression: false  
+
+    # 服务端检测周期
+    idleStateCheckInterval: 30  
+
+
+    # ============================================================
+    # 心跳超时时间（秒）- 建议值：30秒
+    # ============================================================
+    # 说明：
+    # - 客户端需要在这个时间内发送心跳，否则连接会被标记为超时
+    # - 如果连续超时达到 maxHeartbeatFailures 次，服务端会关闭连接
+    # 
+    # 调优建议：
+    # - 网络稳定环境：30-60秒
+    # - 不稳定环境：15-30秒
+    # - 实时性要求高：10-15秒
+    # 
+    # 注意事项：
+    # - 不建议设置过小（<10秒），会增加服务器负担
+    # - 不建议设置过大（>120秒），客户端断线检测会很慢
+    # ============================================================
+    heartBeatTime: 45  
+    # ============================================================
+    # 最大心跳失败次数 - 建议值：3次
+    # ============================================================
+    # 说明：
+    # - 连续心跳超时达到这个次数后，服务端会主动关闭连接
+    # - 总超时时间 = heartBeatTime × maxHeartbeatFailures
+    # 
+    # 计算示例：
+    # - heartBeatTime: 30秒, maxHeartbeatFailures: 3
+    #   → 客户端断网后，90秒内会被服务端踢下线
+    # 
+    # 调优建议：
+    # - 网络稳定环境：2-3次（快速检测断线）
+    # - 不稳定环境：3-5次（避免误踢）
+    # ============================================================
+    maxHeartbeatFailures: 3
+    # ============================================================
+    # 主动心跳发送间隔（秒）- 建议值：25秒
+    # ============================================================
+    # 说明：
+    # - 服务端主动向客户端发送 Ping 的间隔
+    # - 用于检测连接是否仍然活跃（双向心跳）
+    # 
+    # 调优建议：
+    # - 应该小于 heartBeatTime（建议为 heartBeatTime - 5秒）
+    # - 例如：heartBeatTime=30，则 activeHeartbeatInterval=25
+    # 
+    # 工作原理：
+    # - 客户端发送心跳 → 更新 lastReadTime
+    # - 服务端主动 Ping → 客户端回复 Pong → 更新 lastReadTime
+    # - 如果客户端长时间不发送心跳，服务端会主动发送 Ping
+    # ============================================================
+    activeHeartbeatInterval: 25
+    
+    # ============= 新增：安全防护配置 =============
+    security:
+      # 单个IP最大连接数（防止单点攻击）
+      # max-connections-per-ip: 1000
+      max-connections-per-ip: 1000000
+      # 全局最大连接数（根据服务器性能调整）
+      # max-total-connections: 10000
+      max-total-connections: 100000000
+      # 单IP每分钟最大新连接数（防止频繁连接攻击）
+      # max-connections-per-minute: 60000
+      max-connections-per-minute: 600000000
+    
+    # ============= 新增：流量控制配置 =============
+    flow-control:
+      # 单用户每秒最大消息数
+      # max-messages-per-second: 10
+      max-messages-per-second: 100000
+      # 单条消息最大字节数 (8KB)
+      # max-message-size: 8192
+      max-message-size: 8192000
+      # 单用户每秒最大字节数 (100KB)
+      # max-bytes-per-second: 102400
+      max-bytes-per-second: 102400000
+    
+    # ============= 新增：认证安全配置 =============
+    auth:
+      # 是否启用认证（生产环境务必设为true）
+      enabled: false
+      # 是否检查Token过期时间
+      token-expire-check: false
+      # 认证失败最大次数（超过后锁定IP）
+      max-auth-failures: 5
+      # IP锁定时长（分钟）
+      lockout-duration-minutes: 30
+
+  rocket:
+    # 公司mq地址 虚拟机1
+    #serverAddr: (内网地址已脱敏):9876
+    #家里mq地址 虚拟机2
+    # serverAddr: ${global.host_mysql}:9876,${global.host_rocketmq}:9876,${global.host_rocketmq}:9876
+    serverAddr: ${global.host_rocketmq}:9876
+
+    producer:
+      producerGroupName: ImProducerGroup
+      # 最大消息大小，单位为字节
+      maxMessageSize: 262144 
+      # 发送消息的超时时间，单位为毫秒
+      sendMsgTimeout: 3000 
+       # 消息发送失败重试次数
+      retryTimesWhenSendFailed: 1
+      # ch08 §12.17：入口 MQ 微批量——同队列攒批同步发送，SEND_OK=整批确认；
+      # enabled=false 或缓冲满时自动回退逐条直发，行为与旧版一致
+      ingressBatchEnabled: true
+      ingressBatchWindowMs: 5
+      ingressBatchMaxSize: 200
+      ingressBatchBufferCap: 4096
+    consumer:
+      consumerGroupName: ImConsumer
+      # 消费线程池最小线程数
+      consumeThreadMin: 32 
+      # 消费线程池最大线程数
+      consumeThreadMax: 64 
+      # 最大重试消费次数
+      maxReconsumeTimes: 5 
+      # 一次消费的消息数量
+      consumeMessageBatchMaxSize: 1 
+      # 消息消费超时时间，单位为分钟 
+      consumeTimeout: 15 
+  redisson:
+    pool:
+      max-active: 256 # ch08压力：100→256——v10实测10K/s下数百线程挤100连接排队，条带任务RT被打到30ms+
+      max-idle: 32
+      min-idle: 8
+  msg:
+    c2cMsgConfig:
+     #用户上线后 推送的离线消息数量,从0 开始 配置的9 其实就是取10个最新离线消息推。
+      pushOfflineMsgCount: 9 
+    groupMsgConfig: 
+    # 群聊人数控制 最大1000
+      groupMaxUserCount: 1000  
+
+
+
+
+
+grpc:
+  server:
+    port: 9091
+    max-inbound-message-size: 1048576
+    max-inbound-metadata-size: 8192
+    keep-alive-time: 30
+    keep-alive-timeout: 5
+    permit-keep-alive-without-calls: true
+  client:
+    default-port: 9091
+    connect-timeout: 10
+    keep-alive-time: 30
+    keep-alive-timeout: 5
+    max-inbound-message-size: 1048576
+    permit-keep-alive-without-calls: true
+
+
+
+
+
+im-server:
+  c2c:
+    retry:
+      enabled: true
+      max-retries: 3
+      delays: 5,15,40 # ch08压力：2,5,20→5,15,40——v12实测DelP99=152ms全绿但dup 1.38%，首次重推给dack删除留足窗口
+      batch-size: 2000 # ch08压力：10000→2000——v10/v11实测滞留时扫描器满速重登记(zadd风暴+连接饥饿)，限流到2K/s断正反馈
+      # 定时任务扫描间隔（毫秒），默认1000ms（1秒）
+      scan-interval: 10000  
+
+

@@ -1,0 +1,331 @@
+# OkIM 开源部署种子——由 deploy/tools/make-okim-nacos-configs.py 从 Nacos 导出转换而来。
+# 凭据全部为 ${OKIM_*:默认值} 占位符，默认值与 deploy/env.example 一致；
+# 改密码只需改 .env 一处（compose 会把同一变量注入基础设施与服务）。
+# 手工编辑本文件会被下次生成覆盖；环境差异请改 deploy/env.example。
+
+server:
+  port: 8083
+  # servlet:
+  #   context-path: /business
+
+    
+
+spring:
+  # servlet:
+  #   multipart:
+  #     max-file-size: 200MB
+  #     max-request-size: 200MB
+  datasource:
+    url: jdbc:mysql://${global.host_mysql}:3306/xzll_im_db_0?useSSL=false&useUnicode=true&characterEncoding=UTF-8&allowPublicKeyRetrieval=true&autoReconnect=true
+    username: root
+    password: ${OKIM_MYSQL_PASSWORD:okimLab123}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      validation-query: SELECT 1 FROM DUAL
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+  # shardingsphere:
+  #   mode:
+  #     # 暂时单机模式
+  #     type: Standalone
+  #   # 没有进行分库分表的表，走这个数据源
+  #   default-data-source-name: ds0
+  #   props:
+  #     sql:
+  #       show: true
+  #   datasource:
+  #     # 定义数据源名称
+  #     names: ds0, ds1
+  #     # 数据源1 (内网地址已脱敏) (内网地址已脱敏)
+  #     ds0:
+  #       type: com.alibaba.druid.pool.DruidDataSource
+  #       driver-class-name: com.mysql.cj.jdbc.Driver
+  #       url: jdbc:mysql://${global.host_mysql}:3306/xzll_im_db_0?useSSL=false&useUnicode=true&characterEncoding=UTF-8&allowPublicKeyRetrieval=true&autoReconnect=true
+  #       username: root
+  #       # vm06 是 ${OKIM_MYSQL_PASSWORD:okimLab123}
+  #       password: ${OKIM_MYSQL_PASSWORD:okimLab123}
+  #     # 数据源2
+  #     ds1:
+  #       type: com.alibaba.druid.pool.DruidDataSource
+  #       driver-class-name: com.mysql.cj.jdbc.Driver
+  #       url: jdbc:mysql://${global.host_rocketmq}:3306/xzll_im_db_1?useSSL=false&useUnicode=true&characterEncoding=UTF-8&allowPublicKeyRetrieval=true&autoReconnect=true
+  #       username: root
+  #       password: ${OKIM_MYSQL_PASSWORD:okimLab123}
+  #   rules: 
+  #     sharding:
+  #       tables:
+  #         # 对消息记录表（im_c2c_msg_record）进行分库分表（根据会话id分为两个库，每个库10张表）
+  #         im_c2c_msg_record:
+  #           actual-data-nodes: ds${0..1}.im_c2c_msg_record_${0..9}
+  #           # 分表策略  ，分片策略由 （分片键+分片算法） 组成 ！
+  #           table-strategy:
+  #             standard:
+  #               # 分片键
+  #               sharding-column: msg_id
+  #               # 分片策略
+  #               sharding-algorithm-name: im_c2c_msg_record_limit_table_algorithm
+  #           # 分库策略    
+  #           database-strategy:       
+  #             standard:
+  #               sharding-column: chat_id
+  #               sharding-algorithm-name: im_c2c_msg_record_limit_db_algorithm
+  #           keyGenerator:
+  #             column: id
+  #             # 分库分表后，id自增的话将会重复，所以这里最好是全局唯一的，比如雪花算法或者uuid等等
+  #             type: SNOWFLAKE
+  #       # 分片算法配置
+  #       sharding-algorithms:
+  #         # 消息记录表（水平分表的算法）
+  #         im_c2c_msg_record_limit_table_algorithm: 
+  #           # 分片算法类型
+  #           type: INLINE 
+  #           props:
+  #             algorithm-expression: im_c2c_msg_record_${Math.abs(msg_id.hashCode()) % 10} 
+  #         # 消息记录表（水平分库的算法）
+  #         im_c2c_msg_record_limit_db_algorithm: 
+  #           type: INLINE 
+  #           props:
+  #             algorithm-expression: ds${Math.abs(chat_id.hashCode()) % 2} 
+
+  # main:
+    #allow-circular-references: true   是否允许循环依赖配置 
+
+  # redis:
+  #   # 哨兵连接方式
+  #   sentinel:
+  #     # redis主节点名称
+  #     master: hzz_redis_master
+  #     # 将本地端口映射到远程redis哨兵端口
+  #     nodes: ${vm06}:26379,${vm07}:36379,${vm08}:46379
+  #   # password: 
+  #   lettuce:
+  #     pool:
+  #       max-active: 8
+  #       max-idle: 8
+  #       min-idle: 0
+  #       max-wait: 10000ms
+
+
+  data:
+    redis:  # 新前缀
+      database: 0
+      host: ${global.host_redis}
+      port: 6379
+      password: ${OKIM_REDIS_PASSWORD:}
+      timeout: 10000
+      lettuce:
+        pool:
+          max-active: 64 # ch08压力：8→64（群已读水位等RedisTemplate热路径）
+          max-idle: 32
+          min-idle: 8
+
+  # redis数据库索引(默认为0)，我们使用索引为3的数据库，避免和其他数据库冲突
+  # redis:
+  #   database: 0
+  #   # redis服务器地址（默认为localhost）
+  #   host: ${global.host_rocketmq}
+  #   # redis端口（默认为6379）
+  #   port: 6379
+  #   password: ${OKIM_REDIS_PASSWORD:}
+  #   # redis访问密码（默认为空）
+  #   # password: 
+  #   # redis连接超时时间（单位毫秒）
+  #   timeout: 10000
+  #   # redis连接池配置
+  #   pool:
+  #     # 最大可用连接数（默认为8，负数表示无限）
+  #     max-active: 8
+  #     # 最大空闲连接数（默认为8，负数表示无限）
+  #     max-idle: 8
+  #     # 最小空闲连接数（默认为0，该值只有为正数才有用）
+  #     min-idle: 0
+  #     #从连接池中获取连接最大等待时间（默认为-1，单位为毫秒，负数表示无限）
+  druid:
+    filters:
+      stat: true
+      wall: true
+      log4j: true
+    max-active: 20
+    initial-size: 1
+    max-wait: 60000
+    min-idle: 1
+    time-between-eviction-runs-millis: 60000
+    min-evictable-idle-time-millis: 300000
+    validation-query: SELECT 1 FROM DUAL
+    test-while-idle: true
+    test-on-borrow: false
+    test-on-return: false
+    pool-prepared-statements: true
+    max-open-prepared-statements: 20
+  
+  # elasticsearch:
+  #   rest:
+  #     uris: http://${hw120}:9200
+
+# MyBatis配置
+mybatis:
+  # 搜索指定包
+  typeAliasesPackage: com.xzll.*.mapper
+
+im:
+  connect:
+    ack:
+      early-ack-enabled: true
+  business:
+    datasync:
+      enabled: false # v44：压测关闭 ES 同步旁路（broker 写负载减半）；产品环境默认 true
+    chatlist:
+      coalesce-enabled: true
+      coalesce-window-ms: 300
+      coalesce-buffer-cap: 65536
+  rocket:
+
+    # 公司mq地址 虚拟机1
+    #serverAddr: (内网地址已脱敏):9876
+    #家里mq地址 虚拟机2
+    # serverAddr: ${global.host_mysql}:9876
+    serverAddr: ${global.host_rocketmq}:9876
+
+
+    producer:
+      producerGroupName: ImProducerGroup
+      maxMessageSize: 4194304 # 最大消息大小，单位为字节 4mb
+      sendMsgTimeout: 3000 # 发送消息的超时时间，单位为毫秒
+      retryTimesWhenSendFailed: 3 # 消息发送失败重试次数
+    consumer:
+      consumerGroupName: ImConsumer
+      consumeThreadMin: 160 # v48：96线程全忙（每消息=插入+dack更新，Mongo并发延迟放大），提升消费并发度 # 消费线程池最小线程数（ch08 §12.21：单机化后 64→96，IO 等待型）
+      consumeThreadMax: 160 # 消费线程池最大线程数（ch08 §12.21：单机化后 64→96）
+      maxReconsumeTimes: 5 # 最大重试消费次数
+      consumeMessageBatchMaxSize: 200 # v28：回退 500→200（批量 500 实测负收益：并发被每队列在飞上限锁死）
+      pullBatchSize: 128 # v39：8队列×pullRTT(~30ms)×32≈8.5K/s 交付上限；真插入+异步gRPC+路由缓存后大批量摊薄成立（v28回退理由随假插入失效）
+      pullThresholdForQueue: 5000 # v22d：保留（小批量下同样放大并发）
+      consumeConcurrentlyMaxSpan: 10000 # v22d：2000→10000 同步放大防流控
+      consumeTimeout: 15 # 消息消费超时时间，单位为分钟
+  redisson:
+    pool:
+      max-active: 100 # ch08压力：修复Redisson错读lettuce 8连接问题（Lua元数据/水位/用户状态全走Redisson）
+      max-idle: 32
+      min-idle: 8
+  mongodb:
+    uri: mongodb://${global.host_mongo}:27017/im_message
+    database: im_message
+    connectTimeout: 10000
+    readTimeout: 10000
+    minPoolSize: 5
+    maxPoolSize: 100 # ch08压力：50→100，与64消费线程保持余量
+
+  # ES 同步开关（默认关闭）
+  elasticsearch:
+    syncEnabled: false
+    uris:
+      - http://localhost:9200
+
+  # elasticsearch:
+  #   # 支持集群配置
+  #   uris:
+  #     # 公司es地址 虚拟机1
+  #     - http://${hw120}:9200
+      
+  #     # 家里es地址 虚拟机2
+  #     # - http://(内网地址已脱敏):9200
+
+  # elasticsearch:
+  #   uris: 
+  #     - http://${global.host_rocketmq}:9200
+
+timeOutConfig: 543332
+
+
+management:
+  health:
+    elasticsearch:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+
+
+
+# hbase:
+#   # 是否启用hbase 因为在本机（本机和服务器不在局域网时）启动时，连不上hbase 所以有了这个配置，当为false时，不连hbase
+#   enabled: false
+#   zookeeper:
+#     quorum: ${global.host_mysql}:2181,${global.host_rocketmq}:2181,${global.host_rocketmq}:2181
+#     # property:
+#     #   clientPort: 2181
+#   master: ${global.host_mysql}:16000
+#   client:
+#     operation:
+#       timeout: 60000
+#     scanner:
+#       timeout:
+#         period: 60000
+#     retries:
+#       number: 3
+
+
+
+
+
+
+grpc:
+  client:
+    default-port: 9091
+    connect-timeout: 10
+    keep-alive-time: 30
+    keep-alive-timeout: 5
+    max-inbound-message-size: 1048576
+    permit-keep-alive-without-calls: true
+
+
+im-server:
+  ack:
+    # 启用极简ACK
+    use-lite-ack: true  
+    retry:
+      enabled: true
+      max-retries: 3
+      delays: 5,30,300
+      alert:
+        enabled: false  
+      test:
+        fail-rate: 0
+
+
+minio:
+  endpoint: http://${global.host_minio}:9000
+  accessKey: ${OKIM_MINIO_USER:okimminio}
+  secretKey: ${OKIM_MINIO_PASSWORD:okimminio123}
+  bucketName: imdata
+  file:
+    upload:
+      base-url: http://${global.host_entry}:8090/im-business/api/file/
+      avatar:
+         # 5MB
+        max-size: 5242880 
+      chat:
+      # 20MB
+        max-size: 20971520 
+
+livekit:
+  apiKey: devkey
+  apiSecret: XODPe2EnPC+5Bek8c7jAt1OOUTck/7fR/bQMtPyGuz4=
+  wsUrl: ws://127.0.0.1:7880
+  
+mobpush:
+  enabled: false
+  appKey: 3ca61dca19ed5
+  appSecret: 089e518f2d472e3ee414fa7979dd0038
+  production: false

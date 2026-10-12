@@ -1,0 +1,112 @@
+# OkIM 开源部署种子——由 deploy/tools/make-okim-nacos-configs.py 从 Nacos 导出转换而来。
+# 凭据全部为 ${OKIM_*:默认值} 占位符，默认值与 deploy/env.example 一致；
+# 改密码只需改 .env 一处（compose 会把同一变量注入基础设施与服务）。
+# 手工编辑本文件会被下次生成覆盖；环境差异请改 deploy/env.example。
+
+server:
+  port: 8081
+  
+spring:
+  main:
+    web-application-type: reactive
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: 'http://okim-auth:18082/rsa/publicKey' #配置RSA的公钥访问地址
+          
+  cloud:
+    gateway:
+      routes: #配置路由规则
+        - id: im-business-route
+          uri: lb://imBusiness
+          predicates:
+            - Path=/im-business/**
+          filters:
+            - StripPrefix=1
+
+        - id: im-auth-route
+          uri: lb://imAuth
+          predicates:
+            - Path=/im-auth/**
+          filters:
+            - StripPrefix=1
+        - id: im-social-route
+          uri: lb://imSocial
+          predicates:
+            - Path=/im-social/**
+          filters:
+            - StripPrefix=1
+
+            # - name: CustomResponseFilterFactory
+              # args:
+              #   in-class: 'java.lang.String'
+              #   out-class: 'java.lang.String'
+            # - name: RewriteResponseGatewayFilter
+      discovery:
+        locator:
+          enabled: true #开启从注册中心动态创建路由的功能
+          lower-case-service-id: true #使用小写服务名，默认是大写
+  data:
+    redis:
+      # redis数据库索引(默认为0)，我们使用索引为3的数据库，避免和其他数据库冲突
+      database: 0
+      # redis服务器地址（默认为localhost）
+      host: ${global.host_redis}
+      # redis端口（默认为6379）
+      port: 6379
+      password: ${OKIM_REDIS_PASSWORD:}
+      # redis访问密码（默认为空）
+      # redis连接超时时间（单位毫秒）
+      timeout: 10000
+      # redis连接池配置
+      pool:
+        # 最大可用连接数（默认为8，负数表示无限）
+        max-active: 8
+        # 最大空闲连接数（默认为8，负数表示无限）
+        max-idle: 8
+        # 最小空闲连接数（默认为0，该值只有为正数才有用）
+        min-idle: 0
+        # 从连接池中获取连接最大等待时间（默认为-1，单位为毫秒，负数表示无限）
+
+  # datasource 数据源配置内容，对应 DataSourceProperties 配置属性类
+  datasource:
+    url: jdbc:mysql://${global.host_mysql}:3306/xzll_im_db_0?useSSL=false&useUnicode=true&characterEncoding=UTF-8&allowPublicKeyRetrieval=true&autoReconnect=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root 
+    password: ${OKIM_MYSQL_PASSWORD:okimLab123}
+  # main:
+    #allow-circular-references: true   是否允许循环依赖配置 
+
+im:
+  ignore:
+    urls: #配置白名单路径
+      - "/actuator/**"
+      - "/im-auth/oauth/token"
+      - "/im-auth/oauth/validate"
+      - "/im-auth/oauth/refresh"
+      - "/im-auth/user/register"
+      - "/im-business/api/file/image/**"
+      - "/im-business/api/file/s/**"
+      - "/im-auth/verify/**"
+  need-add-server:
+    urls: 
+      - /im-auth/oauth/token
+
+auth:
+  enablePermissionCheck: false
+      
+timeOutConfig: 11122222121
+
+management:
+  health:
+    elasticsearch:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true

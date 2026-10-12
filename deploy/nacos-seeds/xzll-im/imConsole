@@ -1,0 +1,111 @@
+# OkIM 开源部署种子——由 deploy/tools/make-okim-nacos-configs.py 从 Nacos 导出转换而来。
+# 凭据全部为 ${OKIM_*:默认值} 占位符，默认值与 deploy/env.example 一致；
+# 改密码只需改 .env 一处（compose 会把同一变量注入基础设施与服务）。
+# 手工编辑本文件会被下次生成覆盖；环境差异请改 deploy/env.example。
+
+server:
+  port: 8084
+
+spring:
+  # datasource 数据源配置内容，对应 DataSourceProperties 配置属性类
+  datasource:
+    url: jdbc:mysql://${global.host_mysql}:3306/xzll_im_db_0?useSSL=false&useUnicode=true&characterEncoding=UTF-8&allowPublicKeyRetrieval=true&autoReconnect=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root 
+    password: ${OKIM_MYSQL_PASSWORD:okimLab123}
+  # main:
+    #allow-circular-references: true   是否允许循环依赖配置 
+  data:
+    redis:
+      # redis数据库索引(默认为0)，我们使用索引为3的数据库，避免和其他数据库冲突
+      database: 0
+      # redis服务器地址（默认为localhost）
+      host: ${global.host_redis}
+      # redis端口（默认为6379）
+      port: 6379
+      # redis访问密码（默认为空）
+      # redis连接超时时间（单位毫秒）
+      timeout: 10000
+      password: ${OKIM_REDIS_PASSWORD:}
+      # redis连接池配置
+      pool:
+        # 最大可用连接数（默认为8，负数表示无限）
+        max-active: 8
+        # 最大空闲连接数（默认为8，负数表示无限）
+        max-idle: 8
+        # 最小空闲连接数（默认为0，该值只有为正数才有用）
+        min-idle: 0
+        # 从连接池中获取连接最大等待时间（默认为-1，单位为毫秒，负数表示无限）
+
+  # redis:
+  #   # 哨兵连接方式
+  #   sentinel:
+  #     # redis主节点名称
+  #     master: hzz_redis_master
+  #     # 将本地端口映射到远程redis哨兵端口
+  #     nodes: ${vm06}:26379,${vm07}:36379,${vm08}:46379
+  #   # password: 
+  #   lettuce:
+  #     pool:
+  #       max-active: 8
+  #       max-idle: 8
+  #       min-idle: 0
+  #       max-wait: 10000ms
+
+# MyBatis配置
+mybatis:
+  # 搜索指定包
+  typeAliasesPackage: com.xzll.*.mapper
+
+timeOutConfig: 998
+
+
+
+
+
+
+
+
+hbase:
+  # 是否启用hbase 因为在本机（本机和服务器不在局域网时）启动时，连不上hbase 所以有了这个配置，当为false时，不连hbase
+  enabled: true
+  zookeeper:
+    quorum: ${global.host_mysql}:2181,${global.host_rocketmq}:2181,${global.host_rocketmq}:2181
+    # property:
+    #   clientPort: 2181
+  master: ${global.host_mysql}:16000
+  client:
+    operation:
+      timeout: 60000
+    scanner:
+      timeout:
+        period: 60000
+    retries:
+      number: 3
+
+
+
+# JWT配置
+jwt:
+  secret: xzll-im-jwt-secret-key-2024-admin-console-authentication 
+  expiration: 604800000
+
+
+im:
+  # elasticsearch:
+  #   uris: 
+  #     - http://${global.host_rocketmq}:9200
+  mongodb:
+    uri: mongodb://${global.host_mongo}:27017/im_message
+    database: im_message
+    connectTimeout: 10000
+    readTimeout: 10000
+    minPoolSize: 5
+    maxPoolSize: 50
+
+# ES 同步开关（默认关闭）
+  elasticsearch:
+    syncEnabled: false
+    sync-enabled: false
+    uris:
+      - http://localhost:9200

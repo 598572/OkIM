@@ -1,0 +1,39 @@
+# OkIM 开源部署种子——由 deploy/tools/make-okim-nacos-configs.py 从 Nacos 导出转换而来。
+# 凭据全部为 ${OKIM_*:默认值} 占位符，默认值与 deploy/env.example 一致；
+# 改密码只需改 .env 一处（compose 会把同一变量注入基础设施与服务）。
+# 手工编辑本文件会被下次生成覆盖；环境差异请改 deploy/env.example。
+
+server:
+  port: 8085
+
+im:
+  elasticsearch:
+    uris: 
+      - http://${global.host_rocketmq}:9200
+
+# RocketMQ 配置 - 与你的 Nacos 配置保持一致
+rocketmq:
+  # 命名服务器地址
+  name-server: ${global.host_rocketmq}:9876
+  
+  
+  # 消费者配置
+  consumer:
+    group: im-data-sync-consumer-group
+    # 批量消费配置
+    consume-message-batch-max-size: 100
+    # 消费线程配置
+    consume-thread-min: 1
+    consume-thread-max: 20
+    # 重试配置
+    max-reconsume-times: 3
+    # 消费超时
+    consume-timeout: 30000
+    # 消费起始位置
+    consume-from-where: CONSUME_FROM_LAST_OFFSET
+    # 批量消费间隔
+    consume-message-batch-max-size-interval: 1000
+    # 是否启用批量消费
+    batch-enabled: true
+
+

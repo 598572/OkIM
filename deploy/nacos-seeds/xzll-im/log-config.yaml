@@ -1,0 +1,16 @@
+# OkIM 开源部署种子——由 deploy/tools/make-okim-nacos-configs.py 从 Nacos 导出转换而来。
+# 凭据全部为 ${OKIM_*:默认值} 占位符，默认值与 deploy/env.example 一致；
+# 改密码只需改 .env 一处（compose 会把同一变量注入基础设施与服务）。
+# 手工编辑本文件会被下次生成覆盖；环境差异请改 deploy/env.example。
+
+
+# 全局日志配置，作用于每一个服务
+logging:
+  level:
+    root: INFO
+    com.xzll.connect: INFO
+    com.xzll.gateway: INFO
+    com.xzll.datasync: INFO
+    com.xzll.console: INFO
+    com.xzll.business: INFO
+    com.xzll.auth: INFO

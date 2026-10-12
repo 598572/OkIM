@@ -1,0 +1,10 @@
+# OkIM 全局主机变量——容器名由 Docker 内嵌 DNS 解析，不出 okim 网络。
+# host_entry 是下发给客户端的可达入口：部署后请在 .env 里设 OKIM_HOST_IP 为本机局域网 IP。
+
+global:
+  host_mysql: okim-mysql
+  host_redis: okim-redis
+  host_mongo: okim-mongo
+  host_rocketmq: okim-rmqnamesrv
+  host_minio: okim-minio
+  host_entry: ${OKIM_HOST_IP:127.0.0.1}

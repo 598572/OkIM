@@ -1,0 +1,117 @@
+# OkIM 开源部署种子——由 deploy/tools/make-okim-nacos-configs.py 从 Nacos 导出转换而来。
+# 凭据全部为 ${OKIM_*:默认值} 占位符，默认值与 deploy/env.example 一致；
+# 改密码只需改 .env 一处（compose 会把同一变量注入基础设施与服务）。
+# 手工编辑本文件会被下次生成覆盖；环境差异请改 deploy/env.example。
+
+server:
+  port: 18082
+  # servlet:
+    # context-path: /auth
+
+spring:
+  # datasource 数据源配置内容，对应 DataSourceProperties 配置属性类
+  datasource:
+    hikari:
+      maximum-pool-size: 100 # v70：登录风暴扩容（默认 10 是登录吞吐 ~48/s 的元凶）
+      minimum-idle: 20
+    url: jdbc:mysql://${global.host_mysql}:3306/xzll_im_db_0?useSSL=false&useUnicode=true&characterEncoding=UTF-8&allowPublicKeyRetrieval=true&autoReconnect=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root 
+    password: ${OKIM_MYSQL_PASSWORD:okimLab123} 
+  # main:
+    #allow-circular-references: true   是否允许循环依赖配置 
+  druid:
+    filters:
+      stat: true
+      wall: true
+      log4j: true
+    max-active: 20
+    initial-size: 1
+    max-wait: 60000
+    min-idle: 1
+    time-between-eviction-runs-millis: 60000
+    min-evictable-idle-time-millis: 300000
+    validation-query: SELECT 1 FROM DUAL
+    test-while-idle: true
+    test-on-borrow: false
+    test-on-return: false
+    pool-prepared-statements: true
+    max-open-prepared-statements: 20  
+  data:
+    redis:
+      # redis数据库索引(默认为0)，我们使用索引为3的数据库，避免和其他数据库冲突
+      database: 0
+      # redis服务器地址（默认为localhost）
+      host: ${global.host_redis}
+      # redis端口（默认为6379）
+      port: 6379
+      # redis访问密码（默认为空）
+      # redis连接超时时间（单位毫秒）
+      timeout: 10000
+      password: ${OKIM_REDIS_PASSWORD:}
+      # redis连接池配置
+      pool:
+        # 最大可用连接数（默认为8，负数表示无限）
+        max-active: 8
+        # 最大空闲连接数（默认为8，负数表示无限）
+        max-idle: 8
+        # 最小空闲连接数（默认为0，该值只有为正数才有用）
+        min-idle: 0
+      # 从连接池中获取连接最大等待时间（默认为-1，单位为毫秒，负数表示无限）
+
+  # redis:
+  #   # 哨兵连接方式
+  #   sentinel:
+  #     # redis主节点名称
+  #     master: hzz_redis_master
+  #     # 将本地端口映射到远程redis哨兵端口
+  #     nodes: ${vm06}:26379,${vm07}:36379,${vm08}:46379
+  #   # password: 
+  #   lettuce:
+  #     pool:
+  #       max-active: 8
+  #       max-idle: 8
+  #       min-idle: 0
+  #       max-wait: 10000ms
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl 
+
+# MyBatis配置
+mybatis:
+  # 搜索指定包
+  typeAliasesPackage: com.xzll.*.mapper
+logging:
+  level:
+    com.xzll.mapper: debug  # 替换为你的mapper包路径
+
+im:
+  auth:
+    password-encoder: sha256 # v70 压测快速登录（SHA-256）；生产删掉本行维持 bcrypt
+  oauth2:
+    clientId: client-app
+    scopes:
+      - all
+    password: 123456
+    authorizedGrantTypes:
+      - password
+      - refresh_token
+    jwtFile: jwt.jks
+    jwtPassword: 123456
+    jwtAlias: jwt
+    #tokenTimeOut: 3600
+
+    # 开发环境为了方便 token统一设置为半年有效期
+    tokenTimeOut: 15552000
+    # refreshToken设置为180天
+    refreshToken: 15552000
+
+
+
+jiguang:
+  sms:
+    app-key: "你的极光appKey"
+    master-secret: "你的极光masterSecret"
+    enabled: false
+    template-id: "1"
