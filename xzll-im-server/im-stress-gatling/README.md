@@ -31,7 +31,7 @@ mvn gatling:test
 
 ```bash
 mvn gatling:test \
-  -DTARGET_HOST=120.46.85.43 \
+  -DTARGET_HOST=127.0.0.1 \
   -DTARGET_PORT=80 \
   -DMACHINE_ID=0 \
   -DUSERS_PER_MACHINE=50000 \
@@ -52,7 +52,7 @@ open target/gatling/imwebsocketsimulation-<timestamp>/index.html
 
 | 参数 | 说明 | 默认值 | 示例 |
 |------|------|--------|------|
-| `TARGET_HOST` | 目标服务器 IP/域名 | `120.46.85.43` | `okim.site` |
+| `TARGET_HOST` | 目标服务器 IP/域名 | `127.0.0.1` | `okim.site` |
 | `TARGET_PORT` | 目标端口 | `80` | `10001` |
 | `MACHINE_ID` | 机器编号（分布式压测用） | `0` | `0, 1, 2...` |
 | `USERS_PER_MACHINE` | 每台机器模拟的用户数 | `10000` | `50000` |
@@ -79,7 +79,7 @@ mvn gatling:test
 ```bash
 export MACHINE_ID=0
 export USERS_PER_MACHINE=50000
-export TARGET_HOST=120.46.85.43
+export TARGET_HOST=127.0.0.1
 export TARGET_PORT=80
 mvn gatling:test
 ```
@@ -88,7 +88,7 @@ mvn gatling:test
 ```bash
 export MACHINE_ID=1
 export USERS_PER_MACHINE=50000
-export TARGET_HOST=120.46.85.43
+export TARGET_HOST=127.0.0.1
 export TARGET_PORT=80
 mvn gatling:test
 ```
@@ -103,8 +103,8 @@ mvn gatling:test
 #!/bin/bash
 
 # 配置
-MACHINES=("192.168.1.101" "192.168.1.102" "192.168.1.103")
-TARGET_HOST="120.46.85.43"
+MACHINES=("127.0.0.1" "127.0.0.1" "127.0.0.1")
+TARGET_HOST="127.0.0.1"
 TARGET_PORT="80"
 USERS_PER_MACHINE=50000
 

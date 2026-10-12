@@ -223,7 +223,7 @@ sudo vi /etc/security/limits.conf
 ### 如果出现 "Connection refused"
 ```bash
 # 检查服务端是否正常
-curl http://192.168.1.150:10001/health
+curl http://127.0.0.1:10001/health
 
 # 检查防火墙
 sudo firewall-cmd --list-all

@@ -174,7 +174,7 @@ func testProfile(t *testing.T, scenario string, conns int) *Profile {
 	t.Helper()
 	p := &Profile{
 		SpecVersion: "1", ScenarioID: scenario, ClientModel: "delivery-only",
-		Target: "192.168.1.101:8090", AuthBase: "http://192.168.1.101:8090",
+		Target: "127.0.0.1:8090", AuthBase: "http://127.0.0.1:8090",
 		Connections: conns, RampUpPerSec: 100,
 		MessageSizeBytes: 256, MessageRatePerSec: 10, RandomSeed: 20260907,
 		Warmup: 0, Steady: 1 * time.Second, Drain: 300 * time.Millisecond, CleanupTimeout: 3 * time.Second,

@@ -5,7 +5,7 @@
 # 流程：132 用 CI_JOB_TOKEN 登录 GitLab Registry(131:5050) → 拉取本提交镜像
 #      → retag im-business:latest → compose up -d im-business → 健康探针。
 # 5050(nginx) 与 CI 推送侧 127.0.0.1:5000 为同一 registry 存储；
-# 132 daemon insecure 白名单已含 192.168.1.131:5050。
+# 132 daemon insecure 白名单已含 127.0.0.1:5050。
 # 用法（CI 作业内）：REG=... TAG=... TOKEN=... bash scripts/rolling-deploy-business.sh
 # ============================================
 set -euo pipefail
@@ -15,7 +15,7 @@ TOKEN="${3:?用法: $0 <registry> <tag> <job_token> [project_path]}"
 # registry 仓库路径含项目全名（xzll-im/xzll-im-monorepo/im-business-service），
 # 与 CI 推送侧 127.0.0.1:5000/$CI_PROJECT_PATH/<service> 同一存储
 PROJECT_PATH="${4:-xzll-im/xzll-im-monorepo}"
-N132="root@192.168.1.132"
+N132="root@127.0.0.1"
 
 step() { echo "---- $* ----"; }
 

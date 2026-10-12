@@ -15,8 +15,8 @@
 //	  -accounts-csv=/tmp/im-accounts.csv \
 //	  -script=../../../../tools/group-seed/script-group001.json \
 //	  -group-id=2086653373098102785 \
-//	  -auth-base=http://192.168.1.131:8081 \
-//	  -ws=192.168.1.131:10001
+//	  -auth-base=http://127.0.0.1:8081 \
+//	  -ws=127.0.0.1:10001
 //
 // 已知坑（CH12-D round-1 / ENHANCE round-2 实锤，发送前自查）：
 //  1. 同账号二次登录踢线：手机在线的账号被脚本登录后会掉线，造数后需手机重登。
@@ -57,8 +57,8 @@ func main() {
 	accountsCSV := flag.String("accounts-csv", "", "账号文件（仓库外，每行 username,password，权限 600）")
 	scriptPath := flag.String("script", "", "剧本 JSON（数组：[{from,text,atBot}]）")
 	groupID := flag.Int64("group-id", 0, "目标群 ID")
-	authBase := flag.String("auth-base", "http://192.168.1.131:8081", "登录基址（网关或 nginx）")
-	wsTarget := flag.String("ws", "192.168.1.131:10001", "WebSocket 目标（im-connect）")
+	authBase := flag.String("auth-base", "http://127.0.0.1:8081", "登录基址（网关或 nginx）")
+	wsTarget := flag.String("ws", "127.0.0.1:10001", "WebSocket 目标（im-connect）")
 	atUID := flag.Int64("at-uid", 190000000001, "群助手机器人 uid（atBot=true 时写入 at_user_ids）")
 	deviceType := flag.String("device-type", "1", "登录 device_type（1=android）")
 	delayMs := flag.Int("delay-ms", 400, "两条消息间隔毫秒")

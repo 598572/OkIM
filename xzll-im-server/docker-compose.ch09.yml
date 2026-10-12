@@ -1,7 +1,7 @@
 # 第9章独立安全实验环境（Mac M1 Pro / Docker Desktop / arm64）
 #
 # 与 docker-compose.yml 的关系：这是**另建**的实验编排，不修改也不替代原文件。
-# 原文件面向共享 Linux 环境（host 网络 + 写死 192.168.1.130/131/132），本文件改为：
+# 原文件面向共享 Linux 环境（host 网络 + 写死 127.0.0.1/131/132），本文件改为：
 #   - 自定义 bridge 网络，只有 nginx 发布宿主端口
 #   - 无 extra_hosts、无 SPRING_CLOUD_NACOS_DISCOVERY_IP
 #   - 按 7.75 GiB 重排 JVM 内存（原 business 12g / connect 10g+4g 是压测参数）
@@ -19,7 +19,7 @@ networks:
     driver: bridge
     ipam:
       config:
-        # 刻意避开 192.168.1.0/24（共享测试环境所在网段）与 Docker 默认 172.17/172.18
+        # 刻意避开 127.0.0.1/24（共享测试环境所在网段）与 Docker 默认 172.17/172.18
         - subnet: 172.31.99.0/24
 
 volumes:

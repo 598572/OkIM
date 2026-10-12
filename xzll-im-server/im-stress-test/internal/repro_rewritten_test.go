@@ -12,8 +12,8 @@ func TestLoadRewrittenG1Profile(t *testing.T) {
 	p := filepath.Join(dir, "rewritten.properties")
 	content := `specVersion=1
 clientModel=delivery-only
-target=192.168.1.101:8090
-authBase=http://192.168.1.101:8090
+target=127.0.0.1:8090
+authBase=http://127.0.0.1:8090
 messageSizeBytes=256
 randomSeed=20260916
 resultsDir=runs

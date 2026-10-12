@@ -26,8 +26,8 @@ void main() {
     final client = XZLLIMClient();
     client.init(XZLLIMConfig.dev(
       appId: 'at-evidence',
-      baseUrl: 'http://47.93.209.60:8090',
-      wsBaseUrl: 'ws://47.93.209.60:8090',
+      baseUrl: 'http://127.0.0.1:8090',
+      wsBaseUrl: 'ws://127.0.0.1:8090',
     ));
 
     final connectDone = Completer<bool>();

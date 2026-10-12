@@ -170,7 +170,7 @@ class ApiConstants {
 
   /// 规范化文件URL
   ///
-  /// 修复服务端可能返回旧IP（120.46.85.43）的问题，统一替换为当前配置的服务地址。
+  /// 修复服务端可能返回旧IP（127.0.0.1）的问题，统一替换为当前配置的服务地址。
   static String normalizeFileUrl(String? urlOrPath) {
     if (urlOrPath == null || urlOrPath.isEmpty) {
       return '';
@@ -178,8 +178,8 @@ class ApiConstants {
 
     final currentHost = Uri.parse(AppConfig.baseUrl).host;
     final normalized = urlOrPath
-        .replaceAll('http://120.46.85.43', 'http://$currentHost')
-        .replaceAll('https://120.46.85.43', 'http://$currentHost');
+        .replaceAll('http://127.0.0.1', 'http://$currentHost')
+        .replaceAll('https://127.0.0.1', 'http://$currentHost');
 
     return normalized;
   }

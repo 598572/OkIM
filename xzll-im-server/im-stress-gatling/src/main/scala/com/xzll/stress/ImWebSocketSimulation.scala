@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicLong
  * 
  * 自定义参数：
  * mvn gatling:test \
- *   -DTARGET_HOST=120.46.85.43 \
+ *   -DTARGET_HOST=127.0.0.1 \
  *   -DTARGET_PORT=80 \
  *   -DMACHINE_ID=0 \
  *   -DUSERS_PER_MACHINE=10000 \
@@ -53,7 +53,7 @@ class ImWebSocketSimulation extends Simulation {
 
   // ==================== 配置区 ====================
   // 优先读取 -D 系统属性，其次读取环境变量，最后使用默认值
-  val targetHost = sys.props.getOrElse("TARGET_HOST", sys.env.getOrElse("TARGET_HOST", "120.46.85.43"))
+  val targetHost = sys.props.getOrElse("TARGET_HOST", sys.env.getOrElse("TARGET_HOST", "127.0.0.1"))
   val targetPort = sys.props.getOrElse("TARGET_PORT", sys.env.getOrElse("TARGET_PORT", "80"))
   val wsUrl = s"ws://$targetHost:$targetPort/websocket"
   

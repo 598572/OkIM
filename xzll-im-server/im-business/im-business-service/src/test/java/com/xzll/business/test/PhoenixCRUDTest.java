@@ -29,7 +29,7 @@ public class PhoenixCRUDTest {
 
         // ==================== 配置参数 ====================
         // 请根据您的实际环境修改这些参数
-        private static final String ZOOKEEPER_QUORUM = "120.46.85.43";  // 修改为您的ZooKeeper地址
+        private static final String ZOOKEEPER_QUORUM = "127.0.0.1";  // 修改为您的ZooKeeper地址
         private static final int ZOOKEEPER_PORT = 2181;              // 修改为您的ZooKeeper端口
 
         // Phoenix JDBC 连接URL

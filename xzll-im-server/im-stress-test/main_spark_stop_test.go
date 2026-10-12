@@ -161,7 +161,7 @@ func TestProfileRunDoesNotOverwriteExistingRun(t *testing.T) {
 	}
 	profile := filepath.Join(root, "profile.properties")
 	// 不存在的测试账号路径保证旧实现也会在任何网络调用前失败。
-	body := fmt.Sprintf("specVersion=1\nscenarioId=c1\ntarget=192.168.1.101:8090\naccountsFile=%s\nresultsDir=%s\nconnections=1\ncalibrationRun=true\n", filepath.Join(root, "absent.csv"), filepath.Join(root, "runs"))
+	body := fmt.Sprintf("specVersion=1\nscenarioId=c1\ntarget=127.0.0.1:8090\naccountsFile=%s\nresultsDir=%s\nconnections=1\ncalibrationRun=true\n", filepath.Join(root, "absent.csv"), filepath.Join(root, "runs"))
 	if err := os.WriteFile(profile, []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}

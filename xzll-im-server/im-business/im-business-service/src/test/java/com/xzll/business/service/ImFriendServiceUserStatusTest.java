@@ -111,7 +111,7 @@ class ImFriendServiceUserStatusTest {
         // 手动离线(5) + 连接在线 → 展示 5 离线（手动离线=真离线）
         mockFriendPage(List.of(relation("me", "f1")), List.of(user("f1", 5)));
         when(redissonUtils.batchGetHash(anyString(), anyList()))
-                .thenReturn(Map.of("f1", "192.168.1.132:10001"));
+                .thenReturn(Map.of("f1", "127.0.0.1:10001"));
 
         List<FriendInfoVO> result = imFriendService.findFriendList(friendListAo("me"));
 
@@ -124,7 +124,7 @@ class ImFriendServiceUserStatusTest {
         // 默认(0) + 连接在线 → 展示 0 在线
         mockFriendPage(List.of(relation("me", "f1")), List.of(user("f1", 0)));
         when(redissonUtils.batchGetHash(anyString(), anyList()))
-                .thenReturn(Map.of("f1", "192.168.1.132:10001"));
+                .thenReturn(Map.of("f1", "127.0.0.1:10001"));
 
         List<FriendInfoVO> result = imFriendService.findFriendList(friendListAo("me"));
 
@@ -148,7 +148,7 @@ class ImFriendServiceUserStatusTest {
         // 学习中(4) + 连接在线 → 展示 4 学习中
         mockFriendPage(List.of(relation("me", "f1")), List.of(user("f1", 4)));
         when(redissonUtils.batchGetHash(anyString(), anyList()))
-                .thenReturn(Map.of("f1", "192.168.1.132:10001"));
+                .thenReturn(Map.of("f1", "127.0.0.1:10001"));
 
         List<FriendInfoVO> result = imFriendService.findFriendList(friendListAo("me"));
 

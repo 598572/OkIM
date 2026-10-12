@@ -16,7 +16,7 @@ import java.util.List;
  *     elasticsearch:
  *       syncEnabled: true  # ES同步开关（默认关闭）
  *       uris:
- *         - http://192.168.1.131:9200
+ *         - http://127.0.0.1:9200
  *
  * @Author: hzz
  * @Date: 2024/12/20

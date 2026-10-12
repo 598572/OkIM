@@ -8,9 +8,9 @@
 # 脚本:   ./stress-test.sh
 #
 # 目标服务器:
-#   131 im-connect 节点1: 192.168.1.131:10001
-#   132 im-connect 节点2: 192.168.1.132:10001
-#   双节点: 192.168.1.131:10001,192.168.1.132:10001
+#   131 im-connect 节点1: 127.0.0.1:10001
+#   132 im-connect 节点2: 127.0.0.1:10001
+#   双节点: 127.0.0.1:10001,127.0.0.1:10001
 #
 # ============================================================
 #   参数说明
@@ -49,88 +49,88 @@
 # ============================================================
 
 # 1K 连接 - 快速验证
-./im-stress-test --scenario=connection --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=1000 --ramp-up=200 --duration=1m
+./im-stress-test --scenario=connection --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=1000 --ramp-up=200 --duration=1m
 
 # 5K 连接
-./im-stress-test --scenario=connection --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=5000 --ramp-up=500 --duration=2m
+./im-stress-test --scenario=connection --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=5000 --ramp-up=500 --duration=2m
 
 # 10K 连接
-./im-stress-test --scenario=connection --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=10000 --ramp-up=500 --duration=3m
+./im-stress-test --scenario=connection --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=10000 --ramp-up=500 --duration=3m
 
 # 30K 连接 - 逼近单机上限
-./im-stress-test --scenario=connection --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=30000 --ramp-up=500 --duration=5m
+./im-stress-test --scenario=connection --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=30000 --ramp-up=500 --duration=5m
 
 # 50K 连接 - 大压力测试
-./im-stress-test --scenario=connection --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=50000 --ramp-up=500 --duration=5m
+./im-stress-test --scenario=connection --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=50000 --ramp-up=500 --duration=5m
 
 # 100K 连接 - 极限测试（需要服务端内存 32GB+）
-./im-stress-test --scenario=connection --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=100000 --ramp-up=500 --duration=5m
+./im-stress-test --scenario=connection --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=100000 --ramp-up=500 --duration=5m
 
 # 单节点极限（只打 131）
-./im-stress-test --scenario=connection --targets=192.168.1.131:10001 --connections=50000 --ramp-up=500 --duration=5m
+./im-stress-test --scenario=connection --targets=127.0.0.1:10001 --connections=50000 --ramp-up=500 --duration=5m
 
 # ============================================================
 #   二、单聊 QPS 测试
 # ============================================================
 
 # 500 msg/s - 基线
-./im-stress-test --scenario=c2c --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=1000 --ramp-up=200 --rate=500 --duration=1m
+./im-stress-test --scenario=c2c --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=1000 --ramp-up=200 --rate=500 --duration=1m
 
 # 1000 msg/s - 常规压力
-./im-stress-test --scenario=c2c --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=1000 --ramp-up=200 --rate=1000 --duration=2m
+./im-stress-test --scenario=c2c --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=1000 --ramp-up=200 --rate=1000 --duration=2m
 
 # 3000 msg/s - 中等压力
-./im-stress-test --scenario=c2c --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=2000 --ramp-up=200 --rate=3000 --duration=2m
+./im-stress-test --scenario=c2c --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=2000 --ramp-up=200 --rate=3000 --duration=2m
 
 # 5000 msg/s - 高压
-./im-stress-test --scenario=c2c --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=3000 --ramp-up=300 --rate=5000 --duration=3m
+./im-stress-test --scenario=c2c --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=3000 --ramp-up=300 --rate=5000 --duration=3m
 
 # 10000 msg/s - 大压力
-./im-stress-test --scenario=c2c --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=5000 --ramp-up=500 --rate=10000 --duration=3m
+./im-stress-test --scenario=c2c --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=5000 --ramp-up=500 --rate=10000 --duration=3m
 
 # 20000 msg/s - 极限（需要 RocketMQ/MySQL 等下游能跟上）
-./im-stress-test --scenario=c2c --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=10000 --ramp-up=500 --rate=20000 --duration=3m
+./im-stress-test --scenario=c2c --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=10000 --ramp-up=500 --rate=20000 --duration=3m
 
 # 50000 msg/s - 极限压力（需要多机分布式发压）
-./im-stress-test --scenario=c2c --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=20000 --ramp-up=500 --rate=50000 --duration=5m
+./im-stress-test --scenario=c2c --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=20000 --ramp-up=500 --rate=50000 --duration=5m
 
 # ============================================================
 #   三、群聊 QPS 测试
 # ============================================================
 
 # 200 msg/s - 基线
-./im-stress-test --scenario=group --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=500 --ramp-up=100 --rate=200 --group-id=10001 --duration=1m
+./im-stress-test --scenario=group --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=500 --ramp-up=100 --rate=200 --group-id=10001 --duration=1m
 
 # 500 msg/s - 常规压力
-./im-stress-test --scenario=group --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=500 --ramp-up=100 --rate=500 --group-id=10001 --duration=2m
+./im-stress-test --scenario=group --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=500 --ramp-up=100 --rate=500 --group-id=10001 --duration=2m
 
 # 1000 msg/s - 中等压力
-./im-stress-test --scenario=group --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=1000 --ramp-up=200 --rate=1000 --group-id=10001 --duration=2m
+./im-stress-test --scenario=group --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=1000 --ramp-up=200 --rate=1000 --group-id=10001 --duration=2m
 
 # 3000 msg/s - 高压（群消息会扇出，实际下行压力 = 3000 × 群人数）
-./im-stress-test --scenario=group --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=2000 --ramp-up=200 --rate=3000 --group-id=10001 --duration=3m
+./im-stress-test --scenario=group --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=2000 --ramp-up=200 --rate=3000 --group-id=10001 --duration=3m
 
 # 5000 msg/s - 极限
-./im-stress-test --scenario=group --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=3000 --ramp-up=300 --rate=5000 --group-id=10001 --duration=3m
+./im-stress-test --scenario=group --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=3000 --ramp-up=300 --rate=5000 --group-id=10001 --duration=3m
 
 # ============================================================
 #   四、混合负载测试（模拟真实场景: 70%单聊 + 20%群聊 + 10%空闲）
 # ============================================================
 
 # 常规混合 - 2K用户 500msg/s
-./im-stress-test --scenario=mixed --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=2000 --ramp-up=200 --rate=500 --group-id=10001 --duration=3m
+./im-stress-test --scenario=mixed --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=2000 --ramp-up=200 --rate=500 --group-id=10001 --duration=3m
 
 # 中等混合 - 5K用户 2000msg/s
-./im-stress-test --scenario=mixed --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=5000 --ramp-up=500 --rate=2000 --group-id=10001 --duration=5m
+./im-stress-test --scenario=mixed --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=5000 --ramp-up=500 --rate=2000 --group-id=10001 --duration=5m
 
 # 高压混合 - 10K用户 5000msg/s
-./im-stress-test --scenario=mixed --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=10000 --ramp-up=500 --rate=5000 --group-id=10001 --duration=5m
+./im-stress-test --scenario=mixed --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=10000 --ramp-up=500 --rate=5000 --group-id=10001 --duration=5m
 
 # 极限混合 - 20K用户 10000msg/s
-./im-stress-test --scenario=mixed --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=20000 --ramp-up=500 --rate=10000 --group-id=10001 --duration=5m
+./im-stress-test --scenario=mixed --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=20000 --ramp-up=500 --rate=10000 --group-id=10001 --duration=5m
 
 # 持久战 - 5K用户 1000msg/s 跑 30 分钟（测稳定性）
-./im-stress-test --scenario=mixed --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=5000 --ramp-up=500 --rate=1000 --group-id=10001 --duration=30m
+./im-stress-test --scenario=mixed --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=5000 --ramp-up=500 --rate=1000 --group-id=10001 --duration=30m
 
 # ============================================================
 #   五、推荐压测顺序（从小到大逐步加压）
@@ -159,13 +159,13 @@
 # 如需更大压力，在多台机器同时运行，用不同 machine-id 区分用户ID段
 #
 # 机器A (machine-id=0):
-./im-stress-test --scenario=c2c --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=50000 --ramp-up=500 --rate=10000 --duration=5m --machine-id=0 --metrics-addr=:19000
+./im-stress-test --scenario=c2c --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=50000 --ramp-up=500 --rate=10000 --duration=5m --machine-id=0 --metrics-addr=:19000
 
 # 机器B (machine-id=1):
-./im-stress-test --scenario=c2c --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=50000 --ramp-up=500 --rate=10000 --duration=5m --machine-id=1 --metrics-addr=:19001
+./im-stress-test --scenario=c2c --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=50000 --ramp-up=500 --rate=10000 --duration=5m --machine-id=1 --metrics-addr=:19001
 
 # 机器C (machine-id=2):
-./im-stress-test --scenario=c2c --targets=192.168.1.131:10001,192.168.1.132:10001 --connections=50000 --ramp-up=500 --rate=10000 --duration=5m --machine-id=2 --metrics-addr=:19002
+./im-stress-test --scenario=c2c --targets=127.0.0.1:10001,127.0.0.1:10001 --connections=50000 --ramp-up=500 --rate=10000 --duration=5m --machine-id=2 --metrics-addr=:19002
 
 # ============================================================
 #   七、压测时重点观察的 Grafana 指标

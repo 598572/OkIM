@@ -3,7 +3,7 @@
 
 
 # 定义默认的 LOCAL_IP 变量
-DEFAULT_LOCAL_IP="172.30.128.65"
+DEFAULT_LOCAL_IP="127.0.0.1"
 
 # 如果传递了参数，则使用参数中的 IP 地址，否则使用默认值
 LOCAL_IP="${1:-$DEFAULT_LOCAL_IP}"

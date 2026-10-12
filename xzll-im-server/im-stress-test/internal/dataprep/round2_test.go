@@ -95,8 +95,8 @@ func TestAccountsOnly100CSVConsumedByProfileLoader(t *testing.T) {
 specVersion=1
 scenarioId=c1
 clientModel=delivery-only
-target=192.168.1.101:8090
-authBase=http://192.168.1.101:8090
+target=127.0.0.1:8090
+authBase=http://127.0.0.1:8090
 accountsFile=%s
 connections=100
 rampUpPerSec=3

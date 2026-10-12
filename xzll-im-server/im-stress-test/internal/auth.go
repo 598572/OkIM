@@ -40,7 +40,7 @@ type loginResponse struct {
 // LoginClient 真实登录客户端（http.Client 可注入便于单测）。
 type LoginClient struct {
 	HTTP       *http.Client
-	AuthBase   string // 例 http://192.168.1.101:8090（必须已过白名单校验）
+	AuthBase   string // 例 http://127.0.0.1:8090（必须已过白名单校验）
 	DeviceType string // "1"=android
 }
 

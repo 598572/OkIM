@@ -26,7 +26,7 @@ func TestPreflightWithoutProfileRefusedBeforeAnything(t *testing.T) {
 	t.Chdir(t.TempDir())
 	code := run([]string{
 		"-preflight",
-		"-scenario=c2c", "-targets=192.168.1.131:10001", "-connections=2",
+		"-scenario=c2c", "-targets=127.0.0.1:10001", "-connections=2",
 		"-accounts-csv=" + filepath.Join(t.TempDir(), "acc.csv"),
 	})
 	if code != exitConfigError {
@@ -47,7 +47,7 @@ func TestPreflightWithProfileRunsOffline(t *testing.T) {
 		t.Fatal(err)
 	}
 	prof := filepath.Join(t.TempDir(), "c1.properties")
-	content := "specVersion=1\nscenarioId=c1\ntarget=192.168.1.101:8090\n" +
+	content := "specVersion=1\nscenarioId=c1\ntarget=127.0.0.1:8090\n" +
 		"accountsFile=" + acc + "\nconnections=4\ncalibrationRun=true\n" +
 		"warmupSec=0.2\nsteadySec=1\ndrainSec=0.1\ncleanupTimeoutSec=1\n"
 	if err := os.WriteFile(prof, []byte(content), 0o644); err != nil {
@@ -70,7 +70,7 @@ func TestPreflightBudgetViolationExitPolicy(t *testing.T) {
 		t.Fatal(err)
 	}
 	prof := filepath.Join(t.TempDir(), "m1.properties")
-	content := "specVersion=1\nscenarioId=m1\ntarget=192.168.1.101:8090\n" +
+	content := "specVersion=1\nscenarioId=m1\ntarget=127.0.0.1:8090\n" +
 		"accountsFile=" + acc + "\nconnections=2\ncalibrationRun=true\n" +
 		"warmupSec=0\nsteadySec=1\ndrainSec=0.1\ncleanupTimeoutSec=1\n" +
 		"messageRatePerSec=1000\nmaxPlanEntries=10\nmaxReplayEvents=20\n"
@@ -100,7 +100,7 @@ func TestProfileModePolicyViolationExitCode(t *testing.T) {
 	prof := filepath.Join(t.TempDir(), "bad.properties")
 	// ch08 十万连接阶段修正：c1@1000 已是合法档（10000 上限时代遗留），
 	// 现用 m1@100002 超总时长上限触发同一保护退出码（profile 校验错误含"上限"→ exitPolicy）
-	content := "specVersion=1\nscenarioId=m1\ntarget=192.168.1.101:8090\naccountsFile=/tmp/nope.csv\nconnections=100002\n"
+	content := "specVersion=1\nscenarioId=m1\ntarget=127.0.0.1:8090\naccountsFile=/tmp/nope.csv\nconnections=100002\n"
 	if err := os.WriteFile(prof, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -135,7 +135,7 @@ func TestProfileModeMetricsListenerBeforeRun(t *testing.T) {
 	// 唯一 runId + 独立 resultsDir：运行身份守卫要求本轮目录尚不存在
 	uniqueRunID := fmt.Sprintf("k0b-metrics-%d", time.Now().UnixNano())
 	// 阶段预计（≈2.1s）须 ≤ maxRunSec=3（校验先于监听）；阻塞登录由 3s 实际时钟解除
-	content := "specVersion=1\nscenarioId=c1\ntarget=192.168.1.101:8090\nauthBase=http://192.168.1.101:8090\n" +
+	content := "specVersion=1\nscenarioId=c1\ntarget=127.0.0.1:8090\nauthBase=http://127.0.0.1:8090\n" +
 		"accountsFile=" + acc + "\nconnections=2\nmaxRunSec=3\nmetricsAddr=" + addr + "\n" +
 		"resultsDir=" + filepath.Join(dir, "runs") + "\n" +
 		"warmupSec=0\nsteadySec=0.5\ndrainSec=0.1\ncleanupTimeoutSec=0.5\ncalibrationRun=true\n"
@@ -195,7 +195,7 @@ func TestPreflightDoesNotListen(t *testing.T) {
 	ln.Close()
 	addr := "127.0.0.1:" + strconv.Itoa(port)
 	prof := filepath.Join(dir, "c1.properties")
-	content := "specVersion=1\nscenarioId=c1\ntarget=192.168.1.101:8090\n" +
+	content := "specVersion=1\nscenarioId=c1\ntarget=127.0.0.1:8090\n" +
 		"accountsFile=" + acc + "\nconnections=2\nmetricsAddr=" + addr + "\n" +
 		"warmupSec=0\nsteadySec=1\ndrainSec=0.1\ncleanupTimeoutSec=1\ncalibrationRun=true\n"
 	if err := os.WriteFile(prof, []byte(content), 0o600); err != nil {
@@ -226,7 +226,7 @@ func TestProfileMetricsBindFailBeforeLogin(t *testing.T) {
 	defer ln.Close()
 	addr := ln.Addr().String()
 	prof := filepath.Join(dir, "c1.properties")
-	content := "specVersion=1\nscenarioId=c1\ntarget=192.168.1.101:8090\n" +
+	content := "specVersion=1\nscenarioId=c1\ntarget=127.0.0.1:8090\n" +
 		"accountsFile=" + acc + "\nconnections=2\nmetricsAddr=" + addr + "\n" +
 		"warmupSec=0\nsteadySec=1\ndrainSec=0.1\ncleanupTimeoutSec=1\ncalibrationRun=true\n"
 	if err := os.WriteFile(prof, []byte(content), 0o600); err != nil {

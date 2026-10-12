@@ -3,7 +3,7 @@
 #
 # 依赖：curl、python3（做 URL 编码与 md5 校验）。
 # 凭据：同目录 .nacos.env（gitignored，0600），内容：
-#   NACOS_ADDR=192.168.1.132:8848
+#   NACOS_ADDR=127.0.0.1:8848
 #   NACOS_NAMESPACE=test_id
 #   NACOS_USERNAME=nacos
 #   NACOS_PASSWORD=...

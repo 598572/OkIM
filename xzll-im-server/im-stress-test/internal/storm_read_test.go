@@ -17,7 +17,7 @@ func TestStormProfileValidation(t *testing.T) {
 		return p
 	}
 	base := "specVersion=1\nscenarioId=m1\nclientModel=delivery-only\n" +
-		"target=192.168.1.101:8090\nauthBase=http://192.168.1.101:8090\n" +
+		"target=127.0.0.1:8090\nauthBase=http://127.0.0.1:8090\n" +
 		"accountsFile=/tmp/x.csv\nconnections=100\nrampUpPerSec=100\nmessageRatePerSec=500\n" +
 		"calibrationRun=true\nsteadySec=120\nmaxRunSec=600\n"
 
@@ -58,7 +58,7 @@ func TestReadRatioProfileValidation(t *testing.T) {
 		return p
 	}
 	base := "specVersion=1\nscenarioId=m1\nclientModel=delivery-only\n" +
-		"target=192.168.1.101:8090\nauthBase=http://192.168.1.101:8090\n" +
+		"target=127.0.0.1:8090\nauthBase=http://127.0.0.1:8090\n" +
 		"accountsFile=/tmp/x.csv\nconnections=100\nrampUpPerSec=100\nmessageRatePerSec=500\n" +
 		"calibrationRun=true\nsteadySec=120\nmaxRunSec=600\n"
 

@@ -64,7 +64,7 @@ func setupExitHarnessAt(t *testing.T, resultsRel string, preBody, mainBody strin
 	h.ready = filepath.Join(h.root, "fake-child.ready")
 	h.marker = filepath.Join(h.root, "fake-child.cleaned")
 	h.profile = filepath.Join(h.root, "profile.properties")
-	body := fmt.Sprintf("specVersion=1\nscenarioId=c1\nconnections=1\ntarget=192.168.1.101:8090\nauthBase=http://192.168.1.101:8090\naccountsFile=%s\nresultsDir=%s\n",
+	body := fmt.Sprintf("specVersion=1\nscenarioId=c1\nconnections=1\ntarget=127.0.0.1:8090\nauthBase=http://127.0.0.1:8090\naccountsFile=%s\nresultsDir=%s\n",
 		filepath.Join(h.root, "absent.csv"), h.results)
 	if err := os.WriteFile(h.profile, []byte(body), 0o600); err != nil {
 		t.Fatal(err)

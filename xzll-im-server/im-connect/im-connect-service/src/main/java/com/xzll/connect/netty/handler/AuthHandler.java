@@ -69,9 +69,9 @@ public class AuthHandler extends ChannelInboundHandlerAdapter {
     @Value("${im.netty.auth.lockout-duration-minutes:1}")
     private int lockoutDurationMinutes;
 
-    // SEC-30: 可信代理列表（逗号分隔，默认含 nginx 192.168.1.101；Nacos im.connect.trusted-proxies 可覆盖）——
+    // SEC-30: 可信代理列表（逗号分隔，默认含 nginx 127.0.0.1；Nacos im.connect.trusted-proxies 可覆盖）——
     // 仅来自可信代理的请求才采信 X-Forwarded-For/X-Real-IP，直连来源忽略防伪造
-    @Value("${im.connect.trusted-proxies:192.168.1.101}")
+    @Value("${im.connect.trusted-proxies:127.0.0.1}")
     private String trustedProxiesConfig;
 
     @Override

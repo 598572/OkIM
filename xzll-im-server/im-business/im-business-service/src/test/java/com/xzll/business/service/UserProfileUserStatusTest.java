@@ -123,11 +123,11 @@ class UserProfileUserStatusTest {
     @Test
     void buildAvatarAccessUrl_relativePath_becomesShortCodeFullLink() {
         org.springframework.test.util.ReflectionTestUtils.setField(service, "fileBaseUrl",
-                "http://47.93.209.60:8090/im-business/api/file/");
+                "http://127.0.0.1:8090/im-business/api/file/");
 
         String url = service.buildAvatarAccessUrl("148047210496/avatar/x.jpg");
 
-        String expected = "http://47.93.209.60:8090/im-business/api/file/s/"
+        String expected = "http://127.0.0.1:8090/im-business/api/file/s/"
                 + java.util.Base64.getEncoder().encodeToString(
                         "148047210496/avatar/x.jpg".getBytes(java.nio.charset.StandardCharsets.UTF_8));
         assertEquals(expected, url, "相对路径必须转网关白名单 s/<base64> 短码完整 URL");
@@ -145,7 +145,7 @@ class UserProfileUserStatusTest {
     @Test
     void getUserProfile_headImageRelativePath_rewritesToShortCode() {
         ReflectionTestUtils.setField(service, "fileBaseUrl",
-                "http://47.93.209.60:8090/im-business/api/file/");
+                "http://127.0.0.1:8090/im-business/api/file/");
         ImUserDO u = user();
         u.setHeadImage("148047210496/avatar/y.jpg");
         when(imUserMapper.selectOne(any())).thenReturn(u);

@@ -225,7 +225,7 @@ class MergeForwardServiceTest {
         u1.setHeadImage("148047210496/avatar/a0daf6ac-a7e8-4027-a42f-90da617db491.jpg");
         when(imUserMapper.selectList(any())).thenReturn(Collections.singletonList(u1));
         when(userProfileService.buildAvatarAccessUrl(u1.getHeadImage()))
-                .thenReturn("http://47.93.209.60:8090/im-business/api/file/s/MTQ4MDQ3MjEwNDk2");
+                .thenReturn("http://127.0.0.1:8090/im-business/api/file/s/MTQ4MDQ3MjEwNDk2");
         when(snowflakeIdService.generateSimpleMessageId()).thenReturn("5555");
 
         MergeForwardRequest req = new MergeForwardRequest();

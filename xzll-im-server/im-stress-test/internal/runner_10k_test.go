@@ -17,13 +17,13 @@ import (
 
 func TestPolicyAllows100000Rejects100001(t *testing.T) {
 	// ch08 十万连接阶段：上限放宽至 100000（作者批准，2026-09-09）
-	if err := ValidatePolicy([]string{"192.168.1.101:8090"}, 100000, "http://192.168.1.101:8090"); err != nil {
+	if err := ValidatePolicy([]string{"127.0.0.1:8090"}, 100000, "http://127.0.0.1:8090"); err != nil {
 		t.Fatalf("100000 连接应放行: %v", err)
 	}
-	if err := ValidatePolicy([]string{"192.168.1.131:10001"}, 100000, "http://192.168.1.101:8090"); err != nil {
+	if err := ValidatePolicy([]string{"127.0.0.1:10001"}, 100000, "http://127.0.0.1:8090"); err != nil {
 		t.Fatalf("直连 131 十万连接应放行: %v", err)
 	}
-	err := ValidatePolicy([]string{"192.168.1.101:8090"}, 100001, "http://192.168.1.101:8090")
+	err := ValidatePolicy([]string{"127.0.0.1:8090"}, 100001, "http://127.0.0.1:8090")
 	if err == nil {
 		t.Fatal("100001 连接应拒绝")
 	}
@@ -43,7 +43,7 @@ func TestProfileC1MaxRunSec900Others600(t *testing.T) {
 		return fmt.Sprintf(`specVersion=1
 scenarioId=%s
 clientModel=delivery-only
-target=192.168.1.101:8090
+target=127.0.0.1:8090
 accountsFile=/tmp/acc.csv
 connections=1
 rampUpPerSec=50
@@ -75,7 +75,7 @@ func TestFormalC1Allows100And10000Only(t *testing.T) {
 		return fmt.Sprintf(`specVersion=1
 scenarioId=c1
 clientModel=delivery-only
-target=192.168.1.101:8090
+target=127.0.0.1:8090
 accountsFile=/tmp/acc.csv
 connections=%d
 rampUpPerSec=%d

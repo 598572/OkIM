@@ -27,14 +27,14 @@ services:
     restart: always
     network_mode: host
     extra_hosts:
-      - "hadoop01:192.168.1.130"
-      - "hadoop02:192.168.1.131"
-      - "hadoop03:192.168.1.132"
+      - "hadoop01:127.0.0.1"
+      - "hadoop02:127.0.0.1"
+      - "hadoop03:127.0.0.1"
     volumes:
       - "/home/im-logs:/logs"
     environment:
       - JAVA_OPTS=-Xms2g -Xmx4g -XX:+UseG1GC -Xlog:gc*,safepoint:file=/logs/gc-gateway.log:time,uptime,tags:filecount=5,filesize=20m --add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.misc=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED
-      - SPRING_CLOUD_NACOS_DISCOVERY_IP=192.168.1.131
+      - SPRING_CLOUD_NACOS_DISCOVERY_IP=127.0.0.1
       - NACOS_USERNAME=${NACOS_USERNAME:-nacos}
       - NACOS_PASSWORD=${NACOS_PASSWORD:-}
       # SEC-24: 服务间内部鉴权共享密钥（网关注入 x-internal-key，下游 InternalAuthFilter 校验）
@@ -60,14 +60,14 @@ services:
     restart: always
     network_mode: host
     extra_hosts:
-      - "hadoop01:192.168.1.130"
-      - "hadoop02:192.168.1.131"
-      - "hadoop03:192.168.1.132"
+      - "hadoop01:127.0.0.1"
+      - "hadoop02:127.0.0.1"
+      - "hadoop03:127.0.0.1"
     volumes:
       - "/home/im-logs:/logs"
     environment:
       - JAVA_OPTS=-Xms2g -Xmx2g -XX:+UseG1GC -Xlog:gc*,safepoint:file=/logs/gc-auth.log:time,uptime,tags:filecount=5,filesize=20m --add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.misc=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED --add-opens java.base/java.security=ALL-UNNAMED --add-opens java.xml/com.sun.org.apache.xerces.internal.jaxp=ALL-UNNAMED --add-opens java.xml/javax.xml.bind=ALL-UNNAMED --add-opens java.xml/com.sun.xml.bind=ALL-UNNAMED --add-opens java.xml/com.sun.xml.bind.v2=ALL-UNNAMED --add-opens java.xml/com.sun.xml.bind.v2.runtime=ALL-UNNAMED --add-opens java.xml/com.sun.xml.bind.v2.runtime.reflect=ALL-UNNAMED --add-opens java.xml/com.sun.xml.bind.v2.runtime.reflect.opt=ALL-UNNAMED
-      - SPRING_CLOUD_NACOS_DISCOVERY_IP=192.168.1.131
+      - SPRING_CLOUD_NACOS_DISCOVERY_IP=127.0.0.1
       - NACOS_USERNAME=${NACOS_USERNAME:-nacos}
       - NACOS_PASSWORD=${NACOS_PASSWORD:-}
       # SEC-24: 服务间内部鉴权共享密钥（网关注入 x-internal-key，下游 InternalAuthFilter 校验）
@@ -92,9 +92,9 @@ services:
     restart: always
     network_mode: host
     extra_hosts:
-      - "hadoop01:192.168.1.130"
-      - "hadoop02:192.168.1.131"
-      - "hadoop03:192.168.1.132"
+      - "hadoop01:127.0.0.1"
+      - "hadoop02:127.0.0.1"
+      - "hadoop03:127.0.0.1"
     volumes:
       - "/home/im-logs:/logs"
     environment:
@@ -103,13 +103,13 @@ services:
       # ch08 §12.21：business 单机化（132 独占 12核/27G）——堆提至 12g（消费批量 insertMany 大批驻留）
       # ch08 §12.23b：稳态窗口全 JVM 冻结取证——GC+safepoint 日志（冻结窗 vs 业务日志静默窗比对）
       - JAVA_OPTS=-Xms12g -Xmx12g -XX:+UseG1GC -XX:+ParallelRefProcEnabled -Xlog:gc*,safepoint:file=/logs/gc-business.log:time,uptime,tags:filecount=5,filesize=50m --add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.xml/com.sun.org.apache.xerces.internal.jaxp=ALL-UNNAMED --add-opens java.base/jdk.internal.misc=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED
-      - SPRING_CLOUD_NACOS_DISCOVERY_IP=192.168.1.131
+      - SPRING_CLOUD_NACOS_DISCOVERY_IP=127.0.0.1
       - NACOS_USERNAME=${NACOS_USERNAME:-nacos}
       - NACOS_PASSWORD=${NACOS_PASSWORD:-}
       # SEC-24: 服务间内部鉴权共享密钥（网关注入 x-internal-key，下游 InternalAuthFilter 校验）
       - CH09_INTERNAL_KEY=${CH09_INTERNAL_KEY:?SEC-24，需在 .env 设置强随机 CH09_INTERNAL_KEY}
       - GRPC_CLIENT_INTERNALKEY=${CH09_GRPC_INTERNAL_KEY}
-      - NACOS_SERVER_ADDR=192.168.1.132:8848
+      - NACOS_SERVER_ADDR=127.0.0.1:8848
 
   im-connect:
     build:
@@ -127,9 +127,9 @@ services:
     restart: always
     network_mode: host
     extra_hosts:
-      - "hadoop01:192.168.1.130"
-      - "hadoop02:192.168.1.131"
-      - "hadoop03:192.168.1.132"
+      - "hadoop01:127.0.0.1"
+      - "hadoop02:127.0.0.1"
+      - "hadoop03:127.0.0.1"
     volumes:
       - "/home/im-logs:/logs"
     ulimits:
@@ -160,7 +160,7 @@ services:
       #   Mongo 写队列 4→0），而 AckP99 纹丝不动（255→257 / 231→239）。
       #   结论：22K 的端到端延迟劣化不来自 connect 内部排队。详见 handoff/v3-run-ledger.md §2.7。
       - JAVA_OPTS=-Xms12g -Xmx12g -Xlog:gc*,safepoint:file=/logs/gc-connect.log:time,uptime,tags:filecount=5,filesize=50m -XX:MaxDirectMemorySize=4g -XX:+UseZGC -Xss512k -XX:+AlwaysPreTouch -XX:+UseStringDeduplication -XX:ConcGCThreads=8 -XX:ParallelGCThreads=12 -XX:+PerfDisableSharedMem -Djdk.nio.maxCachedBufferSize=262144 -Dio.netty.leakDetection.level=disabled -Dio.netty.allocator.type=pooled -Dio.netty.allocator.numHeapArenas=16 -Dio.netty.allocator.numDirectArenas=16 -Dio.netty.recycler.maxCapacityPerThread=4096 -Dio.netty.eventLoopThreads=0 -Dgrpc.client.internal-key=${CH09_GRPC_INTERNAL_KEY}
-      - SPRING_CLOUD_NACOS_DISCOVERY_IP=192.168.1.131
+      - SPRING_CLOUD_NACOS_DISCOVERY_IP=127.0.0.1
       - NACOS_USERNAME=${NACOS_USERNAME:-nacos}
       - NACOS_PASSWORD=${NACOS_PASSWORD:-}
       - grpc.client.internal-key=${CH09_GRPC_INTERNAL_KEY}
@@ -182,14 +182,14 @@ services:
     restart: always
     network_mode: host
     extra_hosts:
-      - "hadoop01:192.168.1.130"
-      - "hadoop02:192.168.1.131"
-      - "hadoop03:192.168.1.132"
+      - "hadoop01:127.0.0.1"
+      - "hadoop02:127.0.0.1"
+      - "hadoop03:127.0.0.1"
     volumes:
       - "/home/im-logs:/logs"
     environment:
       - JAVA_OPTS=--add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.misc=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED --add-opens java.xml/javax.xml.bind=ALL-UNNAMED --add-opens java.xml/javax.xml.bind.annotation=ALL-UNNAMED --add-opens java.xml/javax.xml.bind.util=ALL-UNNAMED
-      - SPRING_CLOUD_NACOS_DISCOVERY_IP=192.168.1.131
+      - SPRING_CLOUD_NACOS_DISCOVERY_IP=127.0.0.1
       - NACOS_USERNAME=${NACOS_USERNAME:-nacos}
       - NACOS_PASSWORD=${NACOS_PASSWORD:-}
       # SEC-24: 服务间内部鉴权共享密钥（网关注入 x-internal-key，下游 InternalAuthFilter 校验）
@@ -211,14 +211,14 @@ services:
     restart: always
     network_mode: host
     extra_hosts:
-      - "hadoop01:192.168.1.130"
-      - "hadoop02:192.168.1.131"
-      - "hadoop03:192.168.1.132"
+      - "hadoop01:127.0.0.1"
+      - "hadoop02:127.0.0.1"
+      - "hadoop03:127.0.0.1"
     volumes:
       - "/home/im-logs:/logs"
     environment:
       - JAVA_OPTS=--add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.misc=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED
-      - SPRING_CLOUD_NACOS_DISCOVERY_IP=192.168.1.131
+      - SPRING_CLOUD_NACOS_DISCOVERY_IP=127.0.0.1
       - NACOS_USERNAME=${NACOS_USERNAME:-nacos}
       - NACOS_PASSWORD=${NACOS_PASSWORD:-}
 
@@ -238,13 +238,13 @@ services:
     restart: always
     network_mode: host
     extra_hosts:
-      - "hadoop01:192.168.1.130"
-      - "hadoop02:192.168.1.131"
-      - "hadoop03:192.168.1.132"
+      - "hadoop01:127.0.0.1"
+      - "hadoop02:127.0.0.1"
+      - "hadoop03:127.0.0.1"
     volumes:
       - "/home/im-logs:/logs"
     environment:
       - JAVA_OPTS=--add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.misc=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED
-      - SPRING_CLOUD_NACOS_DISCOVERY_IP=192.168.1.131
+      - SPRING_CLOUD_NACOS_DISCOVERY_IP=127.0.0.1
       - NACOS_USERNAME=${NACOS_USERNAME:-nacos}
       - NACOS_PASSWORD=${NACOS_PASSWORD:-}

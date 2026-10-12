@@ -305,7 +305,7 @@ class _VoiceItemState extends State<_VoiceItem> {
       final data = jsonDecode(widget.content);
       if (data is Map<String, dynamic>) {
         final duration = int.tryParse(data['duration']?.toString() ?? '') ?? 0;
-        // 走查9轮：服务端存的 URL 可能是旧 IP（120.46.85.43）——聊天页能播
+        // 走查9轮：服务端存的 URL 可能是旧 IP（127.0.0.1）——聊天页能播
         // 靠 SDK 下载器 normalize+本地缓存，预览页直接播必须归一化
         final rawUrl =
             data['url']?.toString() ?? data['filePath']?.toString() ?? '';

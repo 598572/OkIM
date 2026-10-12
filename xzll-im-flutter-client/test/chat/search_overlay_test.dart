@@ -29,7 +29,7 @@ Widget _wrap(Widget child) => GetMaterialApp(
 );
 
 /// reviewer P2：本文件 enterText 触发防抖后会真实请求 UserApi 静态方法，
-/// 此前直连测试服（47.93.209.60），「无网络失败态」假设不成立且有 flake 风险。
+/// 此前直连测试服（127.0.0.1），「无网络失败态」假设不成立且有 flake 风险。
 /// 静态方法无法 mocktail 打桩 → 用 HttpOverrides 在 socket 层拦下：
 /// 默认回 200+空 messages（成功路径，渲染层数据仍由测试预注入 searchResults），
 /// 「搜索失败」例显式置 500。全文件零真实出网。

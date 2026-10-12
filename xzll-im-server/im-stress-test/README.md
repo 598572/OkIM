@@ -3,7 +3,7 @@
 > **重大更新（ch08 压测环境整理）**：本工具已改为**真实登录契约版**——
 > ① 每个连接用独立账号真实登录 `POST {AUTH_BASE}/im-auth/oauth/token` 拿 JWT，握手 header 带 `token/uid`（不再依赖测试模式鉴权）；
 > ② 发送 C2C 后按 clientMsgId 等待服务端 C2C_ACK(status=1)；收到推送自动回 C2C_ACK(status=3, from/to 对调)；
-> ③ 目标白名单硬限制（`192.168.1.131:10001` / `192.168.1.101:8090`）+ 连接数硬上限 **100**（冒烟阶段，放开需人工批准并改 `internal/policy.go`）；
+> ③ 目标白名单硬限制（`127.0.0.1:10001` / `127.0.0.1:8090`）+ 连接数硬上限 **100**（冒烟阶段，放开需人工批准并改 `internal/policy.go`）；
 > ④ 唯一 runId + 结果目录（runs/<runId>/run.log + summary.json）。
 > 下文旧章节中的「直连 131/132 双机」「过万连接」「免登录」用法已**作废**，仅留作历史参考。
 
@@ -19,16 +19,16 @@ make test build
 make build-linux
 
 # 冒烟运行（单机直连 131，1 用户，只验登录/建连/心跳链路）
-./bin/im-stress-test -scenario=c2c -targets=192.168.1.131:10001 -connections=1 \
+./bin/im-stress-test -scenario=c2c -targets=127.0.0.1:10001 -connections=1 \
     -ramp-up=1 -msg-interval=5s -duration=2m \
     -accounts-csv=/path/to/accounts.csv   # 仓库外账号文件 username,password，权限 600
 
 # 冒烟运行（10 用户固定配对收发，每用户 5s 一条）
-./bin/im-stress-test -scenario=c2c -targets=192.168.1.131:10001 -connections=10 \
+./bin/im-stress-test -scenario=c2c -targets=127.0.0.1:10001 -connections=10 \
     -ramp-up=1 -msg-interval=5s -duration=3m -accounts-csv=/path/to/accounts.csv
 
 # 冒烟运行（双节点经 101 Nginx，100 用户）
-./bin/im-stress-test -scenario=c2c -targets=192.168.1.101:8090 -connections=100 \
+./bin/im-stress-test -scenario=c2c -targets=127.0.0.1:8090 -connections=100 \
     -ramp-up=3 -msg-interval=5s -duration=5m -accounts-csv=/path/to/accounts.csv
 ```
 
@@ -37,7 +37,7 @@ make build-linux
 | 参数 | 说明 |
 |---|---|
 | `-accounts-csv` | 仓库外账号文件（每行 `username,password`，支持表头/`#`注释；权限 600），**必填** |
-| `-auth-base` | 登录入口，默认 `http://192.168.1.101:8090`（白名单校验，凭据只发白名单主机） |
+| `-auth-base` | 登录入口，默认 `http://127.0.0.1:8090`（白名单校验，凭据只发白名单主机） |
 | `-device-type` | 登录 device_type，默认 `1`（android） |
 | `-msg-interval` | 每用户发消息间隔（如 `5s`）；>0 时 c2c 走冒烟模式（固定配对 `(i+n/2)%n`），=0 走全局 `-rate` |
 | `-ack-timeout` | 服务端 ACK 等待超时，默认 `10s` |
@@ -46,7 +46,7 @@ make build-linux
 | `-results-dir` | 结果目录根，默认 `runs` |
 
 安全策略（`internal/policy.go`，违规直接拒绝运行）：
-- 目标白名单：`192.168.1.131:10001`（单机直连）/ `192.168.1.101:8090`（双节点 Nginx）；
+- 目标白名单：`127.0.0.1:10001`（单机直连）/ `127.0.0.1:8090`（双节点 Nginx）；
 - 连接数 ≤ 100；心跳 < 30s；登录入口白名单。
 
 协议契约（源码实读，2026-09-04）：
@@ -62,7 +62,7 @@ make build-linux
 | 参数 | 默认值 | 说明 |
 |------|--------|------|
 | `--scenario` | `connection` | 压测场景：`connection` / `c2c` / `group` / `mixed` |
-| `--targets` | `192.168.1.131:8085` | im-connect 地址，多个用逗号分隔（轮询分配） |
+| `--targets` | `127.0.0.1:8085` | im-connect 地址，多个用逗号分隔（轮询分配） |
 | `--connections` | `100` | 总连接数 |
 | `--ramp-up` | `100` | 每秒新增连接数 |
 | `--rate` | `1000` | 消息速率 (msg/s)，c2c/group/mixed 场景使用 |
@@ -79,7 +79,7 @@ make build-linux
 
 ```bash
 ./im-stress-test --scenario=connection \
-  --targets=192.168.1.131:8085,192.168.1.132:8085 \
+  --targets=127.0.0.1:8085,127.0.0.1:8085 \
   --connections=10000 --ramp-up=200
 ```
 
@@ -91,7 +91,7 @@ make build-linux
 
 ```bash
 ./im-stress-test --scenario=c2c \
-  --targets=192.168.1.131:8085,192.168.1.132:8085 \
+  --targets=127.0.0.1:8085,127.0.0.1:8085 \
   --connections=1000 --rate=1000 --duration=5m
 ```
 
@@ -103,7 +103,7 @@ make build-linux
 
 ```bash
 ./im-stress-test --scenario=group \
-  --targets=192.168.1.131:8085,192.168.1.132:8085 \
+  --targets=127.0.0.1:8085,127.0.0.1:8085 \
   --connections=500 --rate=500 --duration=5m
 ```
 
@@ -113,7 +113,7 @@ make build-linux
 
 ```bash
 ./im-stress-test --scenario=mixed \
-  --targets=192.168.1.131:8085,192.168.1.132:8085 \
+  --targets=127.0.0.1:8085,127.0.0.1:8085 \
   --connections=5000 --rate=2000 --duration=10m
 ```
 

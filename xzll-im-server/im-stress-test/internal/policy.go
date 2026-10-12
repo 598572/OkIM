@@ -13,14 +13,14 @@ const (
 
 var (
 	AllowedTargets = map[string]bool{
-		"192.168.1.131:10001": true, // 直连 131 im-connect
-		"192.168.1.132:10001": true, // 直连 132 im-connect（十万连接阶段放开）
-		"192.168.1.200:10001": true, // 直连 200 im-connect（第三实例，作者批准同机发压）
-		"192.168.1.101:8090":  true, // 三节点入口：Nginx（后端 131+132+200 im-connect）
+		"127.0.0.1:10001": true, // 直连 131 im-connect
+		"127.0.0.1:10001": true, // 直连 132 im-connect（十万连接阶段放开）
+		"127.0.0.1:10001": true, // 直连 200 im-connect（第三实例，作者批准同机发压）
+		"127.0.0.1:8090":  true, // 三节点入口：Nginx（后端 131+132+200 im-connect）
 	}
 
 	AllowedAuthBases = map[string]bool{
-		"http://192.168.1.101:8090": true,
+		"http://127.0.0.1:8090": true,
 	}
 )
 
@@ -51,9 +51,9 @@ func ValidatePolicy(targets []string, connections int, authBase string) error {
 }
 
 func allowedTargetList() []string {
-	return []string{"192.168.1.131:10001", "192.168.1.132:10001", "192.168.1.200:10001", "192.168.1.101:8090"}
+	return []string{"127.0.0.1:10001", "127.0.0.1:10001", "127.0.0.1:10001", "127.0.0.1:8090"}
 }
 
 func allowedAuthBaseList() []string {
-	return []string{"http://192.168.1.101:8090"}
+	return []string{"http://127.0.0.1:8090"}
 }

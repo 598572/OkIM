@@ -24,7 +24,7 @@ set -e
 
 # ========== 服务器配置 ==========
 SERVER_USER="root"
-SERVER_HOST="${SERVER_HOST:-192.168.1.131}"
+SERVER_HOST="${SERVER_HOST:-127.0.0.1}"
 SERVER_PORT="22"
 # 远程项目目录
 REMOTE_DIR="/home/hzz/im/xzll-im"
@@ -34,7 +34,7 @@ PROFILE="${PROFILE:-test}"
 # ========== im-connect 部署加固（2026-09-26 事故加固）==========
 # 事故：132 裸 redis 晚起 6s → im-connect 的 Redisson fail-fast → Spring 启动失败，
 # Netty 未绑 10001 但 JVM 残留线程不退出 → 容器假活 Up → nginx /websocket 502 全天。
-DEPLOY_WAIT_REDIS="${DEPLOY_WAIT_REDIS:-192.168.1.132:6379}"  # connect 依赖的 Redis（nacos imConnect 实配；换环境用环境变量覆盖）
+DEPLOY_WAIT_REDIS="${DEPLOY_WAIT_REDIS:-127.0.0.1:6379}"  # connect 依赖的 Redis（nacos imConnect 实配；换环境用环境变量覆盖）
 CONNECT_WS_PORT="${CONNECT_WS_PORT:-10001}"                   # Netty WS 监听端口（自愈判据）
 
 # ========== CH08 集群拓扑（cluster 命令用；多实例必须逐机部署）==========
@@ -45,7 +45,7 @@ CLUSTER_HOST_132="im-business"
 # ========== 部署三条铁律（2026-09-17 作者强调，勿省）==========
 # ① 编译+部署同行：`build` 会远程 Maven 打包，`restart` 只重启容器不打新包
 #    —— 只 restart 不 build = 新代码不生效；只 build 不 upload = 打的是服务器上的旧源码。
-# ② 看 IP：SERVER_HOST 默认 131；business 在 132 → 必须 SERVER_HOST=192.168.1.132 再跑一次。
+# ② 看 IP：SERVER_HOST 默认 131；business 在 132 → 必须 SERVER_HOST=127.0.0.1 再跑一次。
 # ③ 多实例逐机部署：每台机各自 upload（rsync --delete 覆盖该机代码+compose）+ build + deploy。
 banner() {
     echo -e "\033[0;36m──────────────────────────────────────────────\033[0m"
@@ -178,12 +178,12 @@ step_adapt_compose_for_host() {
     # rsync --delete 上传会覆盖 132 上手动改好的配置 → nacos 里 imBusiness 出现同 IP(131) 双实例。
     # 只在目标是 132 时适配 im-business 服务块内那一行 DISCOVERY_IP；其它服务（im-connect 等
     # 不注册 nacos）不动。
-    if [[ "${SERVER_HOST}" == "192.168.1.132" ]]; then
-        log "适配 ${SERVER_HOST}: im-business DISCOVERY_IP → 192.168.1.132"
+    if [[ "${SERVER_HOST}" == "127.0.0.1" ]]; then
+        log "适配 ${SERVER_HOST}: im-business DISCOVERY_IP → 127.0.0.1"
         remote "cd ${REMOTE_DIR} && \
             LINE=\$(awk '/^  im-business:/{f=1; next} f && /SPRING_CLOUD_NACOS_DISCOVERY_IP=/{print NR; exit} f && /^  [a-z]/{f=0}' docker-compose.yml) && \
             if [ -n \"\${LINE}\" ]; then \
-                sed -i \"\${LINE}s/192.168.1.131/192.168.1.132/\" docker-compose.yml && \
+                sed -i \"\${LINE}s/127.0.0.1/127.0.0.1/\" docker-compose.yml && \
                 echo \"compose 已适配 im-business 第\${LINE}行: \$(sed -n \"\${LINE}p\" docker-compose.yml)\"; \
             else \
                 echo 'WARN: 未找到 im-business 的 DISCOVERY_IP，跳过适配'; \
@@ -363,21 +363,21 @@ case "${COMMAND}" in
     cluster)
         log "========== 集群部署（131: ${CLUSTER_HOST_131}；132: ${CLUSTER_HOST_132}）=========="
         log "阶段 1/3：逐机 upload（rsync --delete 覆盖各机代码+compose）"
-        SERVER_HOST=192.168.1.131 bash "$0" upload
-        SERVER_HOST=192.168.1.132 bash "$0" upload
+        SERVER_HOST=127.0.0.1 bash "$0" upload
+        SERVER_HOST=127.0.0.1 bash "$0" upload
         log "阶段 2/3：131 编译+部署（${CLUSTER_HOST_131}）"
         for svc in ${CLUSTER_HOST_131}; do
             log "→ 131 / ${svc}"
-            SERVER_HOST=192.168.1.131 bash "$0" build "${svc}"
+            SERVER_HOST=127.0.0.1 bash "$0" build "${svc}"
         done
         log "阶段 3/3：132 编译+部署（${CLUSTER_HOST_132}）"
         for svc in ${CLUSTER_HOST_132}; do
             log "→ 132 / ${svc}"
-            SERVER_HOST=192.168.1.132 bash "$0" build "${svc}"
+            SERVER_HOST=127.0.0.1 bash "$0" build "${svc}"
         done
         log "集群部署完成，复核 JVM 指纹："
-        step_jvm_fingerprint 192.168.1.131
-        step_jvm_fingerprint 192.168.1.132
+        step_jvm_fingerprint 127.0.0.1
+        step_jvm_fingerprint 127.0.0.1
         log "========== 集群部署全部完成 =========="
         ;;
     full)
@@ -463,18 +463,18 @@ case "${COMMAND}" in
         echo ""
         echo "铁律（2026-09-17）:"
         echo "  ① 改代码必须「编译+部署」一起做（full / cluster / build）——只 restart = 新代码不生效。"
-        echo "  ② 看 IP：SERVER_HOST 默认 131；business 跑在 132 → 需要 SERVER_HOST=192.168.1.132 各跑一次（cluster 已自动处理）。"
+        echo "  ② 看 IP：SERVER_HOST 默认 131；business 跑在 132 → 需要 SERVER_HOST=127.0.0.1 各跑一次（cluster 已自动处理）。"
         echo "  ③ JVM 参数只改仓库里的 docker-compose.yml（代码侧唯一权威）；服务器上手改会被 upload 覆盖。"
         echo ""
         echo "示例:"
         echo "  ./deploy.sh cluster                          # 一次部署全集群（connect+business 都顾上）"
-        echo "  SERVER_HOST=192.168.1.132 ./deploy.sh full im-business   # 只部 business（132）"
+        echo "  SERVER_HOST=127.0.0.1 ./deploy.sh full im-business   # 只部 business（132）"
         echo "  ./deploy.sh build im-connect                 # 131 默认机上编译+部署 connect"
         echo ""
         echo "环境变量:"
         echo "  PROFILE=test        Maven profile（默认 test）"
-        echo "  SERVER_HOST=...     目标机（默认 192.168.1.131）"
-        echo "  DEPLOY_WAIT_REDIS   im-connect 依赖的 Redis（默认 192.168.1.132:6379，部署前就绪探测+自愈）"
+        echo "  SERVER_HOST=...     目标机（默认 127.0.0.1）"
+        echo "  DEPLOY_WAIT_REDIS   im-connect 依赖的 Redis（默认 127.0.0.1:6379，部署前就绪探测+自愈）"
         echo ""
         echo "服务器: ${SERVER_USER}@${SERVER_HOST}:${SERVER_PORT}"
         echo "远程目录: ${REMOTE_DIR}"

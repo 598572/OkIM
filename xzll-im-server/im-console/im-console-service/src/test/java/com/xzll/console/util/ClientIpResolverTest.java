@@ -33,8 +33,8 @@ class ClientIpResolverTest {
         // 默认不信任 RFC1918，私网主机不能借 XFF 改写审计来源 IP
         List<String> defaults = List.of("127.0.0.1", "::1");
 
-        assertEquals("192.168.1.50",
-                ClientIpResolver.resolve("192.168.1.50", "1.2.3.4", defaults));
+        assertEquals("127.0.0.1",
+                ClientIpResolver.resolve("127.0.0.1", "1.2.3.4", defaults));
         assertEquals("10.1.2.3",
                 ClientIpResolver.resolve("10.1.2.3", "8.8.8.8, 1.2.3.4", defaults));
         assertEquals("172.18.0.5",
@@ -57,7 +57,7 @@ class ClientIpResolverTest {
         assertEquals("198.51.100.7",
                 ClientIpResolver.resolve("172.18.0.5", "1.2.3.4, 198.51.100.7", EXPLICITLY_TRUSTED));
         assertEquals("198.51.100.7",
-                ClientIpResolver.resolve("192.168.1.101", "198.51.100.7, 10.2.3.4", EXPLICITLY_TRUSTED));
+                ClientIpResolver.resolve("127.0.0.1", "198.51.100.7, 10.2.3.4", EXPLICITLY_TRUSTED));
     }
 
     @Test

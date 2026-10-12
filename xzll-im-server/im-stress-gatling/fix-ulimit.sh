@@ -185,7 +185,7 @@ echo ""
 
 if [ "$CURRENT_ULIMIT" -ge "$TARGET_LIMIT" ]; then
     echo -e "${GREEN}✅ 当前 shell 已生效！可以直接运行压测：${NC}"
-    echo -e "   ${BLUE}./run-jar.sh 192.168.1.150 10001 10000 120 600 5000 30000${NC}"
+    echo -e "   ${BLUE}./run-jar.sh 127.0.0.1 10001 10000 120 600 5000 30000${NC}"
     echo ""
 else
     echo -e "${RED}❌ 当前 shell 未生效！${NC}"
@@ -194,7 +194,7 @@ else
     echo ""
     echo -e "${BLUE}方案 1：在当前 shell 手动执行（立即生效）${NC}"
     echo -e "   ${GREEN}ulimit -n $TARGET_LIMIT${NC}"
-    echo -e "   ${GREEN}./run-jar.sh 192.168.1.150 10001 10000 120 600 5000 30000${NC}"
+    echo -e "   ${GREEN}./run-jar.sh 127.0.0.1 10001 10000 120 600 5000 30000${NC}"
     echo ""
     echo -e "${BLUE}方案 2：重新登录后生效（推荐）${NC}"
     echo -e "   ${GREEN}exit${NC}"

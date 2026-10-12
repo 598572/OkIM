@@ -82,7 +82,7 @@ const handleLogin = async () => {
     if (valid) {
       loading.value = true
       try {
-        // 调用登录接口（通过vite代理转发到服务器47.93.209.60:8092）
+        // 调用登录接口（通过vite代理转发到服务器127.0.0.1:8092）
         const result = await login(loginForm)
 
         // 后端返回 code=1 表示成功

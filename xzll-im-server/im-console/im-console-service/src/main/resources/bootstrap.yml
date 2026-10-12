@@ -27,6 +27,6 @@ spring:
 # 跨机 nginx 反代时，审计/登录要记录真实客户端地址，必须在 Nacos 的
 # imConsole-{profile}.yaml 增加键（精确 IP；多实例且核实后才允许最小 CIDR）：
 #   audit:
-#     trusted-proxies: "192.168.1.101"   # 例：lb-101 nginx 的精确地址
+#     trusted-proxies: "127.0.0.1"   # 例：lb-101 nginx 的精确地址
 # 禁止把 RFC1918 整段配成可信——任何能直连 im-console 的私网主机
 # 都将因此获得伪造 X-Forwarded-For 改写审计 IP 的能力。

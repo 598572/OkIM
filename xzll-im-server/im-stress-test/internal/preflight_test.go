@@ -12,7 +12,7 @@ func goodProfileForPreflight(t *testing.T, accountsPath string) *Profile {
 	t.Helper()
 	return &Profile{
 		SpecVersion: "1", ScenarioID: "m1", ClientModel: "delivery-only",
-		Target: "192.168.1.101:8090", AuthBase: "http://192.168.1.101:8090",
+		Target: "127.0.0.1:8090", AuthBase: "http://127.0.0.1:8090",
 		AccountsFile: accountsPath,
 		Connections: 4, RampUpPerSec: 4,
 		MessageSizeBytes: 256, MessageRatePerSec: 10,
@@ -65,7 +65,7 @@ func TestPreflightAccountsProblems(t *testing.T) {
 // 目标指向不存在的地址，preflight 仍应只做文件校验并成功返回，不产生连接错误。
 func TestPreflightNoNetwork(t *testing.T) {
 	p := goodProfileForPreflight(t, writeAccounts(t, 4))
-	p.Target = "192.168.1.131:10001" // 白名单内但本轮不触碰
+	p.Target = "127.0.0.1:10001" // 白名单内但本轮不触碰
 	res := Preflight(p)
 	if res.Err != nil {
 		t.Fatalf("preflight 不应有网络副作用导致的错误: %v", res.Err)

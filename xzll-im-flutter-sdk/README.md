@@ -163,8 +163,8 @@ SDK配置类。
 ```dart
 final config = XZLLIMConfig.dev(
   appId: 'your-app-id',
-  baseUrl: 'http://192.168.1.150:8080',
-  wsBaseUrl: 'ws://192.168.1.150:8081',
+  baseUrl: 'http://127.0.0.1:8080',
+  wsBaseUrl: 'ws://127.0.0.1:8081',
 );
 ```
 

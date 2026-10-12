@@ -41,7 +41,7 @@ public class InteractiveClientHandler extends SimpleChannelInboundHandler<Object
     public static final String PORT = "8083";
 
 
-//    public static final String IP = "120.46.85.43";
+//    public static final String IP = "127.0.0.1";
 //    public static final String PORT = "80";
 
     private final WebSocketClientHandshaker handshaker;
@@ -619,10 +619,10 @@ public class InteractiveClientHandler extends SimpleChannelInboundHandler<Object
             handleRequest.put("handleResult", handleResult); // 1=同意, 2=拒绝
             
             // 调用HTTP接口处理好友申请
-            String result = sendHttpPost("http://" + "120.46.85.43" + ":" + "80" + "/im-business/api/friend/request/handle",
+            String result = sendHttpPost("http://" + "127.0.0.1" + ":" + "80" + "/im-business/api/friend/request/handle",
                                        handleRequest.toJSONString());
 
-//            String result = sendHttpPost("http://" + "192.168.1.150" + ":" + "8083" + "/api/friend/request/handle",
+//            String result = sendHttpPost("http://" + "127.0.0.1" + ":" + "8083" + "/api/friend/request/handle",
 //                    handleRequest.toJSONString());
 
             

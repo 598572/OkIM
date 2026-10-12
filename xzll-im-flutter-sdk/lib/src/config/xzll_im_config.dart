@@ -47,8 +47,8 @@ class XZLLIMConfig {
   /// 创建开发环境配置
   factory XZLLIMConfig.dev({
     required String appId,
-    String baseUrl = 'http://47.93.209.60:8090',
-    String wsBaseUrl = 'ws://47.93.209.60:8090',
+    String baseUrl = 'http://127.0.0.1:8090',
+    String wsBaseUrl = 'ws://127.0.0.1:8090',
   }) {
     return XZLLIMConfig(
       baseUrl: baseUrl,

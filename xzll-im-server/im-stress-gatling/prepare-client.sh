@@ -120,7 +120,7 @@ echo ""
 
 # ==================== 5. 检查网络连通性 ====================
 echo -e "${BLUE}【5/6】检查网络连通性...${NC}"
-TARGET_HOST=${TARGET_HOST:-"192.168.1.150"}
+TARGET_HOST=${TARGET_HOST:-"127.0.0.1"}
 TARGET_PORT=${TARGET_PORT:-"10001"}
 
 echo -e "   目标服务器: ${YELLOW}$TARGET_HOST:$TARGET_PORT${NC}"

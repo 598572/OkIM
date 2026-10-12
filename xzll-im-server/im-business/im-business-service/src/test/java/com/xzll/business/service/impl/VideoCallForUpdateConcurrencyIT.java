@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * 「仍有人在线」，通话永久卡 status=1。
  *
  * 受控运行方式（默认跳过，不进常规测试基线）：
- *   1. 建隧道：ssh -L 13306:127.0.0.1:3306 root@192.168.1.130
+ *   1. 建隧道：ssh -L 13306:127.0.0.1:3306 root@127.0.0.1
  *   2. 设环境变量：IT_MYSQL_URL=jdbc:mysql://127.0.0.1:13306/xzll_im_db_0 \
  *                 IT_MYSQL_USER=<用户> IT_MYSQL_PASS=<密码>
  *   3. mvn -pl im-business/im-business-service test -Dtest=VideoCallForUpdateConcurrencyIT

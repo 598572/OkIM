@@ -229,7 +229,7 @@ services:
     ports:
       - "8080:8080"
     environment:
-      JAVA_OPTS: "-Drocketmq.namesrv.addr=172.30.128.65:9876 -Dcom.rocketmq.sendMessageWithVIPChannel=false"
+      JAVA_OPTS: "-Drocketmq.namesrv.addr=127.0.0.1:9876 -Dcom.rocketmq.sendMessageWithVIPChannel=false"
     depends_on:
       - rmq_namesrv
       - rmq_broker

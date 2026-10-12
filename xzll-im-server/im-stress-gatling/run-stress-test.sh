@@ -11,7 +11,7 @@
 # ./run-stress-test.sh 10000 120 600 0                    # 只测连接，不发消息（消息间隔=0）
 #
 # 环境变量方式：
-# TARGET_HOST=120.46.85.43 TARGET_PORT=80 MSG_INTERVAL_MS=2000 ./run-stress-test.sh 10000
+# TARGET_HOST=127.0.0.1 TARGET_PORT=80 MSG_INTERVAL_MS=2000 ./run-stress-test.sh 10000
 
 set -e
 
@@ -36,7 +36,7 @@ MSG_INTERVAL=${4:-5000}              # 消息发送间隔（毫秒，默认 5 �
 HEARTBEAT_INTERVAL=${5:-30000}       # 心跳间隔（毫秒，默认 30 秒）
 
 # 服务器配置（可通过环境变量覆盖）
-TARGET_HOST=${TARGET_HOST:-120.46.85.43}
+TARGET_HOST=${TARGET_HOST:-127.0.0.1}
 TARGET_PORT=${TARGET_PORT:-80}
 MACHINE_ID=${MACHINE_ID:-0}
 

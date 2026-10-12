@@ -360,10 +360,10 @@ func TestRefuseResumeOnInputMismatch(t *testing.T) {
 		t.Fatalf("用户数变化应零 HTTP 拒绝: %v", err)
 	}
 	// 端点变化
-	inOther := writeInput(t, t.TempDir(), "http://192.168.1.131:8090", nil)
+	inOther := writeInput(t, t.TempDir(), "http://127.0.0.1:8090", nil)
 	inOther.StateFile = in.StateFile
 	inOther.RegisterEndpoint = inOther.Endpoint
-	_, err = Run(inOther, []string{"192.168.1.131"}, quietLog)
+	_, err = Run(inOther, []string{"127.0.0.1"}, quietLog)
 	if !errors.As(err, &pe) || !strings.Contains(err.Error(), "endpoint") {
 		t.Fatalf("端点变化应零 HTTP 拒绝: %v", err)
 	}
@@ -396,7 +396,7 @@ func TestRefuseStatePathCollidingWithInput(t *testing.T) {
 func TestInputPermissionEnforced(t *testing.T) {
 	dir := t.TempDir()
 	p := filepath.Join(dir, "prepare.json")
-	content := fmt.Sprintf(`{"batchId":"b","endpoint":"http://192.168.1.101:8090","registerEndpoint":"http://192.168.1.101:8090","registerKeyEnv":"K","groupName":"g","users":[{"username":"ch08_s001","password":"Passw0rd1","phone":"13800000001"}],"stateFile":"/tmp/x/state.json","accountsOut":"/tmp/x/a.csv","membersOut":"/tmp/x/m.json","summaryOut":"/tmp/x/s.json"}`)
+	content := fmt.Sprintf(`{"batchId":"b","endpoint":"http://127.0.0.1:8090","registerEndpoint":"http://127.0.0.1:8090","registerKeyEnv":"K","groupName":"g","users":[{"username":"ch08_s001","password":"Passw0rd1","phone":"13800000001"}],"stateFile":"/tmp/x/state.json","accountsOut":"/tmp/x/a.csv","membersOut":"/tmp/x/m.json","summaryOut":"/tmp/x/s.json"}`)
 	if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -409,19 +409,19 @@ func TestInputPermissionEnforced(t *testing.T) {
 
 func TestEndpointWhitelist(t *testing.T) {
 	prod := ProductionHosts
-	if err := ValidateEndpoint("http://192.168.1.101:8090", prod); err != nil {
+	if err := ValidateEndpoint("http://127.0.0.1:8090", prod); err != nil {
 		t.Fatalf("白名单主机应通过: %v", err)
 	}
 	for _, bad := range []string{
-		"http://10.0.0.1:8090", "http://192.168.1.101 evil", "http://192.168.1.101:8090.evil.com",
-		"ftp://192.168.1.101", "http://user@192.168.1.101:8090",
+		"http://10.0.0.1:8090", "http://127.0.0.1 evil", "http://127.0.0.1:8090.evil.com",
+		"ftp://127.0.0.1", "http://user@127.0.0.1:8090",
 	} {
 		if err := ValidateEndpoint(bad, prod); err == nil {
 			t.Fatalf("未知目标应拒绝: %q", bad)
 		}
 	}
-	if err := ValidateEndpoint("http://192.168.1.1011:8090", prod); err == nil {
-		t.Fatal("host 192.168.1.1011 不得因前缀匹配放行")
+	if err := ValidateEndpoint("http://127.0.0.1:8090", prod); err == nil {
+		t.Fatal("host 127.0.0.1 不得因前缀匹配放行")
 	}
 }
 
@@ -452,8 +452,8 @@ func TestOutputsConsumableByStressTestLoader(t *testing.T) {
 specVersion=1
 scenarioId=g1
 clientModel=delivery-only
-target=192.168.1.101:8090
-authBase=http://192.168.1.101:8090
+target=127.0.0.1:8090
+authBase=http://127.0.0.1:8090
 accountsFile=%s
 connections=10
 rampUpPerSec=10

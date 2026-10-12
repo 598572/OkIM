@@ -701,18 +701,18 @@ class XZLLIMClient {
           final currentHost = Uri.parse(_config!.baseUrl).host;
           if (data['url'] is String) {
             data['url'] = (data['url'] as String)
-                .replaceAll('http://120.46.85.43', 'http://$currentHost')
-                .replaceAll('https://120.46.85.43', 'http://$currentHost');
+                .replaceAll('http://127.0.0.1', 'http://$currentHost')
+                .replaceAll('https://127.0.0.1', 'http://$currentHost');
           }
           if (data['thumbnailUrl'] is String) {
             data['thumbnailUrl'] = (data['thumbnailUrl'] as String)
-                .replaceAll('http://120.46.85.43', 'http://$currentHost')
-                .replaceAll('https://120.46.85.43', 'http://$currentHost');
+                .replaceAll('http://127.0.0.1', 'http://$currentHost')
+                .replaceAll('https://127.0.0.1', 'http://$currentHost');
           }
           if (data['thumbnail'] is String) {
             data['thumbnail'] = (data['thumbnail'] as String)
-                .replaceAll('http://120.46.85.43', 'http://$currentHost')
-                .replaceAll('https://120.46.85.43', 'http://$currentHost');
+                .replaceAll('http://127.0.0.1', 'http://$currentHost')
+                .replaceAll('https://127.0.0.1', 'http://$currentHost');
           }
           XZLLLogger.i('✅ 媒体文件上传成功: url=${data['url']}');
 

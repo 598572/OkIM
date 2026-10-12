@@ -12,7 +12,7 @@ import (
 )
 
 // ProductionHosts 允许的既有测试主机（任务卡：101/131/132/200，解析 host 精确匹配）。
-var ProductionHosts = []string{"192.168.1.101", "192.168.1.131", "192.168.1.132", "192.168.1.200"}
+var ProductionHosts = []string{"127.0.0.1", "127.0.0.1", "127.0.0.1", "127.0.0.1"}
 
 // 网关服务前缀（nginx 8090 → gateway → 服务；见 design.md §3）。
 const (

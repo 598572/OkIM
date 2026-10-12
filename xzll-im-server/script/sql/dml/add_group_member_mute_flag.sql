@@ -1,7 +1,7 @@
 -- =====================================================
 -- 群成员禁言字段 mute_flag - 库结构核对（feat-group-permissions / REQ-NEW-007 批次3）
 -- 创建时间: 2026-08-08
--- 实锤（连库 192.168.1.130 / xzll_im_db_0，2026-08-08）：
+-- 实锤（连库 127.0.0.1 / xzll_im_db_0，2026-08-08）：
 --   im_group_member.mute_flag  tinyint  DEFAULT 0  已存在（位于 nickname 之后）。
 --   原 design Context 记"是否在库存疑" → 现确认：列已在库，仅业务层未用（非死字段）。
 -- 结论：本批次无需执行任何 ALTER，mute 接口可直接读写 mute_flag。本文件仅作核对留档。

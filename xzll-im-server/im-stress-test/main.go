@@ -33,7 +33,7 @@ func main() {
 func run(args []string) int {
 	fs := flag.NewFlagSet("im-stress-test", flag.ContinueOnError)
 	scenario := fs.String("scenario", "c2c", "压测场景: connection / c2c / group / mixed")
-	targets := fs.String("targets", "", "im-connect 地址，多个逗号分隔（白名单：192.168.1.131:10001 / 192.168.1.132:10001 / 192.168.1.200:10001 或 192.168.1.101:8090）")
+	targets := fs.String("targets", "", "im-connect 地址，多个逗号分隔（白名单：127.0.0.1:10001 / 127.0.0.1:10001 / 127.0.0.1:10001 或 127.0.0.1:8090）")
 	connections := fs.Int("connections", 0, "总连接数（当前环境硬上限 100）")
 	rampUp := fs.Int("ramp-up", 3, "每秒新增连接数（冒烟要求整体爬坡 ≥30s）")
 	rate := fs.Int("rate", 1000, "消息速率 (msg/s)（全局速率模式；-msg-interval 优先）")
@@ -43,7 +43,7 @@ func run(args []string) int {
 
 	// 契约版新参数：真实登录 + 冒烟语义
 	accountsCSV := fs.String("accounts-csv", "", "仓库外账号文件 username,password（权限 600，必填）")
-	authBase := fs.String("auth-base", "http://192.168.1.101:8090", "登录入口（白名单校验）")
+	authBase := fs.String("auth-base", "http://127.0.0.1:8090", "登录入口（白名单校验）")
 	deviceType := fs.String("device-type", "1", "登录 device_type（1=android 2=ios 3=小程序 4=web）")
 	msgInterval := fs.Duration("msg-interval", 0, "每用户发消息间隔（如 5s；>0 时 c2c 走冒烟模式=固定配对，=0 走全局速率）")
 	ackTimeout := fs.Duration("ack-timeout", 10*time.Second, "服务端 ACK 等待超时")
@@ -84,9 +84,9 @@ func run(args []string) int {
 
 	if *connections == 0 || *targets == "" || *accountsCSV == "" {
 		fmt.Println("必填参数缺失。用法示例（冒烟）：")
-		fmt.Println("  ./im-stress-test -scenario=c2c -targets=192.168.1.131:10001 -connections=1 \\")
+		fmt.Println("  ./im-stress-test -scenario=c2c -targets=127.0.0.1:10001 -connections=1 \\")
 		fmt.Println("      -ramp-up=1 -msg-interval=5s -duration=2m -accounts-csv=/path/accounts.csv")
-		fmt.Println("目标白名单：192.168.1.131:10001 / 192.168.1.132:10001 / 192.168.1.200:10001（单机直连）/ 192.168.1.101:8090（三节点 Nginx）")
+		fmt.Println("目标白名单：127.0.0.1:10001 / 127.0.0.1:10001 / 127.0.0.1:10001（单机直连）/ 127.0.0.1:8090（三节点 Nginx）")
 		return exitConfigError
 	}
 

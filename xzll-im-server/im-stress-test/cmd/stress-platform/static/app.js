@@ -2,7 +2,7 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const PROM = "/api/prom";
-const GRAFANA_BASE = "http://192.168.1.200:3000";
+const GRAFANA_BASE = "http://127.0.0.1:3000";
 const GRAFANA_MAIN_DASH = "s9h71frwIk"; // im-connect 服务指标
 const charts = {};
 

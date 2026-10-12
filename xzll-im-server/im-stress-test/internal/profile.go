@@ -202,7 +202,7 @@ func LoadProfile(path string) (*Profile, error) {
 		errs = append(errs, "target 缺失")
 	}
 	if p.AuthBase == "" {
-		p.AuthBase = "http://192.168.1.101:8090"
+		p.AuthBase = "http://127.0.0.1:8090"
 	}
 	if p.AccountsFile == "" {
 		errs = append(errs, "accountsFile 缺失（凭据只允许引用仓库外文件）")

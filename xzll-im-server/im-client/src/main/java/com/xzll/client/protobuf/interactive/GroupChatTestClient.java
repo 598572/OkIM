@@ -35,7 +35,7 @@ public class GroupChatTestClient {
 //    public static final String IP = "127.0.0.1";
 //    public static final String PORT = "10001";
 
-    public static final String IP = "47.93.209.60";
+    public static final String IP = "127.0.0.1";
     public static final String PORT = "8090";
 
     private static String currentUserId;

@@ -1,6 +1,6 @@
 # CH08 v3 档位 profiles（2026-09-17 冻结，配合 stress-test-plan-v3.md §3）
 
-**发压机**：M1 Pro（192.168.1.20），跑法 `caffeinate -i ./bin/im-stress-test -profile <file> -run-id <runId>`；账号/成员数据在 `~/ch08-gen/data/`（仓库外）。
+**发压机**：M1 Pro（127.0.0.1），跑法 `caffeinate -i ./bin/im-stress-test -profile <file> -run-id <runId>`；账号/成员数据在 `~/ch08-gen/data/`（仓库外）。
 
 | v3 档位 | profile | 说明 |
 |---|---|---|

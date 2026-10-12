@@ -23,17 +23,17 @@
 # ============================================
 set -u
 
-LB_HOST="root@192.168.1.101"
+LB_HOST="root@127.0.0.1"
 LB_CONF="/home/hzz/nginx/conf/nginx.conf"
 LB_BIN="/home/hzz/nginx/sbin/nginx"
-N131="root@192.168.1.131"
-N200="xzll@192.168.1.200"
+N131="root@127.0.0.1"
+N200="xzll@127.0.0.1"
 DRAIN_TIMEOUT="${DRAIN_TIMEOUT:-180}"   # drain 最长等待秒（到时强制继续，日志明示）
 DRAIN_INTERVAL=5
 
 node_host() { case "$1" in 131) echo "$N131";; 200) echo "$N200";; *) return 1;; esac; }
 node_dir()  { case "$1" in 131) echo "/home/hzz/im/xzll-im";; 200) echo "/home/xzll/im-node3";; *) return 1;; esac; }
-node_ip()   { case "$1" in 131) echo "192.168.1.131";; 200) echo "192.168.1.200";; esac; }
+node_ip()   { case "$1" in 131) echo "127.0.0.1";; 200) echo "127.0.0.1";; esac; }
 step() { echo "---- $* ----"; }
 die()  { echo "FATAL: $*" >&2; exit 1; }
 

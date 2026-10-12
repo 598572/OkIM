@@ -118,7 +118,7 @@ class ImFriendServiceOnlineTest {
                 List.of(user("f1", "u1", "阿伟", "签名1"), user("f2", "u2", "小明", null)));
         // 路由命中 f1，f2 不在路由表
         when(redissonUtils.batchGetHash(anyString(), anyList()))
-                .thenReturn(Map.of("f1", "192.168.1.132:10001"));
+                .thenReturn(Map.of("f1", "127.0.0.1:10001"));
 
         List<FriendInfoVO> result = imFriendService.findFriendList(friendListAo("me"));
 

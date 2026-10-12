@@ -11,11 +11,11 @@ import java.net.URISyntaxException;
  */
 public class Client_111 {
 
-    private static final String huawei="120.46.85.43";
-    private static final String XUNIJI="172.30.128.65";
-    private static final String XUNIJI_家="192.168.1.103";
+    private static final String huawei="127.0.0.1";
+    private static final String XUNIJI="127.0.0.1";
+    private static final String XUNIJI_家="127.0.0.1";
     public static final String LOCAL = "127.0.0.1";
-    public static final String GONGWANG = "1.92.82.32";
+    public static final String GONGWANG = "127.0.0.1";
 
     public static void start(String[] args) {
         WebsocketClient111 websocketClient111 = new WebsocketClient111(huawei, 80);

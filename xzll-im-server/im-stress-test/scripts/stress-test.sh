@@ -23,9 +23,9 @@ CSV=${2:?用法: stress-test.sh <smoke1|smoke10|smoke100|smoke100-131> <accounts
 [ -r "$CSV" ] || { echo "账号文件不可读: $CSV"; exit 1; }
 
 case "$1" in
-    smoke1)      exec "$BIN" -scenario=c2c -targets=192.168.1.131:10001 -connections=1   -ramp-up=1 -msg-interval=5s -duration=2m -accounts-csv="$CSV" ;;
-    smoke10)     exec "$BIN" -scenario=c2c -targets=192.168.1.131:10001 -connections=10  -ramp-up=1 -msg-interval=5s -duration=3m -accounts-csv="$CSV" ;;
-    smoke100)    exec "$BIN" -scenario=c2c -targets=192.168.1.101:8090  -connections=100 -ramp-up=3 -msg-interval=5s -duration=5m -accounts-csv="$CSV" ;;
-    smoke100-131) exec "$BIN" -scenario=c2c -targets=192.168.1.131:10001 -connections=100 -ramp-up=3 -msg-interval=5s -duration=5m -accounts-csv="$CSV" ;;
+    smoke1)      exec "$BIN" -scenario=c2c -targets=127.0.0.1:10001 -connections=1   -ramp-up=1 -msg-interval=5s -duration=2m -accounts-csv="$CSV" ;;
+    smoke10)     exec "$BIN" -scenario=c2c -targets=127.0.0.1:10001 -connections=10  -ramp-up=1 -msg-interval=5s -duration=3m -accounts-csv="$CSV" ;;
+    smoke100)    exec "$BIN" -scenario=c2c -targets=127.0.0.1:8090  -connections=100 -ramp-up=3 -msg-interval=5s -duration=5m -accounts-csv="$CSV" ;;
+    smoke100-131) exec "$BIN" -scenario=c2c -targets=127.0.0.1:10001 -connections=100 -ramp-up=3 -msg-interval=5s -duration=5m -accounts-csv="$CSV" ;;
     *) echo "用法: stress-test.sh <smoke1|smoke10|smoke100|smoke100-131> <accounts.csv>"; exit 1 ;;
 esac

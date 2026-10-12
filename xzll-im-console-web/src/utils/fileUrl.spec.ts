@@ -14,8 +14,8 @@ describe('resolveAvatarUrl', () => {
   it('绝对路径与完整 URL 原样返回', () => {
     expect(resolveAvatarUrl('https://cdn.example.com/a.png')).toBe('https://cdn.example.com/a.png')
     expect(resolveAvatarUrl('data:image/png;base64,abc')).toBe('data:image/png;base64,abc')
-    expect(resolveAvatarUrl('http://47.93.209.60:8090/im-business/api/file/s/MTQ3')).toBe(
-      'http://47.93.209.60:8090/im-business/api/file/s/MTQ3'
+    expect(resolveAvatarUrl('http://127.0.0.1:8090/im-business/api/file/s/MTQ3')).toBe(
+      'http://127.0.0.1:8090/im-business/api/file/s/MTQ3'
     )
   })
 
@@ -40,8 +40,8 @@ describe('resolveAvatarUrl', () => {
 describe('resolveContentUrl（消息正文里的 url，发送方可控）', () => {
   it('放行 http(s) 与站点根相对路径', () => {
     expect(resolveContentUrl('https://cdn.example.com/a.png')).toBe('https://cdn.example.com/a.png')
-    expect(resolveContentUrl('http://47.93.209.60:8090/im-business/api/file/s/abc')).toBe(
-      'http://47.93.209.60:8090/im-business/api/file/s/abc'
+    expect(resolveContentUrl('http://127.0.0.1:8090/im-business/api/file/s/abc')).toBe(
+      'http://127.0.0.1:8090/im-business/api/file/s/abc'
     )
     expect(resolveContentUrl('/im-business/api/file/s/abc')).toBe('/im-business/api/file/s/abc')
   })

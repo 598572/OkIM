@@ -15,7 +15,7 @@ type Config struct {
 
 	// ===== 契约版新增：真实登录与冒烟语义 =====
 	AccountsCSV   string        // 仓库外账号文件 username,password（权限 600）
-	AuthBase      string        // 登录入口（白名单校验），例 http://192.168.1.101:8090
+	AuthBase      string        // 登录入口（白名单校验），例 http://127.0.0.1:8090
 	DeviceType    string        // 登录 device_type（1=android）
 	MsgInterval   time.Duration // 每用户发消息间隔；>0 时 c2c 场景按此节奏发（冒烟模式），=0 用全局 Rate
 	AckTimeout    time.Duration // 服务端 ACK 等待超时

@@ -23,7 +23,7 @@ services:
     environment:
       AI_MONGO_URI: ${AI_MONGO_URI:?需在 .env.ch12 配置 AI Mongo}
       AI_MONGO_DB: ${AI_MONGO_DB:-im_ai}
-      AI_JAVA_BASE_URL: ${AI_JAVA_BASE_URL:-http://192.168.1.132:8083}
+      AI_JAVA_BASE_URL: ${AI_JAVA_BASE_URL:-http://127.0.0.1:8083}
       # Qdrant 服务端（131 独立容器）；缺省 :memory: 仅限本地测试，部署必须显式配置
       AI_QDRANT_URL: ${AI_QDRANT_URL:?需在 .env.ch12 配置 Qdrant 服务地址}
       # Python 侧统一用 AI_ 前缀：内部密钥与 AI 服务专用密钥分别注入
@@ -58,7 +58,7 @@ services:
     environment:
       AI_MONGO_URI: ${AI_MONGO_URI:?需在 .env.ch12 配置 AI Mongo}
       AI_MONGO_DB: ${AI_MONGO_DB:-im_ai}
-      AI_JAVA_BASE_URL: ${AI_JAVA_BASE_URL:-http://192.168.1.132:8083}
+      AI_JAVA_BASE_URL: ${AI_JAVA_BASE_URL:-http://127.0.0.1:8083}
       AI_QDRANT_URL: ${AI_QDRANT_URL:?需在 .env.ch12 配置 Qdrant 服务地址}
       AI_INTERNAL_TOKEN: ${CH09_INTERNAL_KEY:?与 Java 同源密钥}
       AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:?AI 服务专用密钥}

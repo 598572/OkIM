@@ -11,7 +11,7 @@
 ```dart
 /// 开发环境配置
 factory ServerConfig.development() => const ServerConfig(
-  host: '120.46.85.43',
+  host: '127.0.0.1',
   httpPort: 80,          // HTTP API 端口
   wsPort: 8080,          // WebSocket 端口（不同！）
   useHttps: false,
@@ -26,11 +26,11 @@ factory ServerConfig.development() => const ServerConfig(
 
 根据上面的配置，将生成：
 
-- **HTTP URL**: `http://120.46.85.43:80`
+- **HTTP URL**: `http://127.0.0.1:80`
   - 用于所有REST API调用
   - 登录、好友列表、搜索等接口
 
-- **WebSocket URL**: `ws://120.46.85.43:8080`
+- **WebSocket URL**: `ws://127.0.0.1:8080`
   - 用于实时消息推送
   - 聊天消息、好友申请通知等
 
@@ -39,28 +39,28 @@ factory ServerConfig.development() => const ServerConfig(
 #### 场景1: HTTP和WebSocket使用相同端口
 ```dart
 factory ServerConfig.development() => const ServerConfig(
-  host: '120.46.85.43',
+  host: '127.0.0.1',
   httpPort: 80,
   wsPort: 80,        // 相同端口
   // ...
 );
 ```
 生成:
-- HTTP: `http://120.46.85.43:80`
-- WS: `ws://120.46.85.43:80`
+- HTTP: `http://127.0.0.1:80`
+- WS: `ws://127.0.0.1:80`
 
 #### 场景2: HTTP和WebSocket使用不同端口
 ```dart
 factory ServerConfig.development() => const ServerConfig(
-  host: '120.46.85.43',
+  host: '127.0.0.1',
   httpPort: 8080,
   wsPort: 9090,      // 不同端口
   // ...
 );
 ```
 生成:
-- HTTP: `http://120.46.85.43:8080`
-- WS: `ws://120.46.85.43:9090`
+- HTTP: `http://127.0.0.1:8080`
+- WS: `ws://127.0.0.1:9090`
 
 #### 场景3: 生产环境使用HTTPS/WSS
 ```dart

@@ -638,15 +638,15 @@
         <profile>
             <id>dev</id>
             <activation>
-                <!--默认激活dev环境 除了rocketmq连的172.30.128.65 其他全部连的是mac本地中间件 -->
+                <!--默认激活dev环境 除了rocketmq连的127.0.0.1 其他全部连的是mac本地中间件 -->
                 <activeByDefault>true</activeByDefault>
             </activation>
             <properties>
                 <!--替换bootstrap.properties中的 ${nacos.serverAddress}变量-->
-                <!-- 18848 连的是洋宝贝 的 vm03 （192.168.122.138）本机18848映射到 vm03的8848 -->
+                <!-- 18848 连的是洋宝贝 的 vm03 （127.0.0.1）本机18848映射到 vm03的8848 -->
 <!--                <nacos.serverAddr>127.0.0.1:18848</nacos.serverAddr>-->
 <!--                使用vm06的nacos-->
-                <nacos.serverAddr>47.93.209.60:8848</nacos.serverAddr>
+                <nacos.serverAddr>127.0.0.1:8848</nacos.serverAddr>
                 <nacos.config.namespace>dev_id
                 </nacos.config.namespace><!--               f407f750-961e-44f2-80d7-6983374ad1e0-->
                 <boot.profile>dev</boot.profile>
@@ -663,7 +663,7 @@
 
                 <!--替换bootstrap.properties中的 ${nacos.serverAddr}变量-->
                 <!--test对应内网环境 各个服务都部署在内网，所以nacos也配内网地址-->
-                <nacos.serverAddr>192.168.1.132:8848</nacos.serverAddr>
+                <nacos.serverAddr>127.0.0.1:8848</nacos.serverAddr>
                 <!--根据test的命名空间 填写此处的命名空间ID-->
                 <nacos.config.namespace>test_id</nacos.config.namespace>
                 <boot.profile>test</boot.profile>
@@ -677,10 +677,10 @@
             <activation>
             </activation>
             <properties>
-                <!--模拟prod环境【xzll-beijing-home】，除了mysql（暂时没迁移），其余全部连接192.168.1.103 的docker中的服务-->
+                <!--模拟prod环境【xzll-beijing-home】，除了mysql（暂时没迁移），其余全部连接127.0.0.1 的docker中的服务-->
 
                 <!--替换bootstrap.properties中的 ${nacos.serverAddr}变量-->
-                <nacos.serverAddr>192.168.1.103:8848</nacos.serverAddr>
+                <nacos.serverAddr>127.0.0.1:8848</nacos.serverAddr>
                 <!--根据prod的命名空间 填写此处的命名空间ID-->
                 <nacos.config.namespace>prod_id</nacos.config.namespace>
                 <nacos.config.groupname>${nacos.group.name}</nacos.config.groupname>

@@ -122,8 +122,8 @@ func (e *Executor) GenerateDataprepInput(req DataprepRequest) (string, error) {
 	in := prepareInput{
 		BatchID:          req.BatchID,
 		Mode:             "accounts-only",
-		Endpoint:         "http://192.168.1.101:8090",
-		RegisterEndpoint: "http://192.168.1.131:18082",
+		Endpoint:         "http://127.0.0.1:8090",
+		RegisterEndpoint: "http://127.0.0.1:18082",
 		RegisterKeyEnv:   "PRESSURE_TEST_KEY",
 		Users:            users,
 		StateFile:        filepath.Join(req.BatchDir, "data", "state.json"),

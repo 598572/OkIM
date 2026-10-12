@@ -39,7 +39,7 @@ import static org.mockito.Mockito.when;
  */
 class AuthHandlerTrustedProxyTest {
 
-    private static final String NGINX_IP = "192.168.1.101"; // 可信代理（默认配置）
+    private static final String NGINX_IP = "127.0.0.1"; // 可信代理（默认配置）
     private static final String ATTACKER_XFF = "1.2.3.4";
 
     private AuthHandler handler;
@@ -74,7 +74,7 @@ class AuthHandlerTrustedProxyTest {
         ReflectionTestUtils.setField(handler, "maxAuthFailures", 50);
         ReflectionTestUtils.setField(handler, "lockoutDurationMinutes", 1);
         // SEC-30: @Value 非 Spring 上下文不生效，显式注入默认可信代理配置
-        ReflectionTestUtils.setField(handler, "trustedProxiesConfig", "192.168.1.101");
+        ReflectionTestUtils.setField(handler, "trustedProxiesConfig", "127.0.0.1");
     }
 
     @AfterEach
@@ -117,7 +117,7 @@ class AuthHandlerTrustedProxyTest {
     @Test
     void sec30_multiHopXffTakesFirstHop() {
         handler.channelRead(ctx, request(
-                "X-Forwarded-For", "5.6.7.8, 10.0.0.2, 192.168.1.101", "token", "garbage"));
+                "X-Forwarded-For", "5.6.7.8, 10.0.0.2, 127.0.0.1", "token", "garbage"));
 
         verify(redissonUtils).getAtomicLong("im:auth:failure:5.6.7.8");
     }

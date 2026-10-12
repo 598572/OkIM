@@ -22,8 +22,8 @@ from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from c1_guard_core import GuardConfig, GuardState, Sample, evaluate_cycle  # noqa: E402
 
-H = {"131": "root@192.168.1.131", "132": "root@192.168.1.132",
-     "101": "root@192.168.1.101", "200": "xzll@192.168.1.200"}
+H = {"131": "root@127.0.0.1", "132": "root@127.0.0.1",
+     "101": "root@127.0.0.1", "200": "xzll@127.0.0.1"}
 CONTAINERS = {"131": ["im-connect", "im-business", "im-auth"], "132": ["im-connect", "im-business"]}
 DISK_MOUNTS = {"131": ["/"], "132": ["/"], "101": ["/"], "200": ["/", "/home/xzll"]}
 NGINX = "im-gateway"

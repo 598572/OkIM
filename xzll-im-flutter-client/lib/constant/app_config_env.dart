@@ -114,7 +114,7 @@ class ServerConfig {
 
   /// 个人开发环境配置（适用于在本机启动后台所有服务）
   factory ServerConfig.development() => const ServerConfig(
-    host: '47.93.209.60', // 云服务器IP
+    host: '127.0.0.1', // 云服务器IP
     httpPort: 8090, // HTTP接口端口
     wsPort: 8090, // WebSocket端口
     useHttps: false,
@@ -126,7 +126,7 @@ class ServerConfig {
 
   /// 测试环境配置
   factory ServerConfig.testing() => const ServerConfig(
-    host: '47.93.209.60', // 云服务器IP
+    host: '127.0.0.1', // 云服务器IP
     httpPort: 8090, // HTTP接口端口
     wsPort: 8090, // WebSocket端口
     useHttps: false,
@@ -138,7 +138,7 @@ class ServerConfig {
 
   /// 生产环境配置
   factory ServerConfig.production() => const ServerConfig(
-    host: '47.93.209.60', // 云服务器IP
+    host: '127.0.0.1', // 云服务器IP
     httpPort: 8090,
     wsPort: 8090,
     useHttps: false,

@@ -32,7 +32,7 @@ cd "$SCRIPT_DIR"
 
 # ==================== 服务器配置（上传时使用） ====================
 SERVER_USER=${SERVER_USER:-"hzz"}
-SERVER_HOST=${SERVER_HOST:-"120.46.85.43"}
+SERVER_HOST=${SERVER_HOST:-"127.0.0.1"}
 SERVER_PATH=${SERVER_PATH:-"/home/hzz/im-stress-test"}
 # ================================================================
 
@@ -82,11 +82,11 @@ if [ "$1" = "upload" ]; then
         echo ""
         echo "修改脚本中的以下变量："
         echo "  SERVER_USER=\"hzz\""
-        echo "  SERVER_HOST=\"192.168.1.100\""
+        echo "  SERVER_HOST=\"127.0.0.1\""
         echo "  SERVER_PATH=\"/home/hzz/im-stress-test\""
         echo ""
         echo "或通过环境变量设置："
-        echo "  SERVER_HOST=192.168.1.100 ./build-jar.sh upload"
+        echo "  SERVER_HOST=127.0.0.1 ./build-jar.sh upload"
         exit 1
     fi
     
@@ -114,7 +114,7 @@ if [ "$1" = "upload" ]; then
     echo -e "${YELLOW}在服务器上运行:${NC}"
     echo "  ssh $SERVER_USER@$SERVER_HOST"
     echo "  cd $SERVER_PATH"
-    echo "  ./run-jar.sh 192.168.1.150 10001 10000"
+    echo "  ./run-jar.sh 127.0.0.1 10001 10000"
     echo ""
 fi
 
@@ -127,9 +127,9 @@ echo -e "${BLUE}│     scp target/im-stress-gatling.jar user@server:/path/     
 echo -e "${BLUE}│     scp run-jar.sh user@server:/path/                        │${NC}"
 echo -e "${BLUE}│                                                              │${NC}"
 echo -e "${BLUE}│  2. 或使用自动上传:                                          │${NC}"
-echo -e "${BLUE}│     SERVER_HOST=192.168.1.100 ./build-jar.sh upload          │${NC}"
+echo -e "${BLUE}│     SERVER_HOST=127.0.0.1 ./build-jar.sh upload          │${NC}"
 echo -e "${BLUE}│                                                              │${NC}"
 echo -e "${BLUE}│  3. 在服务器上运行:                                          │${NC}"
-echo -e "${BLUE}│     ./run-jar.sh 192.168.1.150 10001 10000                   │${NC}"
+echo -e "${BLUE}│     ./run-jar.sh 127.0.0.1 10001 10000                   │${NC}"
 echo -e "${BLUE}└──────────────────────────────────────────────────────────────┘${NC}"
 

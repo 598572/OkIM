@@ -8,9 +8,9 @@
 # ./run-stress-test-server.sh <目标IP> <目标端口> [用户数] [启动时间] [测试时长] [消息间隔ms]
 #
 # 示例：
-# ./run-stress-test-server.sh 192.168.1.150 10001                    # 基本用法
-# ./run-stress-test-server.sh 192.168.1.150 10001 10000              # 1万用户
-# ./run-stress-test-server.sh 192.168.1.150 10001 10000 120 600 2000 # 完整参数
+# ./run-stress-test-server.sh 127.0.0.1 10001                    # 基本用法
+# ./run-stress-test-server.sh 127.0.0.1 10001 10000              # 1万用户
+# ./run-stress-test-server.sh 127.0.0.1 10001 10000 120 600 2000 # 完整参数
 # ./run-stress-test-server.sh 127.0.0.1 10001 10000 120 300 0        # 只测连接
 #
 # ============================================================================
@@ -48,9 +48,9 @@ if [ -z "$TARGET_HOST" ] || [ -z "$TARGET_PORT" ]; then
     echo "  ./run-stress-test-server.sh <目标IP> <目标端口> [用户数] [启动时间] [测试时长] [消息间隔ms]"
     echo ""
     echo -e "${YELLOW}示例:${NC}"
-    echo "  ./run-stress-test-server.sh 192.168.1.150 10001"
-    echo "  ./run-stress-test-server.sh 192.168.1.150 10001 10000"
-    echo "  ./run-stress-test-server.sh 192.168.1.150 10001 10000 120 600 2000"
+    echo "  ./run-stress-test-server.sh 127.0.0.1 10001"
+    echo "  ./run-stress-test-server.sh 127.0.0.1 10001 10000"
+    echo "  ./run-stress-test-server.sh 127.0.0.1 10001 10000 120 600 2000"
     echo "  ./run-stress-test-server.sh 127.0.0.1 10001 10000 120 300 0  # 只测连接"
     exit 1
 fi

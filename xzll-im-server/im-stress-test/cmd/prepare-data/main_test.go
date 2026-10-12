@@ -25,8 +25,8 @@ func writeCLIInput(t *testing.T, mode string, users int, withGroup bool, dropMem
 	}
 	in := map[string]any{
 		"batchId":          "ch08-cli-test",
-		"endpoint":         "http://192.168.1.101:8090",
-		"registerEndpoint": "http://192.168.1.131:18082",
+		"endpoint":         "http://127.0.0.1:8090",
+		"registerEndpoint": "http://127.0.0.1:18082",
 		"registerKeyEnv":   "DATAPREP_CLI_TEST_KEY",
 	}
 	list := make([]u, 0, users)
