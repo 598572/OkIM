@@ -79,9 +79,13 @@ flowchart LR
 
 ## 🚀 Inicio rápido
 
-> El script de despliegue todo-en-uno está en preparación; por ahora, despliega por subdirectorio.
+> 一键部署脚本已就绪（beta）——`sudo ./deploy/install.sh`（Docker / systemd 双模式，说明见中文或英文 README）。
 
 ```bash
+git clone https://github.com/598572/OkIM && cd OkIM
+sudo ./deploy/install.sh
+```
+bash
 # 1. Servidor (prepara antes el .env: Nacos/Redis/Mongo/claves internas — ver los compose)
 cd xzll-im-server
 docker compose up -d

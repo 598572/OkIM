@@ -7,4 +7,5 @@ global:
   host_mongo: okim-mongo
   host_rocketmq: okim-rmqnamesrv
   host_minio: okim-minio
+  host_es: okim-es
   host_entry: ${OKIM_HOST_IP:127.0.0.1}

@@ -79,9 +79,13 @@ flowchart LR
 
 ## 🚀 Быстрый старт
 
-> Скрипт all-in-one развёртывания в работе; пока развёртывание выполняется по подкаталогам.
+> 一键部署脚本已就绪（beta）——`sudo ./deploy/install.sh`（Docker / systemd 双模式，说明见中文或英文 README）。
 
 ```bash
+git clone https://github.com/598572/OkIM && cd OkIM
+sudo ./deploy/install.sh
+```
+bash
 # 1. Сервер (сначала подготовьте .env: Nacos/Redis/Mongo/внутренние ключи — см. compose-файлы)
 cd xzll-im-server
 docker compose up -d

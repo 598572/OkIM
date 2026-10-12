@@ -106,26 +106,21 @@ flowchart LR
 
 ## 🚀 快速开始
 
-> 完整的一键 all-in-one 部署脚本整理中，当前按子目录分步部署。
+> 一键部署脚本已就绪（beta，全链实机验证进行中）。要求 Linux + Docker；无 Docker 的主机可用 `--mode native`（基础设施容器化 + Java 服务 systemd 裸跑）。
 
 ```bash
-# 1. 服务端（需先准备 .env：Nacos/Redis/Mongo/内部密钥等，模板见各 compose 文件）
-cd xzll-im-server
-docker compose up -d
-
-# 2. AI 服务
-cd xzll-im-ai-service
-cp .env.example .env   # 填入模型配置
-
-# 3. 客户端
-cd xzll-im-flutter-client
-flutter run
+git clone https://github.com/598572/OkIM && cd OkIM
+sudo ./deploy/install.sh   # 生成密钥 .env → 构建镜像 → 起全栈 → 注册 systemd
 ```
+
+完成后：入口 `http://<本机IP>:8090`，服务管理 `systemctl start|stop okim`，日志在 `deploy/logs/`。
+开发调试按子目录分步部署：服务端 `xzll-im-server`、AI 服务 `xzll-im-ai-service`、客户端 `flutter run`。
 
 ## 🗺️ 路线图
 
 - [x] monorepo 聚合重构 + 六语 README
-- [ ] 一键 all-in-one docker-compose（进行中）
+- [x] 一键部署 `deploy/install.sh`（Docker / systemd 双模式，beta）
+- [ ] 一键部署 Linux 全链实机验证
 - [ ] 真机截图与演示动图
 - [ ] uniapp SDK
 - [ ] 英文文档体系补全

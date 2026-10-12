@@ -34,6 +34,15 @@ HOST_RENAMES = [
     (r"\$\{global\.host_132\}", "${global.host_rocketmq}"),
 ]
 
+# ES 独立容器：9200 端口的地址一律指向 okim-es（raw 里 ES 与其他服务同宿主，已不再成立）。
+# 注意本表在 HOST_RENAMES 之后执行，host_131/132 已被映射成 rocketmq，因此要兜底改写。
+ES_RENAMES = [
+    (r"\$\{global\.host_rocketmq\}:9200", "${global.host_es}:9200"),
+    (r"\$\{global\.host_131\}:9200", "${global.host_es}:9200"),
+    (r"\$\{global\.host_130\}:9200", "${global.host_es}:9200"),
+    (r"http://localhost:9200", "http://${global.host_es}:9200"),
+]
+
 # ---------------------------------------------------------------- 凭据 → 占位符
 # 默认值与 deploy/env.example 一致；改密只需改 .env。
 CREDENTIALS = [
@@ -70,13 +79,14 @@ global:
   host_mongo: okim-mongo
   host_rocketmq: okim-rmqnamesrv
   host_minio: okim-minio
+  host_es: okim-es
   host_entry: ${OKIM_HOST_IP:127.0.0.1}
 """
 
 
 def convert_file(src: Path, dst: Path) -> None:
     text = src.read_text(encoding="utf-8")
-    for pattern, repl in HOST_RENAMES + CREDENTIALS + ENTRY_ADDRS:
+    for pattern, repl in HOST_RENAMES + CREDENTIALS + ENTRY_ADDRS + ES_RENAMES:
         text = re.sub(pattern, repl, text)
 
     # 注释脱敏：注释里残留的历史内网 IP 无配置语义，统一打码（正文一行不动）

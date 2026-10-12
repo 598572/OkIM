@@ -9,7 +9,7 @@ server:
 im:
   elasticsearch:
     uris: 
-      - http://${global.host_rocketmq}:9200
+      - http://${global.host_es}:9200
 
 # RocketMQ 配置 - 与你的 Nacos 配置保持一致
 rocketmq:

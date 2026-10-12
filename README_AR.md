@@ -78,9 +78,13 @@ flowchart LR
 
 ## 🚀 البدء السريع
 
-> سكربت النشر الشامل بأمر واحد قيد الإعداد؛ حاليًا يتم النشر لكل مجلد فرعي على حدة.
+> 一键部署脚本已就绪（beta）——`sudo ./deploy/install.sh`（Docker / systemd 双模式，说明见中文或英文 README）。
 
 ```bash
+git clone https://github.com/598572/OkIM && cd OkIM
+sudo ./deploy/install.sh
+```
+bash
 # 1. الخادم (جهّز ملف .env أولًا: Nacos/Redis/Mongo/المفاتيح الداخلية — انظر ملفات compose)
 cd xzll-im-server
 docker compose up -d

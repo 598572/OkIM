@@ -1,0 +1,6 @@
+[Unit]
+Description=OkIM native stack
+Wants=okim-gateway.service okim-auth.service okim-business.service okim-connect.service okim-social.service okim-console.service okim-data-sync.service
+
+[Install]
+WantedBy=multi-user.target

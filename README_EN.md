@@ -104,26 +104,21 @@ flowchart LR
 
 ## 🚀 Quick start
 
-> A one-command all-in-one deployment script is in progress; for now, deploy per subdirectory.
+> The one-command installer is ready (beta, full-chain verification in progress). Requires Linux + Docker; hosts without Docker can use `--mode native` (containerized infra + Java services under systemd).
 
 ```bash
-# 1. Server (prepare .env first: Nacos/Redis/Mongo/internal keys — see the compose files)
-cd xzll-im-server
-docker compose up -d
-
-# 2. AI service
-cd xzll-im-ai-service
-cp .env.example .env   # fill in model config
-
-# 3. Client
-cd xzll-im-flutter-client
-flutter run
+git clone https://github.com/598572/OkIM && cd OkIM
+sudo ./deploy/install.sh   # generates keyed .env → builds images → starts the stack → registers systemd
 ```
+
+When done: entry at `http://<host-ip>:8090`, manage with `systemctl start|stop okim`, logs under `deploy/logs/`.
+For development, deploy per subdirectory: server `xzll-im-server`, AI service `xzll-im-ai-service`, client `flutter run`.
 
 ## 🗺️ Roadmap
 
 - [x] monorepo consolidation + six-language README
-- [ ] one-command all-in-one docker-compose (in progress)
+- [x] one-command `deploy/install.sh` (Docker / systemd dual mode, beta)
+- [ ] full-chain verification on a Linux host
 - [ ] device screenshots & demo GIFs
 - [ ] uniapp SDK
 - [ ] full English documentation

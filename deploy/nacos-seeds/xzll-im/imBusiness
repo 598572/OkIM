@@ -224,7 +224,7 @@ im:
   elasticsearch:
     syncEnabled: false
     uris:
-      - http://localhost:9200
+      - http://${global.host_es}:9200
 
   # elasticsearch:
   #   # 支持集群配置
@@ -237,7 +237,7 @@ im:
 
   # elasticsearch:
   #   uris: 
-  #     - http://${global.host_rocketmq}:9200
+  #     - http://${global.host_es}:9200
 
 timeOutConfig: 543332
 

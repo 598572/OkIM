@@ -1,0 +1,197 @@
+# OkIM native 模式基础设施：中间件容器化（端口发布到 127.0.0.1），Java 服务裸跑 systemd。
+# 由 install.sh --mode native 调用；种子导入用 deploy/import-nacos-seeds.sh。
+#
+#   docker compose -p okim-native --env-file deploy/.env -f deploy/docker-compose.infra-host.yml up -d
+
+name: okim-native
+
+networks:
+  okim-net:
+    driver: bridge
+
+volumes:
+  okim-nacos-data:
+  okim-mysql-data:
+  okim-redis-data:
+  okim-mongo-data:
+  okim-es-data:
+  okim-rmq-namesrv-logs:
+  okim-rmq-broker-logs:
+  okim-rmq-broker-store:
+  okim-minio-data:
+
+services:
+  okim-nacos:
+    image: nacos/nacos-server:v2.4.3
+    container_name: okim-nacos
+    restart: unless-stopped
+    environment:
+      - MODE=standalone
+      - JVM_XMS=192m
+      - JVM_XMX=384m
+      - JVM_XMN=96m
+      - NACOS_AUTH_ENABLE=false
+    ports: ["127.0.0.1:8848:8848"]
+    volumes:
+      - okim-nacos-data:/home/nacos/data
+    networks: [okim-net]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8848' 2>/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+
+  okim-mysql:
+    image: mysql:8.4
+    container_name: okim-mysql
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_general_ci"]
+    environment:
+      - MYSQL_ROOT_PASSWORD=${OKIM_MYSQL_PASSWORD:?需设置 OKIM_MYSQL_PASSWORD}
+      - MYSQL_DATABASE=xzll_im_db_0
+      - TZ=Asia/Shanghai
+    ports: ["127.0.0.1:3306:3306"]
+    volumes:
+      - okim-mysql-data:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d:ro
+    networks: [okim-net]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  okim-redis:
+    image: redis:7-alpine
+    container_name: okim-redis
+    restart: unless-stopped
+    environment:
+      - OKIM_REDIS_PASSWORD=${OKIM_REDIS_PASSWORD:-}
+    command: >
+      sh -c 'if [ -n "$$OKIM_REDIS_PASSWORD" ]; then
+               exec redis-server --requirepass "$$OKIM_REDIS_PASSWORD" --maxmemory 256mb --maxmemory-policy allkeys-lru;
+             else
+               exec redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru;
+             fi'
+    ports: ["127.0.0.1:6379:6379"]
+    volumes:
+      - okim-redis-data:/data
+    networks: [okim-net]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+  okim-mongo:
+    image: mongo:7
+    container_name: okim-mongo
+    restart: unless-stopped
+    command: ["--wiredTigerCacheSizeGB", "0.5"]
+    ports: ["127.0.0.1:27017:27017"]
+    volumes:
+      - okim-mongo-data:/data/db
+    networks: [okim-net]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+
+  okim-es:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.14.1
+    container_name: okim-es
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports: ["127.0.0.1:9200:9200"]
+    volumes:
+      - okim-es-data:/usr/share/elasticsearch/data
+    networks: [okim-net]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9200 >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+
+  okim-rmqnamesrv:
+    image: apache/rocketmq:5.5.0
+    container_name: okim-rmqnamesrv
+    restart: unless-stopped
+    entrypoint: ["sh", "-c", "mqnamesrv"]
+    environment:
+      - JAVA_OPT_EXT=-Xms256m -Xmx256m -Xmn128m
+    ports: ["127.0.0.1:9876:9876"]
+    volumes:
+      - okim-rmq-namesrv-logs:/home/rocketmq/logs
+    networks: [okim-net]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9876' 2>/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+
+  okim-rmq-volinit:
+    image: alpine:3.19
+    container_name: okim-rmq-volinit
+    restart: "no"
+    user: root
+    command: ["sh", "-c", "chown -R 3000:3000 /store /logs-broker /logs-namesrv"]
+    volumes:
+      - okim-rmq-broker-store:/store
+      - okim-rmq-broker-logs:/logs-broker
+      - okim-rmq-namesrv-logs:/logs-namesrv
+    networks: [okim-net]
+
+  okim-rmqbroker:
+    image: apache/rocketmq:5.5.0
+    container_name: okim-rmqbroker
+    restart: unless-stopped
+    depends_on:
+      okim-rmqnamesrv:
+        condition: service_started
+      okim-rmq-volinit:
+        condition: service_completed_successfully
+    # native 模式 brokerIP1=宿主 IP 才能被宿主上的 Java 服务连到；安装时由 install.sh 注入
+    command: ["sh", "mqbroker", "-n", "okim-rmqnamesrv:9876", "-c", "/home/rocketmq/conf/okim-broker.conf"]
+    environment:
+      - JAVA_OPT_EXT=-Xms512m -Xmx1g -Xmn256m
+    ports: ["127.0.0.1:10911:10911", "127.0.0.1:10909:10909"]
+    volumes:
+      - ./conf/broker.conf:/home/rocketmq/conf/okim-broker.conf:ro
+      - okim-rmq-broker-logs:/home/rocketmq/logs
+      - okim-rmq-broker-store:/home/rocketmq/store
+    networks: [okim-net]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/10911' 2>/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  okim-minio:
+    image: quay.io/minio/minio:latest
+    container_name: okim-minio
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001", "--address", ":9000"]
+    environment:
+      - MINIO_ROOT_USER=${OKIM_MINIO_USER:?需设置 OKIM_MINIO_USER}
+      - MINIO_ROOT_PASSWORD=${OKIM_MINIO_PASSWORD:?需设置 OKIM_MINIO_PASSWORD}
+    ports: ["127.0.0.1:9000:9000"]
+    volumes:
+      - okim-minio-data:/data
+    networks: [okim-net]
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s

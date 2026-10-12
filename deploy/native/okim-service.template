@@ -1,0 +1,25 @@
+[Unit]
+Description=OkIM service %i
+After=network.target docker.service okim-nacos.service
+Wants=docker.service
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/opt/okim/%i/app.env
+ExecStart=/usr/bin/java \
+  --add-opens java.base/java.nio=ALL-UNNAMED \
+  --add-opens java.base/java.lang=ALL-UNNAMED \
+  --add-opens java.base/java.util=ALL-UNNAMED \
+  --add-opens java.base/java.lang.reflect=ALL-UNNAMED \
+  --add-opens java.base/java.text=ALL-UNNAMED \
+  --add-opens java.desktop/java.awt.font=ALL-UNNAMED \
+  --add-opens java.xml/javax.xml.bind=ALL-UNNAMED \
+  -Xms256m -Xmx768m \
+  -jar /opt/okim/%i/app.jar
+Restart=always
+RestartSec=10
+SuccessExitStatus=143
+
+[Install]
+WantedBy=okim.target

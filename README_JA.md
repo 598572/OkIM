@@ -79,9 +79,13 @@ flowchart LR
 
 ## 🚀 クイックスタート
 
-> ワンコマンドの all-in-one デプロイスクリプトは準備中です。現状はサブディレクトリ単位でデプロイしてください。
+> 一键部署脚本已就绪（beta）——`sudo ./deploy/install.sh`（Docker / systemd 双模式，说明见中文或英文 README）。
 
 ```bash
+git clone https://github.com/598572/OkIM && cd OkIM
+sudo ./deploy/install.sh
+```
+bash
 # 1. サーバー側（.env を事前準備：Nacos/Redis/Mongo/内部キーなど。テンプレートは各 compose ファイルを参照）
 cd xzll-im-server
 docker compose up -d

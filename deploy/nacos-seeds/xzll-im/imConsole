@@ -94,7 +94,7 @@ jwt:
 im:
   # elasticsearch:
   #   uris: 
-  #     - http://${global.host_rocketmq}:9200
+  #     - http://${global.host_es}:9200
   mongodb:
     uri: mongodb://${global.host_mongo}:27017/im_message
     database: im_message
@@ -108,4 +108,4 @@ im:
     syncEnabled: false
     sync-enabled: false
     uris:
-      - http://localhost:9200
+      - http://${global.host_es}:9200

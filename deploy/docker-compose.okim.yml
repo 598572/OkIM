@@ -1,0 +1,517 @@
+# OkIM 一键部署全栈编排（基础设施 + 7 个 Java 服务 + AI 服务 + nginx 唯一入口）
+#
+# 用法（install.sh 会代劳；手工等价形式）：
+#   cd OkIM
+#   cp deploy/env.example deploy/.env   # 按需修改，密钥三个必须强随机
+#   ./build-images.sh                   # mvn 打包 + 构建 8 个镜像（首次必须）
+#   docker compose -p okim --env-file deploy/.env -f deploy/docker-compose.okim.yml up -d
+#
+# 设计（继承 CH9 实验环境验证过的 docker-compose.ch09.yml）：
+#   - 自定义 bridge 网络，仅 nginx 发布宿主端口，中间件一律内网可达
+#   - 固定子网 172.31.98.0/24：broker.conf 的 brokerIP1 与之绑定，勿改子网
+#   - 服务端口一律由 Nacos 种子配置决定，compose 不插手（避免两处漂移，ch09 实录教训）
+#   - 配置种子经 okim-seedinit 一次性容器自动导入；MQ topic / Mongo 索引 / MinIO bucket
+#     分别由 mqinit / mongoinit / minioinit 一次性容器自动初始化
+
+name: okim
+
+networks:
+  okim-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.31.98.0/24
+
+volumes:
+  okim-nacos-data:
+  okim-mysql-data:
+  okim-redis-data:
+  okim-mongo-data:
+  okim-es-data:
+  okim-rmq-namesrv-logs:
+  okim-rmq-broker-logs:
+  okim-rmq-broker-store:
+  okim-minio-data:
+
+x-java-common: &java-common
+  restart: unless-stopped
+  networks: [okim-net]
+  environment: &java-env
+    NACOS_USERNAME: nacos
+    NACOS_PASSWORD: ${NACOS_PASSWORD:-}
+    OKIM_INTERNAL_KEY: ${OKIM_INTERNAL_KEY:?需在 deploy/.env 设置强随机 OKIM_INTERNAL_KEY（SEC-24 服务间鉴权）}
+
+services:
+
+  # ============================ 中间件 ============================
+
+  okim-nacos:
+    image: nacos/nacos-server:v2.4.3
+    container_name: okim-nacos
+    restart: unless-stopped
+    environment:
+      - MODE=standalone
+      - JVM_XMS=192m
+      - JVM_XMX=384m
+      - JVM_XMN=96m
+      # beta 简化：单机内网可达，鉴权关闭（不发布宿主端口）。生产暴露前必须开启。
+      - NACOS_AUTH_ENABLE=false
+    volumes:
+      - okim-nacos-data:/home/nacos/data
+    networks: [okim-net]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8848' 2>/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+
+  okim-mysql:
+    image: mysql:8.4
+    container_name: okim-mysql
+    restart: unless-stopped
+    command:
+      - --innodb-buffer-pool-size=256M
+      - --max-connections=200
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+    environment:
+      - MYSQL_ROOT_PASSWORD=${OKIM_MYSQL_PASSWORD:?需在 deploy/.env 设置 OKIM_MYSQL_PASSWORD}
+      - MYSQL_DATABASE=xzll_im_db_0
+      - TZ=Asia/Shanghai
+    volumes:
+      - okim-mysql-data:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d:ro
+    networks: [okim-net]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  okim-redis:
+    image: redis:7-alpine
+    container_name: okim-redis
+    restart: unless-stopped
+    environment:
+      - OKIM_REDIS_PASSWORD=${OKIM_REDIS_PASSWORD:-}
+    # 密码为空则不启用 requirepass（与种子里 ${OKIM_REDIS_PASSWORD:} 的空默认一致）
+    command: >
+      sh -c 'if [ -n "$$OKIM_REDIS_PASSWORD" ]; then
+               exec redis-server --requirepass "$$OKIM_REDIS_PASSWORD" --maxmemory 256mb --maxmemory-policy allkeys-lru;
+             else
+               exec redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru;
+             fi'
+    volumes:
+      - okim-redis-data:/data
+    networks: [okim-net]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+  okim-mongo:
+    image: mongo:7
+    container_name: okim-mongo
+    restart: unless-stopped
+    command: ["--wiredTigerCacheSizeGB", "0.5"]
+    volumes:
+      - okim-mongo-data:/data/db
+    networks: [okim-net]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+
+  okim-es:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.14.1
+    container_name: okim-es
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    volumes:
+      - okim-es-data:/usr/share/elasticsearch/data
+    networks: [okim-net]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9200 >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+
+  okim-rmqnamesrv:
+    image: apache/rocketmq:5.5.0
+    container_name: okim-rmqnamesrv
+    restart: unless-stopped
+    command: ["sh", "mqnamesrv"]
+    environment:
+      - JAVA_OPT_EXT=-Xms256m -Xmx256m -Xmn128m
+    volumes:
+      - okim-rmq-namesrv-logs:/home/rocketmq/logs
+    networks:
+      okim-net:
+        ipv4_address: 172.31.98.14
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9876' 2>/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+
+  # RocketMQ 以 uid=3000 运行，具名卷默认 root 属主会让 broker 启动即 253 退出——
+  # 一次性 init 容器修正属主（ch09 已二分定位过的坑）
+  okim-rmq-volinit:
+    image: alpine:3.19
+    container_name: okim-rmq-volinit
+    restart: "no"
+    user: root
+    command:
+      - sh
+      - -c
+      - "chown -R 3000:3000 /store /logs-broker /logs-namesrv && echo 'broker 卷属主已修正'"
+    volumes:
+      - okim-rmq-broker-store:/store
+      - okim-rmq-broker-logs:/logs-broker
+      - okim-rmq-namesrv-logs:/logs-namesrv
+    networks: [okim-net]
+
+  okim-rmqbroker:
+    image: apache/rocketmq:5.5.0
+    container_name: okim-rmqbroker
+    restart: unless-stopped
+    depends_on:
+      okim-rmqnamesrv:
+        condition: service_started
+      okim-rmq-volinit:
+        condition: service_completed_successfully
+    command: ["sh", "mqbroker", "-n", "okim-rmqnamesrv:9876", "-c", "/home/rocketmq/conf/okim-broker.conf"]
+    environment:
+      - JAVA_OPT_EXT=-Xms512m -Xmx1g -Xmn256m
+    volumes:
+      - ./conf/broker.conf:/home/rocketmq/conf/okim-broker.conf:ro
+      - okim-rmq-broker-logs:/home/rocketmq/logs
+      - okim-rmq-broker-store:/home/rocketmq/store
+    networks:
+      okim-net:
+        # 固定 IP：broker.conf 的 brokerIP1 必须与之一致（broker 广播该地址给客户端）
+        ipv4_address: 172.31.98.15
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/10911' 2>/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  okim-minio:
+    image: quay.io/minio/minio:latest
+    container_name: okim-minio
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      - MINIO_ROOT_USER=${OKIM_MINIO_USER:?需在 deploy/.env 设置 OKIM_MINIO_USER}
+      - MINIO_ROOT_PASSWORD=${OKIM_MINIO_PASSWORD:?需在 deploy/.env 设置 OKIM_MINIO_PASSWORD}
+    volumes:
+      - okim-minio-data:/data
+    networks: [okim-net]
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ============================ 一次性初始化 ============================
+
+  okim-seedinit:
+    image: curlimages/curl:8.8.0
+    container_name: okim-seedinit
+    restart: "no"
+    depends_on:
+      okim-nacos:
+        condition: service_healthy
+    environment:
+      - OKIM_NACOS_NAMESPACE=${OKIM_NACOS_NAMESPACE:-okim_id}
+    volumes:
+      - ./nacos-seeds:/seeds:ro
+      - ./nacos-seed-init.sh:/seed-init.sh:ro
+    entrypoint: ["sh", "/seed-init.sh"]
+    networks: [okim-net]
+
+  okim-mqinit:
+    image: apache/rocketmq:5.5.0
+    container_name: okim-mqinit
+    restart: "no"
+    depends_on:
+      okim-rmqbroker:
+        condition: service_healthy
+    volumes:
+      - ./init/mq-topics.txt:/topics/mq-topics.txt:ro
+    # 逐个建 topic；已存在视为成功（updateTopic 幂等）
+    entrypoint:
+      - /bin/bash
+      - -c
+      - 'for t in $$(cat /topics/mq-topics.txt); do
+           sh mqadmin updateTopic -n okim-rmqnamesrv:9876 -c DefaultCluster -t $$t >/dev/null 2>&1 \
+             && echo "  OK topic $$t" || echo "  SKIP topic $$t（可能已存在）";
+         done; echo "MQ topic 初始化完成"'
+    networks: [okim-net]
+
+  okim-mongoinit:
+    image: mongo:7
+    container_name: okim-mongoinit
+    restart: "no"
+    depends_on:
+      okim-mongo:
+        condition: service_healthy
+    volumes:
+      - ./init/mongo-indexes.js:/init/mongo-indexes.js:ro
+    entrypoint:
+      - mongosh
+      - mongodb://okim-mongo:27017/im_message
+      - /init/mongo-indexes.js
+    networks: [okim-net]
+
+  okim-minioinit:
+    image: minio/mc:latest
+    container_name: okim-minioinit
+    restart: "no"
+    depends_on:
+      okim-minio:
+        condition: service_started
+    environment:
+      - OKIM_MINIO_USER=${OKIM_MINIO_USER:-okimminio}
+      - OKIM_MINIO_PASSWORD=${OKIM_MINIO_PASSWORD:-okimminio123}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - 'mc alias set local http://okim-minio:9000 $$OKIM_MINIO_USER $$OKIM_MINIO_PASSWORD >/dev/null &&
+         (mc mb local/imdata 2>/dev/null && echo "  OK bucket imdata" || echo "  SKIP bucket imdata（已存在）")'
+    networks: [okim-net]
+
+  # ============================ 应用服务 ============================
+  # 端口一律由 Nacos 种子决定（auth=18082 等），compose 不设 ports。
+  # Java 服务依赖种子导入完成，避免先起后导导致的配置空窗。
+
+  okim-gateway:
+    <<: *java-common
+    build:
+      context: ../xzll-im-server/im-gateway
+      dockerfile: src/main/resources/Dockerfile
+    image: okim-gateway:latest
+    container_name: okim-gateway
+    depends_on:
+      okim-nacos:
+        condition: service_healthy
+      okim-seedinit:
+        condition: service_completed_successfully
+    volumes:
+      - ./logs/gateway:/logs
+    environment:
+      <<: *java-env
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: okim-nacos:8848
+      JAVA_TOOL_OPTIONS: -Xms128m -Xmx256m -XX:MaxMetaspaceSize=192m
+
+  okim-auth:
+    <<: *java-common
+    build:
+      context: ../xzll-im-server/im-auth
+      dockerfile: src/main/resources/Dockerfile
+    image: okim-auth:latest
+    container_name: okim-auth
+    depends_on:
+      okim-nacos:
+        condition: service_healthy
+      okim-mysql:
+        condition: service_healthy
+      okim-redis:
+        condition: service_healthy
+      okim-seedinit:
+        condition: service_completed_successfully
+    volumes:
+      - ./logs/auth:/logs
+    environment:
+      <<: *java-env
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: okim-nacos:8848
+      OKIM_PRESSURE_TEST_KEY: ${OKIM_PRESSURE_TEST_KEY:?需在 deploy/.env 设置强随机 OKIM_PRESSURE_TEST_KEY（SEC-29）}
+      JAVA_TOOL_OPTIONS: -Xms128m -Xmx256m -XX:MaxMetaspaceSize=192m
+
+  okim-business:
+    <<: *java-common
+    build:
+      context: ../xzll-im-server/im-business/im-business-service
+      dockerfile: src/main/resources/Dockerfile
+    image: okim-business:latest
+    container_name: okim-business
+    depends_on:
+      okim-nacos:
+        condition: service_healthy
+      okim-mysql:
+        condition: service_healthy
+      okim-redis:
+        condition: service_healthy
+      okim-mongo:
+        condition: service_healthy
+      okim-minio:
+        condition: service_started
+      okim-rmqbroker:
+        condition: service_started
+      okim-seedinit:
+        condition: service_completed_successfully
+    volumes:
+      - ./logs/business:/logs
+    environment:
+      <<: *java-env
+      # business 的 start.sh 默认 hadoop01:8848，不设会空等 120 秒（ch09 实录）
+      NACOS_SERVER_ADDR: okim-nacos:8848
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: okim-nacos:8848
+      IM_CONNECT_ACK_EARLY_ACK_ENABLED: "true"
+      JAVA_OPTS: -Xms256m -Xmx768m -XX:MaxMetaspaceSize=256m
+
+  okim-connect:
+    <<: *java-common
+    build:
+      context: ../xzll-im-server/im-connect/im-connect-service
+      dockerfile: src/main/resources/Dockerfile
+    image: okim-connect:latest
+    container_name: okim-connect
+    depends_on:
+      okim-nacos:
+        condition: service_healthy
+      okim-redis:
+        condition: service_healthy
+      okim-rmqbroker:
+        condition: service_started
+      okim-seedinit:
+        condition: service_completed_successfully
+    volumes:
+      - ./logs/connect:/logs
+    environment:
+      <<: *java-env
+      # connect 的 bootstrap.yml 没有 discovery 段，不显式指定会回落 127.0.0.1（ch09 实录）
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: okim-nacos:8848
+      SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: ${OKIM_NACOS_NAMESPACE:-okim_id}
+      IM_CONNECT_ACK_EARLY_ACK_ENABLED: "true"
+      GRPC_INTERNAL_KEY: ${OKIM_GRPC_INTERNAL_KEY:?需在 deploy/.env 设置强随机 OKIM_GRPC_INTERNAL_KEY（SEC-18）}
+      JAVA_OPTS: -Xms256m -Xmx512m -XX:MaxDirectMemorySize=128m -XX:MaxMetaspaceSize=192m
+
+  okim-social:
+    <<: *java-common
+    build:
+      context: ../xzll-im-server/im-social/im-social-service
+      dockerfile: src/main/resources/Dockerfile
+    image: okim-social:latest
+    container_name: okim-social
+    depends_on:
+      okim-nacos:
+        condition: service_healthy
+      okim-mysql:
+        condition: service_healthy
+      okim-mongo:
+        condition: service_healthy
+      okim-seedinit:
+        condition: service_completed_successfully
+    volumes:
+      - ./logs/social:/logs
+    environment:
+      <<: *java-env
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: okim-nacos:8848
+      JAVA_TOOL_OPTIONS: -Xms128m -Xmx384m -XX:MaxMetaspaceSize=192m
+
+  okim-console:
+    <<: *java-common
+    build:
+      context: ../xzll-im-server/im-console/im-console-service
+      dockerfile: src/main/resources/Dockerfile
+    image: okim-console:latest
+    container_name: okim-console
+    depends_on:
+      okim-nacos:
+        condition: service_healthy
+      okim-mysql:
+        condition: service_healthy
+      okim-mongo:
+        condition: service_healthy
+      okim-seedinit:
+        condition: service_completed_successfully
+    volumes:
+      - ./logs/console:/logs
+    environment:
+      <<: *java-env
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: okim-nacos:8848
+      JAVA_TOOL_OPTIONS: -Xms128m -Xmx384m -XX:MaxMetaspaceSize=192m
+
+  okim-data-sync:
+    <<: *java-common
+    build:
+      context: ../xzll-im-server/im-data-sync
+      dockerfile: src/main/resources/Dockerfile
+    image: okim-data-sync:latest
+    container_name: okim-data-sync
+    depends_on:
+      okim-nacos:
+        condition: service_healthy
+      okim-mongo:
+        condition: service_healthy
+      okim-es:
+        condition: service_healthy
+      okim-rmqbroker:
+        condition: service_started
+      okim-seedinit:
+        condition: service_completed_successfully
+    volumes:
+      - ./logs/data-sync:/logs
+    environment:
+      <<: *java-env
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: okim-nacos:8848
+      JAVA_TOOL_OPTIONS: -Xms128m -Xmx384m -XX:MaxMetaspaceSize=192m
+
+  okim-ai:
+    build:
+      context: ../xzll-im-ai-service
+      dockerfile: Dockerfile
+    image: okim-ai-service:latest
+    container_name: okim-ai
+    restart: unless-stopped
+    depends_on:
+      okim-mongo:
+        condition: service_healthy
+    environment:
+      - AI_MONGO_URI=mongodb://okim-mongo:27017
+      - AI_MONGO_DB=im_ai
+      - AI_JAVA_BASE_URL=http://okim-business:8083
+      - AI_INTERNAL_TOKEN=${OKIM_INTERNAL_KEY:?需在 deploy/.env 设置 OKIM_INTERNAL_KEY}
+      - AI_SERVICE_TOKEN=${OKIM_INTERNAL_KEY}
+      - AI_CHAT_PROVIDER=${AI_CHAT_PROVIDER:-fake}
+      - AI_CHAT_BASE_URL=${AI_CHAT_BASE_URL:-}
+      - AI_CHAT_API_KEY=${AI_CHAT_API_KEY:-}
+      - AI_CHAT_MODEL=${AI_CHAT_MODEL:-}
+      - AI_EMBEDDING_PROVIDER=${AI_EMBEDDING_PROVIDER:-fake}
+      - AI_EMBEDDING_BASE_URL=${AI_EMBEDDING_BASE_URL:-}
+      - AI_EMBEDDING_API_KEY=${AI_EMBEDDING_API_KEY:-}
+      - AI_EMBEDDING_MODEL=${AI_EMBEDDING_MODEL:-}
+    networks: [okim-net]
+
+  # ============================ 唯一对外入口 ============================
+
+  okim-nginx:
+    image: nginx:alpine
+    container_name: okim-nginx
+    restart: unless-stopped
+    depends_on:
+      okim-gateway:
+        condition: service_started
+      okim-connect:
+        condition: service_started
+    ports:
+      # 唯一发布的宿主端口：HTTP 与 WS 同端口（App 真机与浏览器都走这里）
+      - "${OKIM_HTTP_PORT:-8090}:8090"
+    volumes:
+      - ./conf/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks: [okim-net]
