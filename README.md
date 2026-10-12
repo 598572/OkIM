@@ -1,3 +1,5 @@
+简体中文 | [English](./README_EN.md) | [日本語](./README_JA.md) | [العربية](./README_AR.md) | [Español](./README_ES.md) | [Русский](./README_RU.md)
+
 # OkIM
 
 > 从零到一搭起来的生产级即时通讯系统：Spring Cloud 微服务 + Flutter 全端（SDK / App / 管理后台）+ AI 助手。
