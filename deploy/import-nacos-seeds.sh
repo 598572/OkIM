@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 把 deploy/nacos-seeds/ 的配置发布到 okim-nacos（namespace 由 OKIM_NACOS_NAMESPACE 指定）。
-# 模式沿用 ch09 实验环境验证过的做法：docker cp 进容器，在容器内 curl 调发布 API，逐条回读校验。
+# 模式（docker cp 进容器 + 容器内 curl 发布 + 回读校验）为实验环境验证过的做法：docker cp 进容器，在容器内 curl 调发布 API，逐条回读校验。
 #
 # 用法：./deploy/import-nacos-seeds.sh        （需 okim-nacos 容器已启动）
 set -euo pipefail
