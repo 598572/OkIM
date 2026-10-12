@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: imSocial
+  profiles:
+    active: @boot.profile@
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            # 跨服务好友查询超时：失败走 fail-closed 降级（仅本人可见/拒绝）
+            connect-timeout: 2000
+            read-timeout: 3000
+    nacos:
+      config:
+        server-addr: @nacos.serverAddr@
+        username: ${NACOS_USERNAME:nacos}  # Nacos 开启鉴权后需要；未开鉴权默认空也能连
+        password: ${NACOS_PASSWORD:}
+        file-extension: yaml
+        namespace: @nacos.config.namespace@
+        group: @nacos.group.name@
+        prefix: ${spring.application.name}
+        shared-configs[0]:
+          data-id: global.yaml
+          group: DEFAULT_GROUP
+          refresh: true
+        shared-configs[1]:
+          data-id: log-config.yaml
+          group: @nacos.group.name@
+          refresh: true
+      discovery:
+        server-addr: @nacos.serverAddr@
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:}
+        namespace: @nacos.config.namespace@

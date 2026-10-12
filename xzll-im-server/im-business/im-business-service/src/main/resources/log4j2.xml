@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE xml>
+<Configuration status="off" monitorInterval="10">
+
+	<properties>
+		<property name="FILE_NAME">im-business</property>
+		<!--输出大项目更目录中的logs文件夹下-->
+		<property name="LOG_HOME">${sys:user.dir}/logs</property> <!-- 设置日志输出目录为 /logs -->
+	</properties>
+
+	<Appenders>
+		<Console name="Console" target="SYSTEM_OUT">
+			<!-- ch08批A(P01)：热路径去 %M:%L（每条日志强制抓栈），全部经 Async 异步写出 -->
+			<PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss.SSS} [%-5level] [%traceId] [%logger{50}] - %msg%n" />
+<!--			<ThresholdFilter level="info" onMatch="ACCEPT" onMismatch="DENY" />-->
+		</Console>
+
+
+		<RollingRandomAccessFile name="File"
+								 fileName="${LOG_HOME}/${FILE_NAME}.log"
+								 filePattern="${LOG_HOME}/$${date:yyyy-MM}/${FILE_NAME}-%d{yyyy-MM-dd}-%i.log">
+			<PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss.SSS} [%-5level] [%traceId] [%logger{50}] - %msg%n" />
+			<Policies>
+				<TimeBasedTriggeringPolicy />
+				<!--当日志文件大于200mb时  滚动更新-->
+				<SizeBasedTriggeringPolicy size="200MB" />
+			</Policies>
+
+			<!-- ch08压力：滚动历史 7 天自动删除（此前只滚不删，/tmp/data/logs 曾 14G 打满根分区） -->
+			<DefaultRolloverStrategy max="40">
+				<Delete basePath="${LOG_HOME}" maxDepth="2">
+					<!-- glob 限定"子目录/下的滚动文件"，绝不匹配 LOG_HOME 根下的活跃文件 -->
+					<IfFileName glob="*/im-*.log" />
+					<IfLastModified age="P7d" />
+				</Delete>
+			</DefaultRolloverStrategy>
+<!--			<ThresholdFilter level="info" onMatch="ACCEPT" onMismatch="DENY" />-->
+		</RollingRandomAccessFile>
+
+		<!--使用grpc来将日志上报给sw-->
+		<GRPCLogClientAppender name="SkyWalking">
+			<!-- ch08批A(P01)：压测/无 agent 场景逐条 gRPC 上报是纯开销，仅 ERROR 上报 -->
+			<ThresholdFilter level="ERROR" onMatch="ACCEPT" onMismatch="DENY" />
+			<!--上报的日志样式-->
+			<PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss.SSS} [%-5level] [%traceId] [%logger{50}] - %msg%n" />
+		</GRPCLogClientAppender>
+
+		<!-- ch08批A(P01)：Root 三 appender 统一异步，includeLocation=false 不抓调用位置 -->
+		<Async name="AsyncDispatch" includeLocation="false" shutdownTimeout="2000">
+			<AppenderRef ref="Console" />
+			<AppenderRef ref="File" />
+			<AppenderRef ref="SkyWalking" />
+		</Async>
+
+	</Appenders>
+
+	<Loggers>
+		<Root level="${sys:logging.level.root:-INFO}">
+			<AppenderRef ref="AsyncDispatch" />
+		</Root>
+
+		<logger level="info" name="jdbc.sqlonly" additivity="false">
+			<AppenderRef ref="Console" />
+			<AppenderRef ref="File" />
+		</logger>
+
+		<logger level="OFF" name="jdbc.sqltiming" additivity="false">
+			<AppenderRef ref="Console" />
+			<AppenderRef ref="File" />
+		</logger>
+
+		<logger level="OFF" name="jdbc.companyAudit" additivity="false">
+			<AppenderRef ref="Console" />
+			<AppenderRef ref="File" />
+		</logger>
+
+		<logger level="OFF" name="jdbc.resultset" additivity="false">
+			<AppenderRef ref="Console" />
+			<AppenderRef ref="File" />
+		</logger>
+
+		<logger level="OFF" name="jdbc.connection" additivity="false">
+			<AppenderRef ref="Console" />
+			<AppenderRef ref="File" />
+		</logger>
+
+		<logger level="OFF" name="jdbc.audit" additivity="false">
+			<AppenderRef ref="Console" />
+			<AppenderRef ref="File" />
+		</logger>
+
+		<logger level="OFF" name="serviceStatsLog" additivity="false">
+			<AppenderRef ref="Console" />
+			<AppenderRef ref="File" />
+		</logger>
+	</Loggers>
+
+</Configuration>

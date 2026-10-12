@@ -1,0 +1,8 @@
+# dart run build_runner build
+targets:
+  $default:
+    builders:
+      json_serializable:
+        generate_for:
+          # Only run `json_serializable` on source under `lib/models`.
+          - lib/models/**/*.dart

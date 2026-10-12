@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+
+state_dir=${FAKE_ADB_STATE:?FAKE_ADB_STATE is required}
+printf '%s\n' "${PATROL_FLAGS:-}" > "$state_dir/patrol_flags"
+
+# Simulate Patrol installing the app after the MCP launcher has already started.
+: > "$state_dir/installed"
+
+attempt=0
+while [ "$attempt" -lt 40 ]; do
+  if [ -f "$state_dir/allowed" ]; then
+    exit 0
+  fi
+  attempt=$((attempt + 1))
+  sleep 0.05
+done
+
+printf 'AppOp 10021 was not granted after the simulated install\n' >&2
+exit 42

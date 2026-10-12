@@ -1,0 +1,68 @@
+# ⚠️ 已退役（2026-09-17）：200 已让位 broker 独占 + connect 单实例基线，本文件仅作回滚参考。
+#    若确需恢复第三实例，先复核宿主内存预算（200 现在跑 broker 8g + Prometheus/Grafana）。
+# 第三节点（192.168.1.200）专用 compose：仅 im-connect + im-business。
+# 与 131/132 主 compose 的差异（其余逐字段对齐，保持三实例同参）：
+#   1. image 直接引用（镜像经 docker save/load 从 131 迁移，不做 build——200 无源码树/构建链）；
+#   2. im-business 的 SPRING_CLOUD_NACOS_DISCOVERY_IP=192.168.1.200；
+#   3. 业务堆与主 compose 对齐（v3 基线：business 12g/12g G1、connect 10g/10g + direct 3g ZGC）。
+# 部署目录约定：/home/xzll/im-node3/，旁边放 .env（NACOS_PASSWORD，gitignore，服务器间直拷）。
+version: '3.9'
+services:
+  im-business:
+    image: im-business:latest
+    container_name: im-business
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "3"
+    restart: always
+    network_mode: host
+    extra_hosts:
+      - "hadoop01:192.168.1.130"
+      - "hadoop02:192.168.1.131"
+      - "hadoop03:192.168.1.132"
+    volumes:
+      - "/home/im-logs:/logs"
+    environment:
+      # ch08批C：与 connect 同键——开启时 business 停发 ServerAckPush（ACK 责任归 connect）
+      - IM_CONNECT_ACK_EARLY_ACK_ENABLED=true
+      # ch08压力：三节点统一显式 6g 堆
+      - JAVA_OPTS=-Xms12g -Xmx12g -XX:+UseG1GC -XX:+ParallelRefProcEnabled --add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.xml/com.sun.org.apache.xerces.internal.jaxp=ALL-UNNAMED --add-opens java.base/jdk.internal.misc=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED
+      - SPRING_CLOUD_NACOS_DISCOVERY_IP=192.168.1.200
+      - NACOS_USERNAME=nacos
+      - NACOS_PASSWORD=${NACOS_PASSWORD:-}
+      - NACOS_SERVER_ADDR=192.168.1.132:8848
+
+  im-connect:
+    image: im-connect:latest
+    container_name: im-connect
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "3"
+    restart: always
+    network_mode: host
+    extra_hosts:
+      - "hadoop01:192.168.1.130"
+      - "hadoop02:192.168.1.131"
+      - "hadoop03:192.168.1.132"
+    volumes:
+      - "/home/im-logs:/logs"
+    ulimits:
+      nofile:
+        soft: 1000000
+        hard: 1000000
+      nproc:
+        soft: 65535
+        hard: 65535
+    # 注意：主 compose 的 deploy.resources.limits(cpus 12/mem 12G) 在普通 compose（非 swarm/--compatibility）
+    # 下本就不生效——三节点实际运行时均无 CPU/内存限额，此处不写该块以保持行为一致（200 仅 10 核，写了反而启动报错）。
+    environment:
+      # ch08批C：单聊 ACK 前移开关（compose env 方式启用；关闭需双服务同批改回并重启）
+      - IM_CONNECT_ACK_EARLY_ACK_ENABLED=true
+      - JAVA_OPTS=-Xms12g -Xmx12g -XX:MaxDirectMemorySize=4g -XX:+UseZGC -Xss512k -XX:+AlwaysPreTouch -XX:+UseStringDeduplication -XX:ConcGCThreads=4 -XX:ParallelGCThreads=8 -XX:+PerfDisableSharedMem -Djdk.nio.maxCachedBufferSize=262144 -Dio.netty.leakDetection.level=disabled -Dio.netty.allocator.type=pooled -Dio.netty.allocator.numHeapArenas=16 -Dio.netty.allocator.numDirectArenas=16 -Dio.netty.recycler.maxCapacityPerThread=4096 -Dio.netty.eventLoopThreads=0
+      - SPRING_CLOUD_NACOS_DISCOVERY_IP=192.168.1.200
+      - NACOS_USERNAME=nacos
+      - NACOS_PASSWORD=${NACOS_PASSWORD:-}

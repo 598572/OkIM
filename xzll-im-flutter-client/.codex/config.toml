@@ -1,0 +1,12 @@
+[mcp_servers.patrol]
+command = "/bin/sh"
+args = ["-c", "exec \"$(git rev-parse --show-toplevel)/.claude/run-patrol\""]
+enabled = true
+startup_timeout_sec = 60
+tool_timeout_sec = 1800
+
+[mcp_servers.patrol.env]
+PROJECT_ROOT = "."
+PATROL_FLAGS = "--no-uninstall"
+PATROL_PACKAGE_NAME = "com.example.xzll_im_flutter_client"
+SHOW_TERMINAL = "false"

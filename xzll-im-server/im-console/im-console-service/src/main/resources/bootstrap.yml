@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: imConsole
+  profiles:
+    active: @boot.profile@
+  cloud:
+    nacos:
+      config:
+        server-addr: @nacos.serverAddr@   # 使用 @占位 ，最终 读取maven配置
+        username: ${NACOS_USERNAME:nacos}  # Nacos 开启鉴权后需要；未开鉴权默认空也能连
+        password: ${NACOS_PASSWORD:}
+        file-extension: yaml
+        namespace: @nacos.config.namespace@
+        group: @nacos.group.name@
+        prefix: ${spring.application.name} # 每个服务不同，无需往maven配
+        shared-configs[0]:
+          data-id: global.yaml
+          group: DEFAULT_GROUP
+          refresh: true
+        shared-configs[1]:
+          data-id: log-config.yaml
+          group: @nacos.group.name@
+          refresh: true
+
+# ── 审计来源 IP 可信代理（ClientIpResolver）部署说明 ──────────────────
+# 默认只信任回环（127.0.0.1/::1），适合 nginx 与 im-console 同机部署的形态。
+# 跨机 nginx 反代时，审计/登录要记录真实客户端地址，必须在 Nacos 的
+# imConsole-{profile}.yaml 增加键（精确 IP；多实例且核实后才允许最小 CIDR）：
+#   audit:
+#     trusted-proxies: "192.168.1.101"   # 例：lb-101 nginx 的精确地址
+# 禁止把 RFC1918 整段配成可信——任何能直连 im-console 的私网主机
+# 都将因此获得伪造 X-Forwarded-For 改写审计 IP 的能力。

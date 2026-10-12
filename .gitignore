@@ -1,0 +1,48 @@
+.DS_Store
+**/.DS_Store
+
+# 本地 IDE 配置
+.idea/
+
+# 构建产物
+**/build/
+
+# 工具事件日志与本地技能状态
+tool_events.jsonl
+openspec/changes/tool_events.jsonl
+**/skills-lock.json
+
+# 外部安装的客户端技能（不入库）
+xzll-im-flutter-client/.agents/
+
+# 本地 Claude Code worktree 目录与本地配置（不入库）
+.claude/worktrees/
+.claude/settings.local.json
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# CCB private runtime (config template is under tools/ccb/)
+.ccb/
+
+# Nacos 凭据与配置备份（nacos-config.sh）
+xzll-im-server/scripts/.nacos.env
+xzll-im-server/scripts/.nacos-backups/
+
+# 第九章 trivy fatjar 扫描临时产物（不入库）
+**/src/main/resources/*.jar
+
+# 本地 zcode 计划目录（不入库）
+.zcode/
+xzll-im-server/.env.ch09
+
+# ch10 CI 工作区产物（CI 审查 P2）
+/.m2/
+/headless-review-report.md
+/security-reports/
+/security-static.env
+xzll-im-server/security-reports/
+xzll-im-server/im-auth/logs/
+traces/*.jsonl
+xzll-im-ai-service/traces/

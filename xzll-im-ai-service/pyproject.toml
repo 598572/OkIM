@@ -1,0 +1,48 @@
+[project]
+name = "xzll-im-ai-service"
+version = "0.1.0"
+description = "XZLL-IM 消息助手：FastAPI + LangGraph 的独立 AI 服务（作业持久化、租约执行、在线模型适配）"
+requires-python = ">=3.12,<3.13"  # 服务容器钉 3.12-slim；无上界时 universal lock 须覆盖 3.13+，部分依赖在新版不满足致 CI 解析失败
+dependencies = [
+    "fastapi>=0.141,<1.0",
+    "uvicorn>=0.53,<0.54",  # pin 0.53：0.54 国内镜像（清华+阿里）未同步，Mac lock 走 pypi 官方锁了 0.54 致 CI 构建解析失败（2026-10-01 部署实录）
+    "pydantic>=2.13,<3.0",
+    "pydantic-settings>=2.0,<3.0",
+    "httpx>=0.28,<1.0",
+    "pymongo>=4.18,<5.0",
+    "langgraph>=1.2,<2.0",
+    "langchain-core>=1.6,<2.0",
+    "sse-starlette>=2.0,<3.0",
+    "qdrant-client>=1.15,<2.0",
+    "langgraph-checkpoint-sqlite>=3.0,<4.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+    "mongomock>=4.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "live: 需要真实供应商 key 的在线测试（eval/run-live.sh 注入环境后运行）",
+]
+
+[tool.uv]
+# 默认索引钉阿里云镜像并随 lockfile 固化：uv.lock 会把 registry URL 写进每个包的 source/url，
+# Mac 默认 pypi.org 生成的 lock 在 CI（UV_DEFAULT_INDEX=aliyun）下 --locked 校验必挂（2026-10-08 流水线 288/289 实录）。
+# 索引进仓库后，本地/CI/镜像构建三方解析同源，lockfile 才能真正 --locked。
+[[tool.uv.index]]
+name = "aliyun"
+url = "https://mirrors.aliyun.com/pypi/simple/"
+default = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]

@@ -1,0 +1,53 @@
+HELP.md
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+/mvnw
+/mvnw.cmd
+
+
+
+logs/
+im-auth/logs/
+im-business/im-business-service/logs/
+
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Local AI analysis artifacts
+.understand-anything/
+tool_events.jsonl
+.DS_Store
+
+# Nacos 鉴权密码（docker compose 通过 .env 注入，不入库）
+.env

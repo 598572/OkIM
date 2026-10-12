@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "im-evidence": {
+      "command": "./tools/im-evidence-mcp/run-mcp.sh"
+    }
+  }
+}

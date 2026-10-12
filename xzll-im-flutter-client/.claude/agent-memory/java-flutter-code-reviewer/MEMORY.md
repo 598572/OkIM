@@ -1,0 +1,1 @@
+- [Waterline Read Receipt Refactoring Review](waterline-read-receipt-review.md) -- P0/P1 findings from the read receipt refactoring code review (2026-05-11)

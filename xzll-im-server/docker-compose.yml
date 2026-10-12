@@ -1,0 +1,250 @@
+version: '3.9'
+# ===== CH08 v3 JVM 冻结基线（2026-09-17；堆取 8-12G 档，太小摸不高）=====
+#   im-connect  : -Xms12g -Xmx12g -XX:MaxDirectMemorySize=4g -XX:+UseZGC -XX:+AlwaysPreTouch（100K-120K 连接摸高）
+#   im-business : -Xms12g -Xmx12g -XX:+UseG1GC -XX:+ParallelRefProcEnabled（消费+落库+群扇出）
+#   im-gateway  : -Xms2g  -Xmx4g  -XX:+UseG1GC   |   im-auth: -Xms2g -Xmx2g -XX:+UseG1GC（2-4G 档）
+#   独立机：200 broker 8g/8g G1（RocketMQ 自带 conf）；132 nacos 1g/1g
+# GC 选型：connect=ZGC（长连接+低暂停，实测 Pause 0.02-0.09ms）；business=G1（短命对象多，年轻代回收高效；
+#          ZGC 备选，用 A/B 轮（同 profile 各跑一轮比 DelP99/AckP99/CPU）决定是否切换；gateway/auth=G1（轻量）
+# 纪律：① 只改本文件（代码侧是唯一权威）——服务器上的 compose 会被 deploy.sh upload(rsync --delete) 覆盖，手改必丢；
+#       ② 改动此处 = 改动压测基线，必须记入 docs/performance/handoff/v3-run-ledger.md 并注明 v2 对照值；
+#       ③ 部署后核对运行容器 JAVA_OPTS 指纹（./deploy.sh status 会打印）；
+#       ④ 容器 memory limit 必须 ≥ Xmx + MaxDirect + 元空间 + 余量（connect=20G / business 不设限），改堆必同步改限额。
+services:
+  im-gateway:
+    build:
+      context: ./im-gateway/src/main/resources
+      dockerfile: Dockerfile
+      cache_from:
+        - eclipse-temurin:21-jdk
+    image: im-gateway:latest
+    container_name: im-gateway
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "3"
+    restart: always
+    network_mode: host
+    extra_hosts:
+      - "hadoop01:192.168.1.130"
+      - "hadoop02:192.168.1.131"
+      - "hadoop03:192.168.1.132"
+    volumes:
+      - "/home/im-logs:/logs"
+    environment:
+      - JAVA_OPTS=-Xms2g -Xmx4g -XX:+UseG1GC -Xlog:gc*,safepoint:file=/logs/gc-gateway.log:time,uptime,tags:filecount=5,filesize=20m --add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.misc=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED
+      - SPRING_CLOUD_NACOS_DISCOVERY_IP=192.168.1.131
+      - NACOS_USERNAME=${NACOS_USERNAME:-nacos}
+      - NACOS_PASSWORD=${NACOS_PASSWORD:-}
+      # SEC-24: 服务间内部鉴权共享密钥（网关注入 x-internal-key，下游 InternalAuthFilter 校验）
+      - CH09_INTERNAL_KEY=${CH09_INTERNAL_KEY:?SEC-24，需在 .env 设置强随机 CH09_INTERNAL_KEY}
+
+  im-auth:
+    build:
+      context: ./im-auth/src/main/resources
+      dockerfile: Dockerfile
+      cache_from:
+        - eclipse-temurin:21-jdk
+    image: im-auth:latest
+    container_name: im-auth
+    # ch08：压测造数入口密钥（.env 是 rsync --delete 排除项，不进仓库；
+    #   部署机须存在该文件，否则 docker compose 因缺失 env_file 直接报错）
+    env_file:
+      - ./im-auth/.env
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "3"
+    restart: always
+    network_mode: host
+    extra_hosts:
+      - "hadoop01:192.168.1.130"
+      - "hadoop02:192.168.1.131"
+      - "hadoop03:192.168.1.132"
+    volumes:
+      - "/home/im-logs:/logs"
+    environment:
+      - JAVA_OPTS=-Xms2g -Xmx2g -XX:+UseG1GC -Xlog:gc*,safepoint:file=/logs/gc-auth.log:time,uptime,tags:filecount=5,filesize=20m --add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.misc=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED --add-opens java.base/java.security=ALL-UNNAMED --add-opens java.xml/com.sun.org.apache.xerces.internal.jaxp=ALL-UNNAMED --add-opens java.xml/javax.xml.bind=ALL-UNNAMED --add-opens java.xml/com.sun.xml.bind=ALL-UNNAMED --add-opens java.xml/com.sun.xml.bind.v2=ALL-UNNAMED --add-opens java.xml/com.sun.xml.bind.v2.runtime=ALL-UNNAMED --add-opens java.xml/com.sun.xml.bind.v2.runtime.reflect=ALL-UNNAMED --add-opens java.xml/com.sun.xml.bind.v2.runtime.reflect.opt=ALL-UNNAMED
+      - SPRING_CLOUD_NACOS_DISCOVERY_IP=192.168.1.131
+      - NACOS_USERNAME=${NACOS_USERNAME:-nacos}
+      - NACOS_PASSWORD=${NACOS_PASSWORD:-}
+      # SEC-24: 服务间内部鉴权共享密钥（网关注入 x-internal-key，下游 InternalAuthFilter 校验）
+      - CH09_INTERNAL_KEY=${CH09_INTERNAL_KEY:?SEC-24，需在 .env 设置强随机 CH09_INTERNAL_KEY}
+      # host 模式：8082 被占用，改用 18082
+      - SERVER_PORT=18082
+      - SPRING_CLOUD_NACOS_DISCOVERY_PORT=18082
+
+  im-business:
+    build:
+      context: ./im-business/im-business-service/src/main/resources
+      dockerfile: Dockerfile
+      cache_from:
+        - eclipse-temurin:21-jdk
+    image: im-business:latest
+    container_name: im-business
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "3"
+    restart: always
+    network_mode: host
+    extra_hosts:
+      - "hadoop01:192.168.1.130"
+      - "hadoop02:192.168.1.131"
+      - "hadoop03:192.168.1.132"
+    volumes:
+      - "/home/im-logs:/logs"
+    environment:
+      # ch08批C：与 connect 同键——开启时 business 停发 ServerAckPush（ACK 责任归 connect）
+      - IM_CONNECT_ACK_EARLY_ACK_ENABLED=true
+      # ch08 §12.21：business 单机化（132 独占 12核/27G）——堆提至 12g（消费批量 insertMany 大批驻留）
+      # ch08 §12.23b：稳态窗口全 JVM 冻结取证——GC+safepoint 日志（冻结窗 vs 业务日志静默窗比对）
+      - JAVA_OPTS=-Xms12g -Xmx12g -XX:+UseG1GC -XX:+ParallelRefProcEnabled -Xlog:gc*,safepoint:file=/logs/gc-business.log:time,uptime,tags:filecount=5,filesize=50m --add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.xml/com.sun.org.apache.xerces.internal.jaxp=ALL-UNNAMED --add-opens java.base/jdk.internal.misc=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED
+      - SPRING_CLOUD_NACOS_DISCOVERY_IP=192.168.1.131
+      - NACOS_USERNAME=${NACOS_USERNAME:-nacos}
+      - NACOS_PASSWORD=${NACOS_PASSWORD:-}
+      # SEC-24: 服务间内部鉴权共享密钥（网关注入 x-internal-key，下游 InternalAuthFilter 校验）
+      - CH09_INTERNAL_KEY=${CH09_INTERNAL_KEY:?SEC-24，需在 .env 设置强随机 CH09_INTERNAL_KEY}
+      - GRPC_CLIENT_INTERNALKEY=${CH09_GRPC_INTERNAL_KEY}
+      - NACOS_SERVER_ADDR=192.168.1.132:8848
+
+  im-connect:
+    build:
+      context: ./im-connect/im-connect-service/src/main/resources
+      dockerfile: Dockerfile
+      cache_from:
+        - eclipse-temurin:21-jdk
+    image: im-connect:latest
+    container_name: im-connect
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "3"
+    restart: always
+    network_mode: host
+    extra_hosts:
+      - "hadoop01:192.168.1.130"
+      - "hadoop02:192.168.1.131"
+      - "hadoop03:192.168.1.132"
+    volumes:
+      - "/home/im-logs:/logs"
+    ulimits:
+      nofile:
+        soft: 1000000
+        hard: 1000000
+      nproc:
+        soft: 65535
+        hard: 65535
+    deploy:
+      resources:
+        limits:
+          # ch08 §12.23b：12→14 核——8K 合流实测 131 load 冲到 16.7（connect 被限流 12 核），
+          # 推送条带排队形成 DelP99 1.8s 架子；宿主 16 核，GitLab+共置服务留 ~2 核
+          cpus: '14'
+          # v3(2026-09-17)：12G→20G——堆已提到 12g + MaxDirect 4g + 元空间/线程栈，12G 上限会让 JVM
+          # 启动即 "Failed to commit memory"（实测）。铁律：容器上限 ≥ Xmx + MaxDirect + 元空间 + 余量。
+          memory: 20G
+        reservations:
+          cpus: '4'
+          memory: 6G
+    environment:
+      # ch08批C：单聊 ACK 前移开关（compose env 方式启用；关闭需双服务同批改回并重启）
+      - IM_CONNECT_ACK_EARLY_ACK_ENABLED=true
+      # ⚠️ `-Dim.mq.maxInflightAsyncSends` 调参实验已于 2026-09-17 完成并【回滚】：
+      #   假设「22K 档在途闸 1024 触顶 → 同步降级阻塞 flush 线程 → AckP99 超门限」经复测【证伪】——
+      #   闸提到 2048 后 connect 内部队列全线下降 50-76%（in-flight 峰 1015→235、ingress buffer 1049→423、
+      #   Mongo 写队列 4→0），而 AckP99 纹丝不动（255→257 / 231→239）。
+      #   结论：22K 的端到端延迟劣化不来自 connect 内部排队。详见 handoff/v3-run-ledger.md §2.7。
+      - JAVA_OPTS=-Xms12g -Xmx12g -Xlog:gc*,safepoint:file=/logs/gc-connect.log:time,uptime,tags:filecount=5,filesize=50m -XX:MaxDirectMemorySize=4g -XX:+UseZGC -Xss512k -XX:+AlwaysPreTouch -XX:+UseStringDeduplication -XX:ConcGCThreads=8 -XX:ParallelGCThreads=12 -XX:+PerfDisableSharedMem -Djdk.nio.maxCachedBufferSize=262144 -Dio.netty.leakDetection.level=disabled -Dio.netty.allocator.type=pooled -Dio.netty.allocator.numHeapArenas=16 -Dio.netty.allocator.numDirectArenas=16 -Dio.netty.recycler.maxCapacityPerThread=4096 -Dio.netty.eventLoopThreads=0 -Dgrpc.client.internal-key=${CH09_GRPC_INTERNAL_KEY}
+      - SPRING_CLOUD_NACOS_DISCOVERY_IP=192.168.1.131
+      - NACOS_USERNAME=${NACOS_USERNAME:-nacos}
+      - NACOS_PASSWORD=${NACOS_PASSWORD:-}
+      - grpc.client.internal-key=${CH09_GRPC_INTERNAL_KEY}
+      - GRPC_INTERNAL_KEY=${CH09_GRPC_INTERNAL_KEY}
+
+  im-social:
+    build:
+      context: ./im-social/im-social-service/src/main/resources
+      dockerfile: Dockerfile
+      cache_from:
+        - eclipse-temurin:21-jdk
+    image: im-social:latest
+    container_name: im-social
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "3"
+    restart: always
+    network_mode: host
+    extra_hosts:
+      - "hadoop01:192.168.1.130"
+      - "hadoop02:192.168.1.131"
+      - "hadoop03:192.168.1.132"
+    volumes:
+      - "/home/im-logs:/logs"
+    environment:
+      - JAVA_OPTS=--add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.misc=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED --add-opens java.xml/javax.xml.bind=ALL-UNNAMED --add-opens java.xml/javax.xml.bind.annotation=ALL-UNNAMED --add-opens java.xml/javax.xml.bind.util=ALL-UNNAMED
+      - SPRING_CLOUD_NACOS_DISCOVERY_IP=192.168.1.131
+      - NACOS_USERNAME=${NACOS_USERNAME:-nacos}
+      - NACOS_PASSWORD=${NACOS_PASSWORD:-}
+      # SEC-24: 服务间内部鉴权共享密钥（网关注入 x-internal-key，下游 InternalAuthFilter 校验）
+      - CH09_INTERNAL_KEY=${CH09_INTERNAL_KEY:?SEC-24，需在 .env 设置强随机 CH09_INTERNAL_KEY}
+
+  im-console:
+    build:
+      context: ./im-console/im-console-service/src/main/resources
+      dockerfile: Dockerfile
+      cache_from:
+        - eclipse-temurin:21-jdk
+    image: im-console:latest
+    container_name: im-console
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "3"
+    restart: always
+    network_mode: host
+    extra_hosts:
+      - "hadoop01:192.168.1.130"
+      - "hadoop02:192.168.1.131"
+      - "hadoop03:192.168.1.132"
+    volumes:
+      - "/home/im-logs:/logs"
+    environment:
+      - JAVA_OPTS=--add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.misc=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED
+      - SPRING_CLOUD_NACOS_DISCOVERY_IP=192.168.1.131
+      - NACOS_USERNAME=${NACOS_USERNAME:-nacos}
+      - NACOS_PASSWORD=${NACOS_PASSWORD:-}
+
+  im-data-sync:
+    build:
+      context: ./im-data-sync/src/main/resources
+      dockerfile: Dockerfile
+      cache_from:
+        - eclipse-temurin:21-jdk
+    image: im-data-sync:latest
+    container_name: im-data-sync
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "3"
+    restart: always
+    network_mode: host
+    extra_hosts:
+      - "hadoop01:192.168.1.130"
+      - "hadoop02:192.168.1.131"
+      - "hadoop03:192.168.1.132"
+    volumes:
+      - "/home/im-logs:/logs"
+    environment:
+      - JAVA_OPTS=--add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.misc=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED
+      - SPRING_CLOUD_NACOS_DISCOVERY_IP=192.168.1.131
+      - NACOS_USERNAME=${NACOS_USERNAME:-nacos}
+      - NACOS_PASSWORD=${NACOS_PASSWORD:-}

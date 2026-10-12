@@ -1,0 +1,69 @@
+#!/bin/sh
+set -eu
+
+state_dir=${FAKE_ADB_STATE:?FAKE_ADB_STATE is required}
+
+if [ "$#" -eq 1 ] && [ "$1" = "devices" ]; then
+  printf 'List of devices attached\nFAKE123\tdevice\n'
+  exit 0
+fi
+
+if [ "$#" -lt 4 ] || [ "$1" != "-s" ] || [ "$3" != "shell" ]; then
+  exit 0
+fi
+
+shift 3
+
+if [ "$1" = "pm" ] && [ "${2:-}" = "path" ]; then
+  if [ -f "$state_dir/installed" ]; then
+    printf 'package:/data/app/fake/base.apk\n'
+    exit 0
+  fi
+  exit 1
+fi
+
+if [ "$1" = "appops" ] && [ "${2:-}" = "get" ]; then
+  [ -f "$state_dir/installed" ] || exit 1
+  if [ -f "$state_dir/allowed" ]; then
+    printf 'MIUIOP(10021): allow\n'
+  else
+    printf 'MIUIOP(10021): ignore\n'
+  fi
+  exit 0
+fi
+
+if [ "$1" = "appops" ] && [ "${2:-}" = "set" ]; then
+  [ -f "$state_dir/installed" ] || exit 1
+  : > "$state_dir/allowed"
+  printf 'set\n' >> "$state_dir/set_calls"
+  exit 0
+fi
+
+if [ "$1" = "dumpsys" ] && [ "${2:-}" = "activity" ] && [ "${3:-}" = "processes" ]; then
+  if [ "${FAKE_PATROL_DUMPSYS:-0}" = "1" ]; then
+    printf 'ActiveInstrumentation{target=com.example.xzll_im_flutter_client runner=pl.leancode.patrol.PatrolJUnitRunner}\n'
+  fi
+  exit 0
+fi
+
+if [ "$1" = "pidof" ]; then
+  if [ "${FAKE_PATROL_THREAD:-0}" = "1" ]; then
+    printf '4242\n'
+    exit 0
+  fi
+  exit 1
+fi
+
+if [ "$1" = "ps" ] && [ "${2:-}" = "-T" ] && [ "${3:-}" = "-p" ]; then
+  if [ "${FAKE_PATROL_THREAD:-0}" = "1" ]; then
+    printf 'USER PID TID CMD\nu0_a1 4242 4243 trolJUnitRunner\n'
+  fi
+  exit 0
+fi
+
+if [ "$1" = "am" ] && [ "${2:-}" = "force-stop" ]; then
+  : > "$state_dir/force_stopped"
+  exit 0
+fi
+
+exit 0

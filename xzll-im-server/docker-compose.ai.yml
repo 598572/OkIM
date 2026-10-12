@@ -1,0 +1,81 @@
+# 第12章：IM 消息助手 AI 服务部署模板（独立 compose，不影响既有 7 服务部署单元）
+#
+# 用法（测试环境，131/132）：
+#   cp .env.ch12.example .env.ch12   # 填 CH09_INTERNAL_KEY / AI_SERVICE_TOKEN / 模型配置
+#   docker compose -f docker-compose.ai.yml --env-file .env.ch12 up -d --build
+#
+# 说明：
+# - 131/132 宿主机 python3 过老（3.6.8），服务容器化（python:3.12-slim）；
+#   镜像经 save/load 搬运（出口受限），或在本机 build 后上传。
+# - AI Mongo 建议用 130 的 MongoDB 实例（外部可连），新建库 im_ai，不读 IM 的 im_message。
+# - AI 服务直连 im-business（132:8083）走 x-internal-key + x-ai-service-token 双密钥；
+#   用户侧流量仍走 网关→im-business，Python 不暴露公网，仅内网。
+# - B 批在此文件追加 qdrant 服务（132 已有 qdrant/qdrant 镜像可复用）。
+
+services:
+  ai-api:
+    build:
+      context: ../xzll-im-ai-service
+    image: xzll-im-ai-service:latest
+    container_name: im-ai-api
+    restart: always
+    network_mode: host
+    environment:
+      AI_MONGO_URI: ${AI_MONGO_URI:?需在 .env.ch12 配置 AI Mongo}
+      AI_MONGO_DB: ${AI_MONGO_DB:-im_ai}
+      AI_JAVA_BASE_URL: ${AI_JAVA_BASE_URL:-http://192.168.1.132:8083}
+      # Qdrant 服务端（131 独立容器）；缺省 :memory: 仅限本地测试，部署必须显式配置
+      AI_QDRANT_URL: ${AI_QDRANT_URL:?需在 .env.ch12 配置 Qdrant 服务地址}
+      # Python 侧统一用 AI_ 前缀：内部密钥与 AI 服务专用密钥分别注入
+      AI_INTERNAL_TOKEN: ${CH09_INTERNAL_KEY:?与 Java 同源密钥}
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:?AI 服务专用密钥}
+      AI_CHAT_PROVIDER: ${AI_CHAT_PROVIDER:-fake}
+      AI_CHAT_BASE_URL: ${AI_CHAT_BASE_URL:-}
+      AI_CHAT_API_KEY: ${AI_CHAT_API_KEY:-}
+      AI_CHAT_MODEL: ${AI_CHAT_MODEL:-}
+      AI_CHAT_MAX_OUTPUT_TOKENS: ${AI_CHAT_MAX_OUTPUT_TOKENS:-8192}
+      # Embedding（2026-10-05 接入智谱 embedding-3）：fake 仅限本地测试
+      AI_EMBEDDING_PROVIDER: ${AI_EMBEDDING_PROVIDER:-fake}
+      AI_EMBEDDING_BASE_URL: ${AI_EMBEDDING_BASE_URL:-}
+      AI_EMBEDDING_API_KEY: ${AI_EMBEDDING_API_KEY:-}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-}
+      AI_EMBEDDING_DIMENSIONS: ${AI_EMBEDDING_DIMENSIONS:-1024}
+      # 管理查询端点密钥（E5 后台 /internal/v1/assistant/*；漏注入则后台任务/轨迹页断粮）
+      AI_ADMIN_QUERY_KEY: ${AI_ADMIN_QUERY_KEY:?需在 .env.ch12 配置管理查询密钥}
+      AI_TASK_TIMEOUT_SECONDS: ${AI_TASK_TIMEOUT_SECONDS:-120}
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  ai-worker:
+    image: xzll-im-ai-service:latest
+    container_name: im-ai-worker
+    restart: always
+    network_mode: host
+    depends_on: []   # 单服务部署用 --no-deps；启动顺序由应用内重试兜底
+    environment:
+      AI_MONGO_URI: ${AI_MONGO_URI:?需在 .env.ch12 配置 AI Mongo}
+      AI_MONGO_DB: ${AI_MONGO_DB:-im_ai}
+      AI_JAVA_BASE_URL: ${AI_JAVA_BASE_URL:-http://192.168.1.132:8083}
+      AI_QDRANT_URL: ${AI_QDRANT_URL:?需在 .env.ch12 配置 Qdrant 服务地址}
+      AI_INTERNAL_TOKEN: ${CH09_INTERNAL_KEY:?与 Java 同源密钥}
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:?AI 服务专用密钥}
+      AI_CHAT_PROVIDER: ${AI_CHAT_PROVIDER:-fake}
+      AI_CHAT_BASE_URL: ${AI_CHAT_BASE_URL:-}
+      AI_CHAT_API_KEY: ${AI_CHAT_API_KEY:-}
+      AI_CHAT_MODEL: ${AI_CHAT_MODEL:-}
+      AI_CHAT_MAX_OUTPUT_TOKENS: ${AI_CHAT_MAX_OUTPUT_TOKENS:-8192}
+      AI_EMBEDDING_PROVIDER: ${AI_EMBEDDING_PROVIDER:-fake}
+      AI_EMBEDDING_BASE_URL: ${AI_EMBEDDING_BASE_URL:-}
+      AI_EMBEDDING_API_KEY: ${AI_EMBEDDING_API_KEY:-}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-}
+      AI_EMBEDDING_DIMENSIONS: ${AI_EMBEDDING_DIMENSIONS:-1024}
+      AI_WORKER_COUNT: ${AI_WORKER_COUNT:-2}
+    command: ["python", "-m", "app.worker_main"]
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"

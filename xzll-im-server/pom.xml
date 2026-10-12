@@ -1,0 +1,693 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <!--        <version>2.1.13.RELEASE</version>-->
+        <version>3.3.7</version>
+        <relativePath/>
+    </parent>
+    <packaging>pom</packaging>
+
+    <groupId>com.xzll</groupId>
+    <artifactId>xzll-im-parent</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <description>开源im项目</description>
+
+    <modules>
+        <module>im-common</module>
+        <module>im-gateway</module>
+        <module>im-auth</module>
+        <module>im-connect</module>
+        <module>im-business</module>
+        <module>im-console</module>
+        <module>im-data-sync</module>
+        <module>im-stress-gatling</module>
+        <module>im-social</module>
+
+    </modules>
+
+
+    <properties>
+        <java.version>21</java.version>
+
+        <!--老版本-->
+        <!--        <spring.cloud.version>Greenwich.SR6</spring.cloud.version>-->
+        <!--        <alibaba.cloud.version>2.1.4.RELEASE</alibaba.cloud.version>-->
+        <!--        <springboot.version>2.1.13.RELEASE</springboot.version>-->
+        <!--        <dubbo.version>2.7.13</dubbo.version>-->
+        <!--        <netty.version>4.1.21.Final</netty.version> -->
+
+        <!--升级后的新版本 - Spring Boot 3.3.x + JDK 21-->
+        <spring.cloud.version>2023.0.4</spring.cloud.version>
+        <alibaba.cloud.version>2023.0.1.2</alibaba.cloud.version>
+        <springboot.version>3.3.7</springboot.version>
+
+        <grpc.version>1.62.2</grpc.version>
+        <protobuf.version>3.25.3</protobuf.version>
+        <curator.version>5.6.0</curator.version>
+        <netty.version>4.1.108.Final</netty.version>
+
+        <!--暂时不用新版本es客户端-->
+        <!--        <elasticsearch.java.client.version>7.17.5</elasticsearch.java.client.version>-->
+
+        <xzll.im.version>0.0.1-SNAPSHOT</xzll.im.version>
+        <fastjson.version>2.0.47</fastjson.version>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <redisson.version>3.52.0</redisson.version>
+        <mapstruct.version>1.5.5.Final</mapstruct.version>
+        <mapstruct.extensions.spring.version>1.1.1</mapstruct.extensions.spring.version>
+        <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
+        <nacos.group.name>xzll-im</nacos.group.name>
+
+        <druid.version>1.2.21</druid.version>
+        <shardingsphere.version>5.4.1</shardingsphere.version>
+
+        <!-- Spring Boot 3.3.x 需要 Spring Authorization Server 1.3.x+ -->
+        <spring-authorization-server.version>1.3.3</spring-authorization-server.version>
+        <nimbus-jose-jwt.version>9.37.3</nimbus-jose-jwt.version>
+        
+        <!-- Nacos Client 版本 - 与 Nacos Server 2.0.3 兼容 -->
+        <nacos.client.version>2.1.2</nacos.client.version>
+        
+        <!-- Jakarta EE 依赖版本 -->
+        <jakarta.annotation.version>2.1.1</jakarta.annotation.version>
+
+        <!--prometheus抓取依赖的jar版本，注：无需指定版本，spring-boot-starter-parent 父项目中已经定义了。 -->
+<!--        <prometheus-client.version>0.16.0</prometheus-client.version>-->
+<!--        <dropwizard.version>4.1.17</dropwizard.version>-->
+    </properties>
+
+    <dependencies>
+        <!--日志服务都需要所以这里强制继承-->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-log4j2</artifactId>
+            <version>${springboot.version}</version>
+        </dependency>
+    </dependencies>
+
+    <dependencyManagement>
+        <dependencies>
+
+            <!--需要有这个 不然的话 解析不了bootstrap文件-->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring.cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!--springcloud的父依赖 nacos需要用到-->
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>${alibaba.cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- 显式指定 Nacos Client 版本，解决依赖传递冲突 -->
+            <dependency>
+                <groupId>com.alibaba.nacos</groupId>
+                <artifactId>nacos-client</artifactId>
+                <version>${nacos.client.version}</version>
+            </dependency>
+
+
+            <!--此配置比较重要，如果没有此配置 可能出现dubbo和其他jar冲突的情况，将报错：
+               An attempt was made to call a method that does not exist. The attempt was made from the following location:
+                   org.apache.dubbo.config.spring.beans.factory.annotation.ReferenceAnnotationBeanPostProcessor.<init>(ReferenceAnnotationBeanPostProcessor.java:106)
+               The following method did not exist:
+                   'void org.apache.dubbo.config.spring.beans.factory.annotation.ReferenceAnnotationBeanPostProcessor.setClassValuesAsString(boolean)'
+               The method's class, org.apache.dubbo.config.spring.beans.factory.annotation.ReferenceAnnotationBeanPostProcessor, is available from the following locations:
+                   jar:file:/Users/hzz/.m2/repository/org/apache/dubbo/dubbo/2.7.13/dubbo-2.7.13.jar!/org/apache/dubbo/config/spring/beans/factory/annotation/ReferenceAnnotationBeanPostProcessor.class
+               It was loaded from the following location:
+                   file:/Users/hzz/.m2/repository/org/apache/dubbo/dubbo/2.7.13/dubbo-2.7.13.jar
+               Action:
+               Correct the classpath of your application so that it contains a single, compatible version of org.apache.dubbo.config.spring.beans.factory.annotation.ReferenceAnnotationBeanPostProcessor
+               解决方式就是配置如下jar 来自github: https://github.com/alibaba/spring-cloud-alibaba/issues/2310
+            -->
+            <dependency>
+                <groupId>com.alibaba.spring</groupId>
+                <artifactId>spring-context-support</artifactId>
+                <version>1.0.11</version>
+            </dependency>
+
+            <!--需要此jar包 如果不配这个 bootstarp.yml文件将不会被识别为spring配置文件,也就是bootstrap.yml文件将不会有小绿树叶标识-->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-starter-bootstrap</artifactId>
+                <version>4.1.4</version>
+            </dependency>
+
+            <!-- Spring Boot 3.x 需要显式添加validation依赖 -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-validation</artifactId>
+                <version>${springboot.version}</version>
+            </dependency>
+
+            <!-- Spring Security Crypto (用于BCrypt密码加密) -->
+            <dependency>
+                <groupId>org.springframework.security</groupId>
+                <artifactId>spring-security-crypto</artifactId>
+                <version>6.2.1</version>
+            </dependency>
+
+
+            <dependency>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-client</artifactId>
+                <!--注意client 版本 大于4.6.0会报错 RocketMQ invokeSync call timeout， 另外记录下 目前我的server是4.8.0的-->
+                <!--ch08批E(9/11)：server 已升 5.5.1，客户端 4.5.0(2019,EOS)→5.5.1 配套；旧注释针对当年 4.8 服务端环境。实测 5.5.1 客户端单线程 async 15K/s 零失败-->
+                <version>5.5.1</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+                <version>3.5.5</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.mysql</groupId>
+                <artifactId>mysql-connector-j</artifactId>
+                <version>8.3.0</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>druid-spring-boot-3-starter</artifactId>
+                <version>${druid.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.shardingsphere</groupId>
+                <artifactId>shardingsphere-jdbc-core-spring-boot-starter</artifactId>
+                <version>${shardingsphere.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.yaml</groupId>
+                <artifactId>snakeyaml</artifactId>
+                <version>2.2</version>
+            </dependency>
+
+            <!--The dependencies of some of the beans in the application context form a cycle: | com.github.pagehelper.autoconfigure.PageHelperAutoConfiguration-->
+            <dependency>
+                <groupId>com.github.pagehelper</groupId>
+                <artifactId>pagehelper-spring-boot-starter</artifactId>
+                <version>2.1.0</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.redisson</groupId>
+                <artifactId>redisson-spring-boot-starter</artifactId>
+                <version>${redisson.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-data-redis</artifactId>
+                <version>${springboot.version}</version>
+                <exclusions>
+                    <!--去除logback配置 防止logback和log4j2共存引起告警或者其他日志问题-->
+                    <exclusion>
+                        <artifactId>spring-boot-starter-logging</artifactId>
+                        <groupId>org.springframework.boot</groupId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+
+            <dependency>
+                <groupId>com.xzll</groupId>
+                <artifactId>im-business-api</artifactId>
+                <version>${xzll.im.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.xzll</groupId>
+                <artifactId>im-common</artifactId>
+                <version>${xzll.im.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.xzll</groupId>
+                <artifactId>im-connect-api</artifactId>
+                <version>${xzll.im.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.xzll</groupId>
+                <artifactId>im-social-api</artifactId>
+                <version>${xzll.im.version}</version>
+            </dependency>
+
+            <!--外部依赖-->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-web</artifactId>
+                <version>${springboot.version}</version>
+                <exclusions><!-- 去掉springboot默认配置 -->
+                    <exclusion>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-starter-logging</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+
+
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-test</artifactId>
+                <version>${springboot.version}</version>
+                <scope>test</scope>
+                <exclusions>
+                    <exclusion>
+                        <groupId>ch.qos.logback</groupId>
+                        <artifactId>logback-classic</artifactId>
+                    </exclusion>
+                    <exclusion>
+                        <!--不排除的话将会和 log4j-slf4j-impl冲突，具体见：https://stackoverflow.com/questions/32366586/using-log4j2-with-slf4j-java-lang-stackoverflowerror-->
+                        <artifactId>log4j-to-slf4j</artifactId>
+                        <groupId>org.apache.logging.log4j</groupId>
+                    </exclusion>
+                </exclusions>
+
+            </dependency>
+
+
+            <!--            <dependency>-->
+            <!--                <groupId>com.alibaba.boot</groupId>-->
+            <!--                <artifactId>dubbo-spring-boot-starter</artifactId>-->
+            <!--                <version>0.2.1</version>-->
+            <!--            </dependency>-->
+
+            <!--务必使用apache的方式！ springcloud 中的dubbo已经被标记为过时 不推荐使用了-->
+
+            <!--ZooKeeper客户端-->
+
+
+
+            <!-- gRPC dependencies -->
+            <dependency>
+                <groupId>io.grpc</groupId>
+                <artifactId>grpc-netty-shaded</artifactId>
+                <version>${grpc.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.grpc</groupId>
+                <artifactId>grpc-protobuf</artifactId>
+                <version>${grpc.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.grpc</groupId>
+                <artifactId>grpc-stub</artifactId>
+                <version>${grpc.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>jakarta.annotation</groupId>
+                <artifactId>jakarta.annotation-api</artifactId>
+                <version>${jakarta.annotation.version}</version>
+            </dependency>
+
+            <!-- Dropwizard Metrics for JVM monitoring -->
+            <dependency>
+                <groupId>io.dropwizard.metrics</groupId>
+                <artifactId>metrics-core</artifactId>
+                <version>4.2.25</version>
+            </dependency>
+            <dependency>
+                <groupId>io.dropwizard.metrics</groupId>
+                <artifactId>metrics-jvm</artifactId>
+                <version>4.2.25</version>
+            </dependency>
+
+            <!-- Elasticsearch Rest High Level Client (deprecated but still usable) -->
+            <dependency>
+                <groupId>org.elasticsearch.client</groupId>
+                <artifactId>elasticsearch-rest-high-level-client</artifactId>
+                <version>7.17.18</version>
+            </dependency>
+
+            <!--此客户端较新，暂时不使用 先试用elasticsearch-rest-high-level-client  因为 elasticsearch-rest-high-level-client 更稳定 虽然他标识为 ：已过时的 -->
+            <!--            <dependency>-->
+            <!--                <groupId>co.elastic.clients</groupId>-->
+            <!--                <artifactId>elasticsearch-java</artifactId>-->
+            <!--                <version>${elasticsearch.java.client.version}</version>-->
+            <!--            </dependency>-->
+
+            <!--如果单纯使用springboot集成nacos 则使用此方式 但是此方式有问题读不到bootstrap.yml文件 原因可能是boot不支持对bootstarp.yml的文件读取，但是我又不想像官网那样把命名空间dataid配到注解中，所以不用这种方式了：https://nacos.io/zh-cn/docs/quick-start-spring-boot.html-->
+            <!--            <dependency>-->
+            <!--                <groupId>com.alibaba.boot</groupId>-->
+            <!--                <artifactId>nacos-config-spring-boot-starter</artifactId>-->
+            <!--                <version>${nacos.version}</version>-->
+            <!--            </dependency>-->
+
+
+            <dependency>
+                <groupId>log4j</groupId>
+                <artifactId>log4j</artifactId>
+                <version>1.2.17</version>
+            </dependency>
+
+
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <optional>true</optional>
+                <!--Spring Boot 3.x + JDK 21 需要使用更新版本的lombok-->
+                <version>1.18.30</version>
+            </dependency>
+
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-all</artifactId>
+                <version>5.8.25</version>
+            </dependency>
+
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-all</artifactId>
+                <version>${netty.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>transmittable-thread-local</artifactId>
+                <version>2.14.2</version>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>log4j2-ttl-thread-context-map</artifactId>
+                <exclusions>
+                    <exclusion>
+                        <groupId>org.apache.logging.log4j</groupId>
+                        <artifactId>log4j-api</artifactId>
+                    </exclusion>
+                </exclusions>
+                <version>1.4.0</version>
+                <scope>runtime</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>org.mapstruct</groupId>
+                <artifactId>mapstruct</artifactId>
+                <version>${mapstruct.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mapstruct</groupId>
+                <artifactId>mapstruct-processor</artifactId>
+                <version>${mapstruct.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mapstruct.extensions.spring</groupId>
+                <artifactId>mapstruct-spring-annotations</artifactId>
+                <version>${mapstruct.extensions.spring.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok-mapstruct-binding</artifactId>
+                <version>${lombok-mapstruct-binding.version}</version>
+            </dependency>
+
+            <!--guava 依赖-->
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>33.0.0-jre</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.alibaba.fastjson2</groupId>
+                <artifactId>fastjson2</artifactId>
+                <version>${fastjson.version}</version>
+            </dependency>
+
+            <!-- SEC-10 组件升级: CVE-2016-1000031 CRITICAL（1.3.1）→ 1.3.3 安全修复版（API 兼容） -->
+            <dependency>
+                <groupId>commons-fileupload</groupId>
+                <artifactId>commons-fileupload</artifactId>
+                <version>1.3.3</version>
+            </dependency>
+            <dependency>
+                <groupId>commons-beanutils</groupId>
+                <artifactId>commons-beanutils</artifactId>
+                <version>1.7.0</version>
+            </dependency>
+            <dependency>
+                <groupId>commons-codec</groupId>
+                <artifactId>commons-codec</artifactId>
+                <version>1.7</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-io</artifactId>
+                <version>1.3.2</version>
+            </dependency>
+            <dependency>
+                <groupId>commons-lang</groupId>
+                <artifactId>commons-lang</artifactId>
+                <version>2.6</version>
+            </dependency>
+            <dependency>
+                <groupId>commons-cli</groupId>
+                <artifactId>commons-cli</artifactId>
+                <version>1.3.1</version>
+            </dependency>
+            <!-- SEC-10 组件升级: CVE-2015-7501 CRITICAL（3.2）→ 3.2.2 安全修复版（API 兼容，反序列化 gadget 链闭合） -->
+            <dependency>
+                <groupId>commons-collections</groupId>
+                <artifactId>commons-collections</artifactId>
+                <version>3.2.2</version>
+            </dependency>
+            <dependency>
+                <groupId>commons-net</groupId>
+                <artifactId>commons-net</artifactId>
+                <version>3.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-math3</artifactId>
+                <version>3.2</version>
+            </dependency>
+            <dependency>
+                <groupId>commons-validator</groupId>
+                <artifactId>commons-validator</artifactId>
+                <version>1.9.0</version>
+            </dependency>
+            <dependency>
+                <groupId>commons-httpclient</groupId>
+                <artifactId>commons-httpclient</artifactId>
+                <version>3.1</version>
+            </dependency>
+            <dependency>
+                <groupId>commons-dbcp</groupId>
+                <artifactId>commons-dbcp</artifactId>
+                <version>1.4</version>
+            </dependency>
+            <dependency>
+                <groupId>commons-logging</groupId>
+                <artifactId>commons-logging-api</artifactId>
+                <version>1.1</version>
+            </dependency>
+            <dependency>
+                <groupId>commons-pool</groupId>
+                <artifactId>commons-pool</artifactId>
+                <version>1.6</version>
+            </dependency>
+            <dependency>
+                <groupId>commons-io</groupId>
+                <artifactId>commons-io</artifactId>
+                <version>2.9.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-lang3</artifactId>
+                <version>3.12.0</version>
+            </dependency>
+
+
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+
+        <plugins>
+
+            <!-- JDK 21：允许 Mockito/ByteBuddy 动态 agent attach（inline mock maker 需要）。
+                 缺省时测试报 Could not initialize plugin: MockMaker。 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- JDK 21 运行期 self-attach 在 macOS 上不可靠，直接预加载 byte-buddy-agent，
+                        让 Mockito inline mock maker 跳过运行期 attach。 -->
+                    <argLine>-javaagent:${settings.localRepository}/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar -XX:+EnableDynamicAgentLoading -Djdk.attach.allowAttachSelf=true</argLine>
+                </configuration>
+            </plugin>
+
+            <!--
+            无需在父pom配置 此打包插件，此插件只配置在 有springboot main启动类的 需要打成胖jar的模块中。
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            -->
+
+            <!-- 在父pom配置好编译插件后 无需在子模块中再次配置了-->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <source>${java.version}</source>
+                    <target>${java.version}</target>
+                    <!-- JDK 21 兼容性配置 -->
+                    <compilerArgs>
+                        <arg>--add-opens</arg>
+                        <arg>java.base/java.nio=ALL-UNNAMED</arg>
+                        <arg>--add-opens</arg>
+                        <arg>java.base/sun.nio.ch=ALL-UNNAMED</arg>
+                        <arg>--add-opens</arg>
+                        <arg>java.base/java.lang=ALL-UNNAMED</arg>
+                        <arg>--enable-preview</arg>
+                    </compilerArgs>
+                    <!--指定注解处理器的路径和依赖项, 告诉  编译器插件应该使用哪些注解处理器来生成代码 或  执行其他编译时的任务-->
+                    <annotationProcessorPaths>
+                        <!--使用mapstruct的话 必须有这一步 因为其是在编译期间进行代码生成的的-->
+                        <path>
+                            <groupId>org.mapstruct</groupId>
+                            <artifactId>mapstruct-processor</artifactId>
+                            <version>${mapstruct.version}</version>
+                        </path>
+                        <!--mapstruct和spring集成的话 这一步也必须有 集成后 直接使用 spring的 ConversionService去掉就行了 更方便些-->
+                        <path>
+                            <groupId>org.mapstruct.extensions.spring</groupId>
+                            <artifactId>mapstruct-spring-extensions</artifactId>
+                            <version>${mapstruct.extensions.spring.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok-mapstruct-binding</artifactId>
+                            <version>${lombok-mapstruct-binding.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+
+            <!-- Protobuf编译插件（生成Java与gRPC存根） -->
+            <plugin>
+                <groupId>org.xolstice.maven.plugins</groupId>
+                <artifactId>protobuf-maven-plugin</artifactId>
+                <version>0.6.1</version>
+                <configuration>
+                    <protocArtifact>com.google.protobuf:protoc:${protobuf.version}:exe:${os.detected.classifier}</protocArtifact>
+                    <pluginId>grpc-java</pluginId>
+                    <pluginArtifact>io.grpc:protoc-gen-grpc-java:${grpc.version}:exe:${os.detected.classifier}</pluginArtifact>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>compile-proto</id>
+                        <goals>
+                            <goal>compile</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/generated-sources/protobuf/java</outputDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>compile-grpc</id>
+                        <goals>
+                            <goal>compile-custom</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/generated-sources/protobuf/grpc-java</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- 检测OS（供上面插件的classifier使用） -->
+            <plugin>
+                <groupId>kr.motd.maven</groupId>
+                <artifactId>os-maven-plugin</artifactId>
+                <version>1.7.1</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>detect</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+        </plugins>
+
+
+    </build>
+
+    <profiles>
+        <profile>
+            <id>dev</id>
+            <activation>
+                <!--默认激活dev环境 除了rocketmq连的172.30.128.65 其他全部连的是mac本地中间件 -->
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <properties>
+                <!--替换bootstrap.properties中的 ${nacos.serverAddress}变量-->
+                <!-- 18848 连的是洋宝贝 的 vm03 （192.168.122.138）本机18848映射到 vm03的8848 -->
+<!--                <nacos.serverAddr>127.0.0.1:18848</nacos.serverAddr>-->
+<!--                使用vm06的nacos-->
+                <nacos.serverAddr>47.93.209.60:8848</nacos.serverAddr>
+                <nacos.config.namespace>dev_id
+                </nacos.config.namespace><!--               f407f750-961e-44f2-80d7-6983374ad1e0-->
+                <boot.profile>dev</boot.profile>
+                <nacos.config.groupname>${nacos.group.name}</nacos.config.groupname>
+            </properties>
+        </profile>
+
+        <profile>
+            <id>test</id>
+            <activation>
+            </activation>
+            <properties>
+                <!--模拟test环境  内网 zk RocketMQ MongoDB都已集群部署， redis es 暂时单机-->
+
+                <!--替换bootstrap.properties中的 ${nacos.serverAddr}变量-->
+                <!--test对应内网环境 各个服务都部署在内网，所以nacos也配内网地址-->
+                <nacos.serverAddr>192.168.1.132:8848</nacos.serverAddr>
+                <!--根据test的命名空间 填写此处的命名空间ID-->
+                <nacos.config.namespace>test_id</nacos.config.namespace>
+                <boot.profile>test</boot.profile>
+                <nacos.config.groupname>${nacos.group.name}</nacos.config.groupname>
+            </properties>
+        </profile>
+        <profile>
+
+            <!--暂时没用到-->
+            <id>prod</id>
+            <activation>
+            </activation>
+            <properties>
+                <!--模拟prod环境【xzll-beijing-home】，除了mysql（暂时没迁移），其余全部连接192.168.1.103 的docker中的服务-->
+
+                <!--替换bootstrap.properties中的 ${nacos.serverAddr}变量-->
+                <nacos.serverAddr>192.168.1.103:8848</nacos.serverAddr>
+                <!--根据prod的命名空间 填写此处的命名空间ID-->
+                <nacos.config.namespace>prod_id</nacos.config.namespace>
+                <nacos.config.groupname>${nacos.group.name}</nacos.config.groupname>
+                <boot.profile>prod</boot.profile>
+            </properties>
+        </profile>
+    </profiles>
+
+
+</project>

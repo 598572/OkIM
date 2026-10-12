@@ -1,0 +1,357 @@
+# 第9章独立安全实验环境（Mac M1 Pro / Docker Desktop / arm64）
+#
+# 与 docker-compose.yml 的关系：这是**另建**的实验编排，不修改也不替代原文件。
+# 原文件面向共享 Linux 环境（host 网络 + 写死 192.168.1.130/131/132），本文件改为：
+#   - 自定义 bridge 网络，只有 nginx 发布宿主端口
+#   - 无 extra_hosts、无 SPRING_CLOUD_NACOS_DISCOVERY_IP
+#   - 按 7.75 GiB 重排 JVM 内存（原 business 12g / connect 10g+4g 是压测参数）
+#   - 自有中间件容器与具名卷，不连共享环境的 MySQL/Redis/Mongo/MQ/Nacos
+#
+# 用法（凭据走 --env-file，不写进本文件）：
+#   docker compose -p ch09-security --env-file .env.ch09 -f docker-compose.ch09.yml up -d
+#
+# 注意：启动前必须先跑 docs/security/ch09-env/gate-isolation.sh，确认零引用共享环境地址。
+
+name: ch09-security
+
+networks:
+  ch09-net:
+    driver: bridge
+    ipam:
+      config:
+        # 刻意避开 192.168.1.0/24（共享测试环境所在网段）与 Docker 默认 172.17/172.18
+        - subnet: 172.31.99.0/24
+
+volumes:
+  ch09-nacos-data:
+  ch09-mysql-data:
+  ch09-redis-data:
+  ch09-mongo-data:
+  ch09-rmq-namesrv-logs:
+  ch09-rmq-broker-logs:
+  ch09-rmq-broker-store:
+  ch09-minio-data:
+
+services:
+
+  # ============================ 中间件 ============================
+
+  ch09-nacos:
+    image: nacos/nacos-server:v2.4.3
+    container_name: ch09-nacos
+    restart: unless-stopped
+    environment:
+      - MODE=standalone
+      - JVM_XMS=192m
+      - JVM_XMX=384m
+      - JVM_XMN=96m
+      # 实验环境简化：Nacos 鉴权关闭。它不发布宿主端口，只在 ch09-net 内可达。
+      # 这是**已披露的偏差**：本章审计对象是 IM 应用本身，Nacos 加固是正交议题。
+      - NACOS_AUTH_ENABLE=false
+    volumes:
+      - ch09-nacos-data:/home/nacos/data
+    networks: [ch09-net]
+    healthcheck:
+      # 不依赖 curl/wget：用 bash 的 /dev/tcp 探端口。
+      # 该镜像的入口是 bash 脚本，bash 必然存在；curl 则未必装。
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8848' 2>/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+
+  ch09-mysql:
+    image: mysql:8.4
+    container_name: ch09-mysql
+    restart: unless-stopped
+    command:
+      - --innodb-buffer-pool-size=128M
+      - --max-connections=120
+      - --performance-schema=OFF
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+    environment:
+      - MYSQL_ROOT_PASSWORD=${CH09_MYSQL_ROOT_PASSWORD:-ch09labroot}
+      - MYSQL_DATABASE=xzll_im_db_0
+      - TZ=Asia/Shanghai
+    volumes:
+      - ch09-mysql-data:/var/lib/mysql
+      # 建表脚本（schema 从共享环境只读导出，落在这里）
+      - ./../docs/security/ch09-env/mysql-init:/docker-entrypoint-initdb.d:ro
+    networks: [ch09-net]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  ch09-redis:
+    image: redis:7-alpine
+    container_name: ch09-redis
+    restart: unless-stopped
+    # 实验环境简化：内网可达、不发布端口，不设 requirepass。
+    # 这是**已披露的偏差**，真实环境 Redis 有密码。
+    command: ["redis-server", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
+    volumes:
+      - ch09-redis-data:/data
+    networks: [ch09-net]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+  ch09-mongo:
+    image: mongo:7
+    container_name: ch09-mongo
+    restart: unless-stopped
+    # 0.25 是 MongoDB 允许的下限（实测低于它直接 BadValue 启动失败）
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - ch09-mongo-data:/data/db
+    networks: [ch09-net]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+
+  ch09-rmqnamesrv:
+    image: apache/rocketmq:5.5.0
+    container_name: ch09-rmqnamesrv
+    restart: unless-stopped
+    command: ["sh", "mqnamesrv"]
+    environment:
+      - JAVA_OPT_EXT=-Xms128m -Xmx128m -Xmn64m
+    volumes:
+      - ch09-rmq-namesrv-logs:/home/rocketmq/logs
+    networks:
+      ch09-net:
+        ipv4_address: 172.31.99.14
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9876' 2>/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+
+  # RocketMQ 镜像以 uid=3000(rocketmq) 运行，而 Docker 具名卷默认由 root 创建。
+  # 不修正属主的话 broker 写不了 store 目录，启动即以退出码 253 失败（已二分定位：
+  # 无卷成功 / logs 卷成功 / store 卷失败）。这里用一个一次性 init 容器把属主改对。
+  ch09-rmq-volinit:
+    image: alpine:3.19
+    container_name: ch09-rmq-volinit
+    restart: "no"
+    user: root
+    command:
+      - sh
+      - -c
+      - "chown -R 3000:3000 /store /logs-broker /logs-namesrv && echo 'broker 卷属主已修正为 3000:3000'"
+    volumes:
+      - ch09-rmq-broker-store:/store
+      - ch09-rmq-broker-logs:/logs-broker
+      - ch09-rmq-namesrv-logs:/logs-namesrv
+    networks: [ch09-net]
+
+  ch09-rmqbroker:
+    image: apache/rocketmq:5.5.0
+    container_name: ch09-rmqbroker
+    restart: unless-stopped
+    depends_on:
+      ch09-rmqnamesrv:
+        condition: service_started
+      ch09-rmq-volinit:
+        condition: service_completed_successfully
+    command: ["sh", "mqbroker", "-n", "ch09-rmqnamesrv:9876", "-c", "/home/rocketmq/conf/ch09-broker.conf"]
+    environment:
+      - JAVA_OPT_EXT=-Xms256m -Xmx512m -Xmn128m
+    volumes:
+      - ./../docs/security/ch09-env/ch09-broker.conf:/home/rocketmq/conf/ch09-broker.conf:ro
+      - ch09-rmq-broker-logs:/home/rocketmq/logs
+      - ch09-rmq-broker-store:/home/rocketmq/store
+    networks:
+      ch09-net:
+        # 固定 IP：broker.conf 的 brokerIP1 必须与之一致（broker 会把该地址广播给客户端）
+        ipv4_address: 172.31.99.15
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/10911' 2>/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  ch09-minio:
+    # Docker Hub 的 minio/minio 匿名不可拉取（denied），改用 quay.io 源，实测有 arm64。
+    image: quay.io/minio/minio:latest
+    container_name: ch09-minio
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      - MINIO_ROOT_USER=${CH09_MINIO_USER:-ch09minio}
+      - MINIO_ROOT_PASSWORD=${CH09_MINIO_PASSWORD:-ch09minio123}
+    volumes:
+      - ch09-minio-data:/data
+    networks: [ch09-net]
+    healthcheck:
+      # 用 MinIO 自带的 mc（官方文档推荐的写法）；该镜像基于 ubi-micro，没有 curl。
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ============================ 应用服务 ============================
+
+  ch09-gateway:
+    build:
+      context: ./im-gateway/src/main/resources
+      dockerfile: Dockerfile
+    image: ch09-gateway:latest
+    container_name: ch09-gateway
+    restart: unless-stopped
+    depends_on:
+      ch09-nacos:
+        condition: service_healthy
+    volumes:
+      - /Users/hzz/ch09-logs:/logs
+    networks: [ch09-net]
+    environment:
+      # 该镜像的 ENTRYPOINT 是 exec-form，**不引用 $JAVA_OPTS**（其余 5 个服务同理）。
+      # 必须用 JAVA_TOOL_OPTIONS——JVM 无条件读取，与 ENTRYPOINT 写法无关。
+      - JAVA_TOOL_OPTIONS=-Xms128m -Xmx256m -XX:MaxMetaspaceSize=192m -Xss512k -Xlog:gc:file=/logs/gc-gateway.log:time,uptime:filecount=3,filesize=20m
+      - NACOS_USERNAME=nacos
+      - NACOS_PASSWORD=
+      # SEC-24: 服务间内部鉴权共享密钥（网关注入 x-internal-key，下游 InternalAuthFilter 校验）
+      - CH09_INTERNAL_KEY=${CH09_INTERNAL_KEY:?SEC-24，需在 .env 设置强随机 CH09_INTERNAL_KEY}
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=ch09-nacos:8848
+
+  ch09-auth:
+    build:
+      context: ./im-auth/src/main/resources
+      dockerfile: Dockerfile
+    image: ch09-auth:latest
+    container_name: ch09-auth
+    restart: unless-stopped
+    depends_on:
+      ch09-nacos:
+        condition: service_healthy
+      ch09-mysql:
+        condition: service_healthy
+      ch09-redis:
+        condition: service_healthy
+    volumes:
+      - /Users/hzz/ch09-logs:/logs
+    networks: [ch09-net]
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms128m -Xmx256m -XX:MaxMetaspaceSize=192m -Xss512k -Xlog:gc:file=/logs/gc-auth.log:time,uptime:filecount=3,filesize=20m
+      - NACOS_USERNAME=nacos
+      - NACOS_PASSWORD=
+      # SEC-24: 服务间内部鉴权共享密钥（网关注入 x-internal-key，下游 InternalAuthFilter 校验）
+      - CH09_INTERNAL_KEY=${CH09_INTERNAL_KEY:?SEC-24，需在 .env 设置强随机 CH09_INTERNAL_KEY}
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=ch09-nacos:8848
+      # 不要在这里覆盖 SERVER_PORT / DISCOVERY_PORT。
+      # 原 docker-compose.yml 设 SERVER_PORT=18082 是因为 131 上 8082 被 GitLab 占用；
+      # 而 Nacos 的 imAuth 配置里 server.port **本来就是 18082**。
+      # 先前按"bridge 网络无冲突"改回 8082，结果 server.port 被 Nacos 的 18082 覆盖、
+      # 而 DISCOVERY_PORT 仍是 8082 —— 注册进 Nacos 的端口变成 8082，网关按注册表转发
+      # 得到 Connection refused: /172.31.99.9:8082。
+      # 结论：端口一律由 Nacos 配置决定，compose 不插手，避免两处漂移。
+      # SEC-29: 弱默认 ch09-lab-only-key 已移除（CWE-798/16）——密钥必须经 .env.ch09 的 CH09_PRESSURE_TEST_KEY 提供，缺失即拒绝启动
+      - CH08_PRESSURE_TEST_KEY=${CH09_PRESSURE_TEST_KEY:?SEC-29，需在 .env.ch09 设置强随机 CH09_PRESSURE_TEST_KEY}
+
+  ch09-business:
+    build:
+      context: ./im-business/im-business-service/src/main/resources
+      dockerfile: Dockerfile
+    image: ch09-business:latest
+    container_name: ch09-business
+    restart: unless-stopped
+    depends_on:
+      ch09-nacos:
+        condition: service_healthy
+      ch09-mysql:
+        condition: service_healthy
+      ch09-redis:
+        condition: service_healthy
+      ch09-mongo:
+        condition: service_healthy
+      # minio 只做启动顺序依赖，不 gate 健康检查：
+      # MinIO 启动约 2 秒，business 的 Spring 上下文要 30 秒以上，实际不会撞上；
+      # 万一撞上，MinioConfig 抛异常 + restart: unless-stopped 会自动重试。
+      # 这样即使 mc healthcheck 在该镜像上不适用，也不会卡住整条启动链。
+      ch09-minio:
+        condition: service_started
+      ch09-rmqbroker:
+        condition: service_started
+    volumes:
+      - /Users/hzz/ch09-logs:/logs
+    networks: [ch09-net]
+    environment:
+      # business 走 start.sh，脚本里 exec java ... ${JAVA_OPTS} —— 这一条是生效的
+      - JAVA_OPTS=-Xms256m -Xmx512m -XX:MaxMetaspaceSize=256m -Xss512k -Xlog:gc:file=/logs/gc-business.log:time,uptime:filecount=3,filesize=20m
+      # 关键：start.sh:4 默认值是 hadoop01:8848，不设会空等 120 秒才启动
+      - NACOS_SERVER_ADDR=ch09-nacos:8848
+      - NACOS_USERNAME=nacos
+      - NACOS_PASSWORD=
+      # SEC-24: 服务间内部鉴权共享密钥（网关注入 x-internal-key，下游 InternalAuthFilter 校验）
+      - CH09_INTERNAL_KEY=${CH09_INTERNAL_KEY:?SEC-24，需在 .env 设置强随机 CH09_INTERNAL_KEY}
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=ch09-nacos:8848
+      - IM_CONNECT_ACK_EARLY_ACK_ENABLED=true
+
+  ch09-connect:
+    build:
+      context: ./im-connect/im-connect-service/src/main/resources
+      dockerfile: Dockerfile
+    image: ch09-connect:latest
+    container_name: ch09-connect
+    restart: unless-stopped
+    depends_on:
+      ch09-nacos:
+        condition: service_healthy
+      ch09-redis:
+        condition: service_healthy
+      ch09-rmqbroker:
+        condition: service_started
+    volumes:
+      - /Users/hzz/ch09-logs:/logs
+    networks: [ch09-net]
+    environment:
+      # connect 的 Dockerfile ENTRYPOINT 引用了 $JAVA_OPTS，这条生效
+      - JAVA_OPTS=-Xms256m -Xmx384m -XX:MaxDirectMemorySize=128m -XX:MaxMetaspaceSize=192m -Xss512k -Xlog:gc:file=/logs/gc-connect.log:time,uptime:filecount=3,filesize=20m
+      - NACOS_USERNAME=nacos
+      - NACOS_PASSWORD=
+      # connect / console / data-sync 的 bootstrap.yml **没有 discovery 段**（实测 grep -c = 0），
+      # 不显式指定会回落到默认 127.0.0.1:8848，注册不进本环境的 Nacos。
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR=ch09-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE=ch09_id
+      - IM_CONNECT_ACK_EARLY_ACK_ENABLED=true
+      # SEC-18 F3: gRPC 跨节点中继共享密钥——必须经 .env.ch09 提供，Nacos imConnect.yaml 以 ${GRPC_INTERNAL_KEY:} 占位符消费
+      - GRPC_INTERNAL_KEY=${CH09_GRPC_INTERNAL_KEY:?SEC-18，需在 .env.ch09 设置强随机 CH09_GRPC_INTERNAL_KEY}
+
+  # ============================ 唯一对外入口 ============================
+
+  ch09-nginx:
+    image: nginx:alpine
+    container_name: ch09-nginx
+    restart: unless-stopped
+    depends_on:
+      ch09-gateway:
+        condition: service_started
+      ch09-connect:
+        condition: service_started
+    ports:
+      # 唯一发布的宿主端口：HTTP 与 WS 同端口（与生产 nginx:8090 一致）。
+      # 绑 0.0.0.0 是因为真机要连；中间件一律不发布端口。
+      - "8090:8090"
+    volumes:
+      - ./../docs/security/ch09-env/nginx-ch09.conf:/etc/nginx/nginx.conf:ro
+    networks: [ch09-net]
+    healthcheck:
+      test: ["CMD-SHELL", "nginx -t 2>/dev/null || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 10s

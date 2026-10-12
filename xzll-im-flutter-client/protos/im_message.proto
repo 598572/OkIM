@@ -1,0 +1,398 @@
+syntax = "proto3";
+
+package com.xzll.grpc;
+
+option java_multiple_files = true;
+option java_package = "com.xzll.grpc";
+option java_outer_classname = "MessageServiceProto";
+
+// 消息转发服务（gRPC - 服务间调用）
+service MessageService {
+  // 推送服务端ACK到客户端（下行）
+  rpc ResponseServerAck2Client (ServerAckPush) returns (WebBaseResponse) {}
+  
+  // 推送客户端ACK到客户端（下行）
+  rpc ResponseClientAck2Client (ClientAckPush) returns (WebBaseResponse) {}
+  
+  // 推送撤回消息到客户端（下行）
+  rpc SendWithdrawMsg2Client (WithdrawPush) returns (WebBaseResponse) {}
+  
+  // 推送好友请求到客户端（下行）
+  rpc PushFriendRequest2Client (FriendRequestPush) returns (WebBaseResponse) {}
+  
+  // 推送好友响应到客户端（下行）
+  rpc PushFriendResponse2Client (FriendResponsePush) returns (WebBaseResponse) {}
+  
+  // 跨服务器转发 Protobuf 消息（上行转发）
+  rpc TransferC2CMsg (ImProtoRequest) returns (WebBaseResponse) {}
+}
+
+
+// 新设计采用类型化（上下行）的 XxxReq（代表上行）/XxxPush（代表下行） 消息
+
+// Web基础响应
+message WebBaseResponse {
+  int32 code = 1;
+  string message = 2;
+  string data = 3;
+  bool success = 4;
+}
+
+// =====================================================
+// 精简高效的长连接 WebSocket 消息协议
+// =====================================================
+
+// 消息类型枚举
+enum MsgType {
+  MSG_TYPE_UNKNOWN = 0;
+  
+  // ========== 单聊相关 ==========
+  C2C_SEND = 1;              // C2C发送消息（上行）
+  C2C_ACK = 2;               // C2C消息确认（上行/下行）
+  C2C_WITHDRAW = 3;          // C2C撤回消息（上行/下行）
+  C2C_MSG_PUSH = 5;          // 服务端推送单聊消息（下行）
+  
+  // ========== 群聊相关（预留，暂未实现） ==========
+  GROUP_SEND = 7;            // 群聊发送消息（上行）
+  GROUP_MSG_PUSH = 8;        // 服务端推送群聊消息（下行）
+  GROUP_ACK = 9;             // 群聊消息确认（上行）
+  GROUP_WITHDRAW = 10;       // 群聊撤回消息（上行/下行）
+  
+  // ========== 好友相关 ==========
+  FRIEND_REQUEST = 11;       // 好友请求推送（下行）
+  FRIEND_RESPONSE = 12;      // 好友响应推送（下行）
+
+  // ========== 已读回执 ==========
+  READ_RECEIPT = 14;          // 已读回执请求（上行）
+  READ_RECEIPT_PUSH = 15;     // 已读回执推送（下行）
+
+  // ========== 输入状态 ==========
+  TYPING_STATUS = 16;         // 输入状态请求（上行）
+  TYPING_STATUS_PUSH = 17;    // 输入状态推送（下行）
+
+  // ========== 通用功能 ==========
+  GET_BATCH_MSG_IDS = 4;     // 批量获取消息ID（上行）
+  PUSH_BATCH_MSG_IDS = 6;    // 服务端推送消息ID列表（下行）
+
+  // ========== 音视频通话信令 ==========
+  CALL_OFFER = 20;            // 发起通话（上行）
+  CALL_PUSH = 21;             // 服务端推送通话邀请（下行）
+  CALL_ANSWER = 22;           // 接听通话（上行/下行）
+  CALL_REJECT = 23;           // 拒接通话（上行/下行）
+  CALL_END = 24;              // 结束通话（上行/下行）
+  PRESENCE_PUSH = 25;         // 好友在线状态推送（下行）
+}
+
+// 基础消息包装（客户端->服务端）
+message ImProtoRequest {
+  MsgType type = 1;           // 消息类型
+  bytes payload = 2;          // 具体消息内容（根据type反序列化）
+}
+
+// 基础响应包装（服务端->客户端）
+message ImProtoResponse {
+  MsgType type = 1;           // 消息类型
+  bytes payload = 2;          // 具体消息内容
+  int32 code = 3;             // 响应码（0:成功，其他:失败）
+  string msg = 4;             // 错误消息（可选）
+}
+
+// ========== 单聊上行消息（客户端→服务端）==========
+
+// C2C发送消息请求 - 上行（优化版：方案1增强 + fixed64）
+message C2CSendReq {
+  bytes clientMsgId = 1;      // 客户端消息ID（UUID 16字节，优化：string 36B -> bytes 16B）
+  fixed64 msgId = 2;          // 服务端消息ID（雪花算法，优化：string 19B -> fixed64 8B）
+  fixed64 from = 3;           // 发送人ID（雪花算法，优化：string 12B -> fixed64 8B）
+  fixed64 to = 4;             // 接收人ID（雪花算法，优化：string 12B -> fixed64 8B）
+  int32 format = 5;           // 消息格式（1:文本,2:图片,3:语音等）
+  string content = 6;         // 消息内容
+  fixed64 time = 7;           // 客户端时间戳（毫秒，优化：int64 -> fixed64）
+  // chatId 已删除！服务端/客户端根据 from + to 动态拼接（节省 31+2=33 字节）
+  optional ReplyInfo reply_info = 10;  // 引用回复信息（可选）
+}
+
+// C2C消息确认请求 - 上行（优化版）
+message C2CAckReq {
+  bytes clientMsgId = 1;      // 客户端消息ID（UUID 16字节）
+  fixed64 msgId = 2;          // 服务端消息ID（雪花算法）
+  fixed64 from = 3;           // 发送人ID（雪花算法）
+  fixed64 to = 4;             // 接收人ID（雪花算法）
+  int32 status = 5;           // 消息状态（3:未读，4:已读）
+  // chatId 已删除
+}
+
+// C2C撤回消息请求 - 上行（优化版）
+message C2CWithdrawReq {
+  fixed64 msgId = 1;          // 要撤回的消息ID（雪花算法）
+  fixed64 from = 2;           // 发送人ID（雪花算法）
+  fixed64 to = 3;             // 接收人ID（雪花算法）
+  // chatId 已删除
+}
+
+// 批量获取消息ID请求 - 上行（优化版）
+message GetBatchMsgIdsReq {
+  fixed64 userId = 1;         // 用户ID（雪花算法）
+}
+
+// ========== 单聊下行消息（服务端→客户端）==========
+
+// 服务端推送C2C消息 - 下行（优化版）
+message C2CMsgPush {
+  bytes clientMsgId = 1;      // 客户端消息ID（UUID 16字节）
+  fixed64 msgId = 2;          // 服务端消息ID（雪花算法）
+  fixed64 from = 3;           // 发送人ID（雪花算法）
+  fixed64 to = 4;             // 接收人ID（雪花算法）
+  int32 format = 5;           // 消息格式
+  string content = 6;         // 消息内容
+  fixed64 time = 7;           // 服务器时间戳（毫秒）
+  // chatId 已删除
+  optional ReplyInfo reply_info = 10;  // 引用回复信息（可选）
+}
+
+// 批量消息ID推送 - 下行（优化版）
+message BatchMsgIdsPush {
+  repeated fixed64 msgIds = 1; // 消息ID列表（雪花算法）
+} 
+
+// 服务端ACK推送 - 下行（gRPC专用，优化版）
+message ServerAckPush {
+  fixed64 toUserId = 1;        // 接收人ID（雪花算法）
+  bytes clientMsgId = 2;       // 客户端消息ID（UUID 16字节）
+  fixed64 msgId = 3;           // 服务端消息ID（雪花算法）
+  // chatId 已删除（可根据消息上下文或from+to拼接）
+  int32 msgReceivedStatus = 5; // 1=SERVER_RECEIVED
+  // ackTextDesc 已删除（客户端本地化显示，节省 21+2=23 字节）
+  fixed64 receiveTime = 7;     // 接收时间戳（毫秒）
+}
+
+// 客户端ACK推送 - 下行（gRPC专用，优化版）
+message ClientAckPush {
+  fixed64 toUserId = 1;        // 接收人ID（雪花算法）
+  bytes clientMsgId = 2;       // 客户端消息ID（UUID 16字节）
+  fixed64 msgId = 3;           // 服务端消息ID（雪花算法）
+  // chatId 已删除
+  int32 msgReceivedStatus = 5; // 3=UN_READ, 4=READED
+  // ackTextDesc 已删除
+  fixed64 receiveTime = 7;     // 接收时间戳（毫秒）
+}
+
+// 撤回消息推送 - 下行（gRPC专用，优化版）
+message WithdrawPush {
+  fixed64 toUserId = 1;        // 接收人ID（雪花算法）
+  fixed64 msgId = 2;           // 消息ID（雪花算法）
+  // chatId 已删除
+  fixed64 fromUserId = 4;      // 发送人ID（雪花算法）
+}
+
+// 好友请求推送 - 下行（gRPC专用，优化版）
+message FriendRequestPush {
+  fixed64 toUserId = 1;             // 接收人ID（雪花算法）
+  bytes requestId = 2;              // 请求ID（UUID，16字节）
+  fixed64 fromUserId = 3;           // 申请人ID（雪花算法）
+  string fromUserName = 4;          // 申请人昵称
+  string fromUserAvatar = 5;        // 申请人头像
+  string requestMessage = 6;        // 申请消息
+  int32 status = 7;                 // 状态：0=待处理, 1=已同意, 2=已拒绝
+  fixed64 createTime = 8;           // 创建时间（毫秒）
+  string pushTitle = 9;             // 推送标题
+  string pushContent = 10;          // 推送内容
+}
+
+// 好友响应推送 - 下行（gRPC专用，优化版）
+message FriendResponsePush {
+  fixed64 toUserId = 1;             // 接收人ID（雪花算法）
+  bytes requestId = 2;              // 请求ID（UUID，16字节）
+  fixed64 fromUserId = 3;           // 响应人ID（雪花算法）
+  string fromUserName = 4;          // 响应人昵称
+  string fromUserAvatar = 5;        // 响应人头像
+  int32 status = 6;                 // 状态：1=已同意, 2=已拒绝
+  fixed64 responseTime = 7;         // 响应时间（毫秒）
+  string pushTitle = 8;             // 推送标题
+  string pushContent = 9;           // 推送内容
+}
+
+// ================= 群聊相关消息（预留，暂未实现业务逻辑） =================
+
+// 群聊发送消息请求 - 上行（优化版，预留）
+message GroupSendReq {
+  fixed64 msgId = 1;          // 消息ID（雪花算法）
+  fixed64 from = 2;           // 发送人ID（雪花算法）
+  fixed64 groupId = 3;        // 群ID（雪花算法）
+  int32 format = 4;           // 消息格式（1:文本,2:图片,3:语音等）
+  string content = 5;         // 消息内容
+  fixed64 time = 6;           // 客户端时间戳（毫秒）
+  optional ReplyInfo reply_info = 10;  // 引用回复信息（可选）
+  repeated fixed64 at_user_ids = 11;   // @的用户ID列表
+  optional bool at_all = 12;           // 是否@所有人
+}
+
+// 群聊消息推送 - 下行（优化版，预留）
+message GroupMsgPush {
+  fixed64 msgId = 1;          // 消息ID（雪花算法）
+  fixed64 from = 2;           // 发送人ID（雪花算法）
+  string fromNickname = 3;    // 发送人昵称（群聊显示用）
+  string fromAvatar = 4;      // 发送人头像（群聊显示用）
+  fixed64 groupId = 5;        // 群ID（雪花算法）
+  string groupName = 6;       // 群名称
+  int32 format = 7;           // 消息格式
+  string content = 8;         // 消息内容
+  fixed64 time = 9;           // 服务器时间戳（毫秒）
+  int32 memberCount = 10;     // 群成员数（可选）
+  string groupAvatar = 11;    // 群头像URL
+  optional ReplyInfo reply_info = 15;     // 引用回复信息（可选）
+  repeated fixed64 at_user_ids = 16;      // @的用户ID列表
+  optional bool at_all = 17;              // 是否@所有人
+}
+
+// 群聊消息确认请求 - 上行（优化版，预留）
+message GroupAckReq {
+  fixed64 msgId = 1;          // 消息ID（雪花算法）
+  fixed64 userId = 2;         // 确认人ID（雪花算法）
+  fixed64 groupId = 3;        // 群ID（雪花算法）
+  int32 status = 4;           // 消息状态（3:未读，4:已读）
+}
+
+// 群聊撤回消息请求 - 上行（优化版，预留）
+message GroupWithdrawReq {
+  fixed64 msgId = 1;          // 要撤回的消息ID（雪花算法）
+  fixed64 from = 2;           // 发送人ID（雪花算法）
+  fixed64 groupId = 3;        // 群ID（雪花算法）
+  fixed64 withdrawTime = 4;   // 撤回时间戳
+  fixed64 msgCreateTime = 5;  // 原始消息发送时间（毫秒），用于服务端校验撤回时间限制
+}
+
+// 群聊撤回消息推送 - 下行（优化版，预留）
+message GroupWithdrawPush {
+  fixed64 msgId = 1;          // 被撤回的消息ID（雪花算法）
+  fixed64 from = 2;           // 撤回操作人ID（雪花算法）
+  fixed64 groupId = 3;        // 群ID（雪花算法）
+  string operatorNickname = 4;// 操作人昵称（用于显示"XXX撤回了一条消息"）
+  fixed64 withdrawTime = 5;   // 撤回时间戳
+  bool isAdmin = 6;           // 是否为管理员撤回（true=管理员撤回他人消息）
+}
+
+// ================= 音视频通话信令 =================
+
+// 发起通话请求 - 上行
+message CallOfferReq {
+  fixed64 sessionId = 1;     // 通话会话ID（服务端生成，首次可不传）
+  fixed64 from = 2;          // 发起人ID
+  fixed64 to = 3;            // 接收人ID
+  int32 callType = 4;        // 1=视频, 2=音频
+  string roomName = 5;       // LiveKit房间名
+  fixed64 time = 6;          // 发起时间戳（毫秒）
+  string fromUserName = 7;   // 发起人昵称
+  string fromUserAvatar = 8; // 发起人头像
+  optional string groupId = 9;   // 群通话群组ID（c2c 时空）
+  optional int32 scene = 10;     // 通话场景：1=c2c 单聊, 2=group 群聊
+}
+
+// 通话邀请推送 - 下行
+message CallPush {
+  fixed64 sessionId = 1;     // 通话会话ID
+  fixed64 from = 2;          // 发起人ID
+  fixed64 to = 3;            // 接收人ID（群通话广播时由 consumer 按推送目标逐个填充）
+  int32 callType = 4;        // 1=视频, 2=音频
+  string roomName = 5;       // LiveKit房间名
+  string fromUserName = 6;   // 发起人昵称
+  string fromUserAvatar = 7; // 发起人头像
+  fixed64 time = 8;          // 发起时间戳（毫秒）
+  optional string groupId = 9;   // 群通话群组ID（c2c 时空）
+  optional int32 scene = 10;     // 通话场景：1=c2c 单聊, 2=group 群聊
+  optional string groupName = 11;    // 群名（群通话来电页展示）
+  optional int32 inviteeCount = 12;  // 被邀请人数（群通话来电页展示）
+}
+
+// 通话应答 - 上行/下行
+message CallAnswerReq {
+  fixed64 sessionId = 1;     // 通话会话ID
+  fixed64 from = 2;          // 应答人ID
+  fixed64 to = 3;            // 对方ID
+  int32 action = 4;          // 1=接听
+  fixed64 time = 5;          // 应答时间戳（毫秒）
+  optional string groupId = 6;   // 群通话群组ID（c2c 时空）
+  optional int32 scene = 7;      // 通话场景：1=c2c 单聊, 2=group 群聊
+}
+
+// 通话拒绝 - 上行/下行
+message CallRejectReq {
+  fixed64 sessionId = 1;     // 通话会话ID
+  fixed64 from = 2;          // 拒绝人ID
+  fixed64 to = 3;            // 对方ID
+  int32 reason = 4;          // 拒绝原因: 1=用户拒绝, 2=忙线, 3=超时
+  fixed64 time = 5;          // 拒绝时间戳（毫秒）
+  optional string groupId = 6;   // 群通话群组ID（c2c 时空）
+  optional int32 scene = 7;      // 通话场景：1=c2c 单聊, 2=group 群聊
+}
+
+// 通话结束 - 上行/下行
+message CallEndReq {
+  fixed64 sessionId = 1;     // 通话会话ID
+  fixed64 from = 2;          // 结束发起人ID
+  fixed64 to = 3;            // 对方ID
+  int32 duration = 4;        // 通话时长（秒）
+  fixed64 time = 5;          // 结束时间戳（毫秒）
+  optional string groupId = 6;   // 群通话群组ID（c2c 时空）
+  optional int32 scene = 7;      // 通话场景：1=c2c 单聊, 2=group 群聊
+}
+
+// ================= 已读回执相关 =================
+
+// 已读回执请求 - 上行
+message ReadReceiptReq {
+  fixed64 chatId = 1;          // 会话ID（C2C的chatId，由from+to拼接）
+  fixed64 fromUserId = 2;      // 发送已读回执的用户ID
+  fixed64 toUserId = 3;        // 对方用户ID（消息发送方）
+  fixed64 lastReadMsgId = 4;   // 已读到的最后一条消息ID
+  int32 chatType = 5;          // 会话类型（1:C2C, 2:群聊）
+}
+
+// 已读回执推送 - 下行
+message ReadReceiptPush {
+  fixed64 chatId = 1;          // 会话ID
+  fixed64 fromUserId = 2;      // 标记已读的用户ID
+  fixed64 toUserId = 3;        // 接收推送的用户ID（消息原发送方）
+  fixed64 lastReadMsgId = 4;   // 已读到的最后一条消息ID
+  int32 chatType = 5;          // 会话类型（1:C2C, 2:群聊）
+}
+
+// ================= 输入状态相关 =================
+
+// 输入状态请求 - 上行
+message TypingStatusReq {
+  fixed64 fromUserId = 1;      // 发送输入状态的用户ID
+  fixed64 toUserId = 2;        // 接收方用户ID（或群ID）
+  int32 typingType = 3;        // 输入类型（0:停止, 1:正在输入文字, 2:正在录制语音）
+  int32 chatType = 4;          // 会话类型（1:C2C, 2:群聊）
+}
+
+// 输入状态推送 - 下行
+message TypingStatusPush {
+  fixed64 fromUserId = 1;      // 正在输入的用户ID
+  fixed64 toUserId = 2;        // 接收方用户ID
+  string fromNickname = 3;     // 正在输入的用户昵称（群聊显示用）
+  int32 typingType = 4;        // 输入类型（0:停止, 1:正在输入文字, 2:正在录制语音）
+  int32 chatType = 5;          // 会话类型（1:C2C, 2:群聊）
+  fixed64 groupId = 6;         // 群ID（群聊时使用）
+}
+
+// ================= 消息引用回复相关 =================
+
+// 引用回复信息
+message ReplyInfo {
+  fixed64 replyToMsgId = 1;    // 被回复的消息ID
+  string replyToContent = 2;   // 被回复的消息摘要（前50字）
+  fixed64 replyToUserId = 3;   // 被回复的消息发送者ID
+  string replyToNickname = 4;  // 被回复的消息发送者昵称
+  int32 replyToFormat = 5;     // 被回复的消息格式
+}
+
+// ================= 好友在线状态相关 =================
+
+// 好友在线状态推送 - 下行
+message PresencePush {
+  fixed64 fromUserId = 1;      // 状态变更用户ID
+  bool online = 2;             // true=上线, false=下线
+  fixed64 time = 3;            // 状态变更时间戳（毫秒）
+}

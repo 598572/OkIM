@@ -1,0 +1,67 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+/pubspec.lock
+
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Local AI analysis artifacts
+.understand-anything/
+tool_events.jsonl
+.*.env
+/.claude/cc10x/
+/artifacts/
+
+
+# im-evidence-mcp 取证工具的敏感配置/产物(不提交)
+/tools/im-evidence-mcp/im-evidence.config.json
+/tools/im-evidence-mcp/.im-evidence.env
+/tools/im-evidence-mcp/临时信息.txt
+/tools/im-evidence-mcp/artifacts/
+
+# 误放进本仓库的写作/工具产物,不提交
+.reasonix/
+/writing-assets/

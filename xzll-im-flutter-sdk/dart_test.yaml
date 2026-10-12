@@ -1,0 +1,4 @@
+# XZLLIMClient 是进程级单例，且 sqflite DB 按 userId 落到文件（xzll_im_sdk_{userId}.db）。
+# 并发跑多个测试文件时，不同 isolate 会同时访问同一 DB 文件（测试用同一批假 userId），
+# 触发 sqlite 并发冲突。强制串行，保证跨用例/跨文件隔离。
+concurrency: 1

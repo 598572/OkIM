@@ -1,0 +1,45 @@
+import 'package:get/get.dart';
+import 'package:xzll_im_flutter_client/models/domain/chat_message.dart';
+import 'package:xzll_im_sdk/xzll_im_sdk.dart';
+
+String formatLastMessage(ChatMessage message) {
+  // 消息格式（1:文本,2:图片,3:语音,4:视频,5:文件,6:位置）
+  switch (message.type) {
+    case 1:
+      return message.content;
+    case 2:
+      return "[图片]".tr;
+    case 3:
+      return "[语音]".tr;
+    case 4:
+      return "[视频]".tr;
+    case 5:
+      return "[文件]".tr;
+    case 6:
+      return "[位置]".tr;
+    default:
+      return "[未知消息]".tr;
+  }
+}
+
+String formatMessageTimestamp(DateTime timestamp) {
+  DateTime now = DateTime.now();
+  Duration difference = now.difference(timestamp);
+  if (difference.inDays > 0) {
+    return '@n天前'.trParams({'n': '${difference.inDays}'});
+  } else if (difference.inHours > 0) {
+    return '@n小时前'.trParams({'n': '${difference.inHours}'});
+  } else if (difference.inMinutes > 0) {
+    return '@n分钟前'.trParams({'n': '${difference.inMinutes}'});
+  } else {
+    return '刚刚'.tr;
+  }
+}
+
+/// 生成chatId（按照服务端逻辑）
+/// 
+/// 使用统一的 ChatIdUtils 工具类生成会话ID
+/// 格式: bizType-chatType-smallUserId-bigUserId
+String generateChatId(String userId1, String userId2) {
+  return ChatIdUtils.generateC2CChatId(userId1, userId2);
+}
