@@ -32,6 +32,8 @@
 
 > 关于名字：项目原名 XZLL-IM，现更名 **OkIM**。子目录保留 `xzll-im-*` 命名，代码内组件（`OkColors` / `OkRadius` / `OkSheet`…）沿用 Ok 前缀。
 
+<p align="center">🔗 国内镜像：<a href="https://gitee.com/xzll-gitee/OkIM">gitee.com/xzll-gitee/OkIM</a>（与 GitHub 同步更新）</p>
+
 ## ✨ 它能做什么
 
 - **单聊 / 群聊**：已读回执（单聊精确到条、群聊水位线）、消息漫游、离线同步、转发/合并转发、@提醒
