@@ -23,6 +23,13 @@ build_one() {
   copy_name="$(grep -oE 'COPY +[A-Za-z0-9._-]+\.jar' "$df" | head -1 | awk '{print $2}')"
   [ -z "$copy_name" ] && { echo "!! $df 未找到 COPY <name>.jar 行"; exit 1; }
   cp "$jar_src" "$mod/$copy_name"
+  # Dockerfile 引用的其他资源（如 start.sh）也在 src/main/resources 里，一并拷到上下文根
+  while read -r extra; do
+    case "$extra" in /*|"") continue;; *.jar) continue;; esac
+    if [ ! -f "$mod/$extra" ] && [ -f "$mod/src/main/resources/$(basename "$extra")" ]; then
+      cp "$mod/src/main/resources/$(basename "$extra")" "$mod/$extra"
+    fi
+  done < <(grep -oE 'COPY +[A-Za-z0-9._/-]+' "$df" | awk '{print $2}')
   docker build -q -f "$df" "$mod" -t "$image" >/dev/null
   echo "  OK $image"
 }
