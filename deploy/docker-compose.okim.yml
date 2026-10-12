@@ -40,6 +40,11 @@ x-java-common: &java-common
     NACOS_USERNAME: nacos
     NACOS_PASSWORD: ${NACOS_PASSWORD:-}
     OKIM_INTERNAL_KEY: ${OKIM_INTERNAL_KEY:?需在 deploy/.env 设置强随机 OKIM_INTERNAL_KEY（SEC-24 服务间鉴权）}
+    # bootstrap.yml 的 server-addr/namespace 是 Maven 打包期占位符（默认 127.0.0.1:8848 + dev_id），
+    # 运行期用环境变量覆盖：env 优先级高于 yml 字面值，免重新打包
+    SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: okim-nacos:8848
+    SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: ${OKIM_NACOS_NAMESPACE:-okim_id}
+    SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: ${OKIM_NACOS_NAMESPACE:-okim_id}
 
 services:
 
