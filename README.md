@@ -8,7 +8,7 @@
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen)
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B)
 
-> 关于名字：项目原名 XZLL-IM，现更名 **OkIM**。仓库路径与子目录保留 `xzll-im-*` 命名，代码内组件（`OkColors` / `OkRadius` / `OkSheet`…）沿用 Ok 前缀。
+> 关于名字：项目原名 XZLL-IM，现更名 **OkIM**。子目录保留 `xzll-im-*` 命名，代码内组件（`OkColors` / `OkRadius` / `OkSheet`…）沿用 Ok 前缀。
 
 ## 它能做什么
 
