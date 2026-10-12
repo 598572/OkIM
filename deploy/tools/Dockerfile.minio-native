@@ -15,8 +15,10 @@
 #      OKIM_MC_IMAGE=okim-minio:latest
 #
 # 自建镜像内含 minio 与 mc，兼容 compose 的健康检查与 bucket 初始化容器。
+# ENTRYPOINT 只保留 "minio"：compose 的 command（server /data ...）负责补全参数，
+# 若此处写全命令会与 command 拼接成重复参数导致启动失败（102 实机实录）。
 FROM alpine:3.19
 COPY minio /usr/bin/minio
 COPY mc /usr/bin/mc
 EXPOSE 9000 9001
-ENTRYPOINT ["minio", "server", "/data", "--console-address", ":9001"]
+ENTRYPOINT ["minio"]
