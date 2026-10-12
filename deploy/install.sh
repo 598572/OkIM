@@ -25,6 +25,15 @@ done
 
 command -v openssl >/dev/null || { echo "缺少 openssl"; exit 1; }
 
+# ---------- 资源体检：小内存主机自动建 swap（Maven 构建高峰会顶爆 7G 级内存） ----------
+if [ "$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)" -lt 8 ] && \
+   [ "$(awk '/SwapTotal/{print $2}' /proc/meminfo)" -eq 0 ] && [ ! -f /home/okim-swap ]; then
+  echo "检测到内存 <8G 且无 swap——创建 4G swap（Maven 构建高峰防顶爆）"
+  mkdir -p /home && fallocate -l 4G /home/okim-swap && chmod 600 /home/okim-swap
+  mkswap /home/okim-swap >/dev/null && swapon /home/okim-swap
+  grep -q okim-swap /etc/fstab 2>/dev/null || echo '/home/okim-swap none swap sw 0 0' >> /etc/fstab
+fi
+
 # ---------- 生成 .env（已存在则沿用） ----------
 if [ ! -f "$DEPLOY/.env" ]; then
   cp "$DEPLOY/env.example" "$DEPLOY/.env"
