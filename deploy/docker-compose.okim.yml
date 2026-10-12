@@ -506,6 +506,10 @@ services:
     image: nginx:alpine
     container_name: okim-nginx
     restart: unless-stopped
+    # 老内核(3.10)+新 Docker 的默认 seccomp 会拦 musl 版 nginx 的 syscall（EPERM），
+    # 仅对本容器关闭 seccomp 过滤；新内核主机无此问题（102 实机实录）
+    security_opt:
+      - seccomp=unconfined
     depends_on:
       okim-gateway:
         condition: service_started
