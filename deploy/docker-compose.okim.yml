@@ -210,7 +210,9 @@ services:
       start_period: 60s
 
   okim-minio:
-    image: quay.io/minio/minio:latest
+    # CN 网络拉不动 quay.io 时：用 deploy/tools/Dockerfile.minio-native 自建镜像，
+    # 并在 deploy/.env 设 OKIM_MINIO_IMAGE=okim-minio:latest / OKIM_MC_IMAGE=okim-minio:latest
+    image: ${OKIM_MINIO_IMAGE:-quay.io/minio/minio:latest}
     container_name: okim-minio
     restart: unless-stopped
     command: ["server", "/data", "--console-address", ":9001"]
@@ -279,7 +281,7 @@ services:
     networks: [okim-net]
 
   okim-minioinit:
-    image: minio/mc:latest
+    image: ${OKIM_MC_IMAGE:-minio/mc:latest}
     container_name: okim-minioinit
     restart: "no"
     depends_on:

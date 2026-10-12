@@ -1,0 +1,22 @@
+# CN 网络 MinIO 自建镜像模板：alpine 底座 + GitHub Releases 官方二进制。
+#
+# 背景：quay.io/minio/minio 已强制登录才能拉取，Docker Hub 官方镜像已停止更新，
+# 国内网络两处都不通。本模板用 GitHub Releases 的官方二进制自建镜像绕开仓库墙。
+#
+# 步骤（在能访问 GitHub 的机器下载，scp 到部署机）：
+#   1. 下载二进制（版本号以 api.github.com/repos/minio/minio/releases 实际返回为准，
+#      注意较新版本可能不附带二进制，需回溯最近一个带 minio.linux-amd64 的 tag）：
+#      curl -sL -o minio https://github.com/minio/minio/releases/download/<TAG>/minio.linux-amd64.<TAG>
+#      mc 同理：https://github.com/minio/mc/releases 下载 mc.linux-amd64.<TAG>
+#   2. 三个文件（minio / mc / 本 Dockerfile）放同一目录，执行：
+#      chmod +x minio mc && docker build -t okim-minio:latest .
+#   3. deploy/.env 追加：
+#      OKIM_MINIO_IMAGE=okim-minio:latest
+#      OKIM_MC_IMAGE=okim-minio:latest
+#
+# 自建镜像内含 minio 与 mc，兼容 compose 的健康检查与 bucket 初始化容器。
+FROM alpine:3.19
+COPY minio /usr/bin/minio
+COPY mc /usr/bin/mc
+EXPOSE 9000 9001
+ENTRYPOINT ["minio", "server", "/data", "--console-address", ":9001"]
