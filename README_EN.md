@@ -1,18 +1,38 @@
-[简体中文](./README.md) | English | [日本語](./README_JA.md) | [العربية](./README_AR.md) | [Español](./README_ES.md) | [Русский](./README_RU.md)
+<p align="center">
+<a href="./README.md">简体中文</a> | English | <a href="./README_JA.md">日本語</a> | <a href="./README_AR.md">العربية</a> | <a href="./README_ES.md">Español</a> | <a href="./README_RU.md">Русский</a>
+</p>
 
-# OkIM
+<h1 align="center">OkIM</h1>
 
-> A production-grade instant messaging system built from scratch: Spring Cloud microservices + full-stack Flutter (SDK / app / admin console) + AI assistant.
-> This repository contains the companion code for all 12 chapters of the book of the same name (Tsinghua University Press, in progress).
+<p align="center">
+A production-grade instant messaging system built from scratch: Spring Cloud microservices + full-stack Flutter (SDK / app / admin console) + AI assistant<br>
+Companion code for all 12 chapters of the book of the same name (Tsinghua University Press, in progress)
+</p>
 
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
-![Java](https://img.shields.io/badge/Java-17-orange)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen)
-![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B)
+<p align="center">
+<a href="https://github.com/598572/OkIM/stargazers"><img src="https://img.shields.io/github/stars/598572/OkIM?style=for-the-badge&logo=github" alt="Stars"></a>
+<a href="https://github.com/598572/OkIM/network/members"><img src="https://img.shields.io/github/forks/598572/OkIM?style=for-the-badge&logo=github" alt="Forks"></a>
+<a href="https://github.com/598572/OkIM/issues"><img src="https://img.shields.io/github/issues/598572/OkIM?style=for-the-badge&logo=github" alt="Issues"></a>
+<a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue?style=for-the-badge" alt="License"></a>
+<img src="https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 17">
+<img src="https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot 3">
+<img src="https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter 3">
+</p>
+
+<p align="center">
+<img src="https://img.shields.io/badge/Netty-long%20connection-green" alt="Netty">
+<img src="https://img.shields.io/badge/RocketMQ-messaging-orange" alt="RocketMQ">
+<img src="https://img.shields.io/badge/MongoDB-sharded%20cluster-47A248?logo=mongodb&logoColor=white" alt="MongoDB">
+<img src="https://img.shields.io/badge/Redis-sentinel-DC382D?logo=redis&logoColor=white" alt="Redis">
+<img src="https://img.shields.io/badge/Protobuf-binary%20protocol-blue" alt="Protobuf">
+<img src="https://img.shields.io/badge/WebRTC-audio%2Fvideo-333333?logo=webrtc&logoColor=white" alt="WebRTC">
+<img src="https://img.shields.io/badge/GetX-state%20management-8A2BE2" alt="GetX">
+<img src="https://img.shields.io/badge/FastAPI-AI%20service-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+</p>
 
 > About the name: the project was originally called XZLL-IM and is now **OkIM**. Subdirectories keep the `xzll-im-*` naming, and in-code components (`OkColors` / `OkRadius` / `OkSheet`…) follow the Ok prefix.
 
-## What it does
+## ✨ What it does
 
 - **1:1 & group chat**: read receipts (per-message for 1:1, watermark-based for groups), message roaming, offline sync, forwarding & merged forwarding, @mentions
 - **Moments**: WeChat-grade rebuild — 3×3 photo grid posting, time formatting, likes wall, threaded comments, sticky comment bar
@@ -24,7 +44,34 @@
 - **Security hardening**: service-to-service internal keys (fail-closed filter), IDOR fixes, secrets via environment variables only
 - **CI/CD**: GitLab pipeline with push-to-deploy (validate → test → build → deploy, full chain in ~10 minutes)
 
-## Repository structure
+## 🏆 Technical highlights
+
+> The "deceptiveness" of IM is that it looks like everyone could write one. The gap between a demo and a production-grade system may be bigger than the gap between Java and JavaScript. This table cost two years of battle scars.
+
+**Message reliability**
+
+| Problem | Why it's hard | Solution |
+|---|---|---|
+| No message loss | Network jitter, server restarts, client crashes — any hop can drop a message | Redis ZSet delayed retry queue + RocketMQ persistence fallback; progressive retries 5s→30s→300s, overflow to offline storage |
+| No duplicates | Retries, retransmits, and reconnects all create copies | Dual-ID design: `clientMsgId` (UUID) for client-side dedup + `msgId` (snowflake) for server-side ordering |
+| Read-receipt storm | Per-message ACKs saturate bandwidth | Watermark mechanism: send a single `lastReadMsgId`, server batch-marks everything below it |
+
+**Connection & presence**
+
+| Problem | Why it's hard | Solution |
+|---|---|---|
+| Reconnection | Mobile networks flip between Wi-Fi and 4G; reconnects must not lose messages | Exponential-backoff auto-reconnect (1s→30s) + `_pendingSends` queue flushed automatically after reconnect |
+| Presence drift | User is on node A while node B still believes they're online | Netty IdleStateHandler heartbeats + scheduled stale-channel cleanup |
+
+**Protocol & delivery**
+
+| Problem | Why it's hard | Solution |
+|---|---|---|
+| Protocol overhead | JSON is bulky and slow to parse — a bottleneck at high frequency | Protobuf envelope pattern + field-level optimization: `fixed64` for snowflake IDs, `bytes` for UUIDs, chatId computed on the fly and never transmitted |
+| Cross-node delivery | Sender and receiver sit on different connection nodes | Three-tier routing: local push → gRPC cross-node forward → offline push-pull (lightweight notify + pull on open) |
+| Group broadcast | One message must reach 500 group members | RocketMQ broadcast consumption; each im-connect pushes only to its locally-connected members; read-diffusion stores a single copy |
+
+## 📂 Repository structure
 
 | Directory | Description | Main tech |
 |---|---|---|
@@ -34,7 +81,7 @@
 | `xzll-im-console-web` | Admin console frontend | Vue 3, Vite |
 | `xzll-im-ai-service` | AI service (assistant task queue, RAG, model access) | Python, FastAPI, MongoDB |
 
-## Architecture
+## 🏛️ Architecture
 
 ```mermaid
 flowchart LR
@@ -55,7 +102,7 @@ flowchart LR
     AI --> AIDB[(AI MongoDB)]
 ```
 
-## Quick start
+## 🚀 Quick start
 
 > A one-command all-in-one deployment script is in progress; for now, deploy per subdirectory.
 
@@ -73,15 +120,32 @@ cd xzll-im-flutter-client
 flutter run
 ```
 
-## History
+## 🗺️ Roadmap
+
+- [x] monorepo consolidation + six-language README
+- [ ] one-command all-in-one docker-compose (in progress)
+- [ ] device screenshots & demo GIFs
+- [ ] uniapp SDK
+- [ ] full English documentation
+
+## 📜 History
 
 Started in May 2024 and hand-coded for a year and a half; 2025 went quiet in a "it's done — now what?" phase; in early 2026 the project fully embraced AI collaboration and, alongside writing the book, was rebuilt into microservices + an AI assistant; in October 2026 all 12 chapters were completed, honoring the old repo's open-source promise. **Full story: [STORY.md](./STORY.md)** (Chinese).
 
-## Resources
+## 🤝 Contributing
 
-- 📖 **Companion book** (Tsinghua University Press, in progress, Chinese): 12 chapters covering protocol design, 1:1 & group chat, audio/video, security audit, stress testing, and the AI assistant
+Issues and PRs are welcome. Please make sure `flutter analyze` / `mvn test` pass before submitting; for architecture or protocol changes, open an issue first.
+
+## ⭐ Star history
+
+[![Star History Chart](https://api.star-history.com/svg?repos=598572/OkIM&type=Date)](https://star-history.com/#598572/OkIM&Date)
+
+## 📮 Community & resources
+
 - 💬 **WeChat official account**: 蝎子莱莱爱打怪
+- 📝 **Long-form articles**: [Juejin profile](https://juejin.cn/user/1239904847403927/posts) (IM deep-dives + AI collaboration practices, in Chinese)
+- 📖 **Companion book** (Tsinghua University Press, in progress, Chinese): 12 chapters covering protocol design, 1:1 & group chat, audio/video, security audit, stress testing, and the AI assistant
 
-## License
+## 📄 License
 
 [Apache-2.0](./LICENSE). For commercial licensing, private deployment and technical support, contact via the WeChat official account.

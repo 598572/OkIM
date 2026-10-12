@@ -1,18 +1,38 @@
-简体中文 | [English](./README_EN.md) | [日本語](./README_JA.md) | [العربية](./README_AR.md) | [Español](./README_ES.md) | [Русский](./README_RU.md)
+<p align="center">
+简体中文 | <a href="./README_EN.md">English</a> | <a href="./README_JA.md">日本語</a> | <a href="./README_AR.md">العربية</a> | <a href="./README_ES.md">Español</a> | <a href="./README_RU.md">Русский</a>
+</p>
 
-# OkIM
+<h1 align="center">OkIM</h1>
 
-> 从零到一搭起来的生产级即时通讯系统：Spring Cloud 微服务 + Flutter 全端（SDK / App / 管理后台）+ AI 助手。
-> 本仓库是同名新书（清华大学出版社，撰写中）的全十二章配套代码。
+<p align="center">
+从零到一搭起来的生产级即时通讯系统：Spring Cloud 微服务 + Flutter 全端（SDK / App / 管理后台）+ AI 助手<br>
+同名新书（清华大学出版社，撰写中）全十二章配套代码
+</p>
 
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
-![Java](https://img.shields.io/badge/Java-17-orange)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen)
-![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B)
+<p align="center">
+<a href="https://github.com/598572/OkIM/stargazers"><img src="https://img.shields.io/github/stars/598572/OkIM?style=for-the-badge&logo=github" alt="Stars"></a>
+<a href="https://github.com/598572/OkIM/network/members"><img src="https://img.shields.io/github/forks/598572/OkIM?style=for-the-badge&logo=github" alt="Forks"></a>
+<a href="https://github.com/598572/OkIM/issues"><img src="https://img.shields.io/github/issues/598572/OkIM?style=for-the-badge&logo=github" alt="Issues"></a>
+<a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue?style=for-the-badge" alt="License"></a>
+<img src="https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 17">
+<img src="https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot 3">
+<img src="https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter 3">
+</p>
+
+<p align="center">
+<img src="https://img.shields.io/badge/Netty-长连接-green" alt="Netty">
+<img src="https://img.shields.io/badge/RocketMQ-消息队列-orange" alt="RocketMQ">
+<img src="https://img.shields.io/badge/MongoDB-分片集群-47A248?logo=mongodb&logoColor=white" alt="MongoDB">
+<img src="https://img.shields.io/badge/Redis-哨兵-DC382D?logo=redis&logoColor=white" alt="Redis">
+<img src="https://img.shields.io/badge/Protobuf-二进制协议-blue" alt="Protobuf">
+<img src="https://img.shields.io/badge/WebRTC-音视频-333333?logo=webrtc&logoColor=white" alt="WebRTC">
+<img src="https://img.shields.io/badge/GetX-状态管理-8A2BE2" alt="GetX">
+<img src="https://img.shields.io/badge/FastAPI-AI服务-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+</p>
 
 > 关于名字：项目原名 XZLL-IM，现更名 **OkIM**。子目录保留 `xzll-im-*` 命名，代码内组件（`OkColors` / `OkRadius` / `OkSheet`…）沿用 Ok 前缀。
 
-## 它能做什么
+## ✨ 它能做什么
 
 - **单聊 / 群聊**：已读回执（单聊精确到条、群聊水位线）、消息漫游、离线同步、转发/合并转发、@提醒
 - **朋友圈**：微信级重做——九宫格发图、时间格式、点赞墙、楼层式评论、sticky 评论栏
@@ -24,7 +44,34 @@
 - **安全治理**：服务间内部密钥（fail-closed 过滤器）、越权修复（IDOR）、密钥环境变量化
 - **CI/CD**：GitLab 流水线 push 即部署（validate → test → build → deploy，约 10 分钟全链）
 
-## 仓库结构
+## 🏆 技术亮点
+
+> IM 的"欺骗性"在于看起来人人都能写，Demo 和生产级系统之间的差距，可能比 Java 和 JavaScript 的差距还大。这张表是两年踩坑换来的核心设计。
+
+**消息可靠性**
+
+| 难题 | 难在哪 | 解法 |
+|---|---|---|
+| 消息不丢 | 网络抖动、服务重启、客户端崩溃，任何一环都可能丢 | Redis ZSet 延迟重试队列 + RocketMQ 持久化兜底，5s→30s→300s 渐进重试，超限转离线存储 |
+| 消息重复 | 重试、重传、断线重连都会产生副本 | 双 ID 设计：`clientMsgId`（UUID）客户端去重 + `msgId`（雪花算法）服务端排序 |
+| 已读回执风暴 | 逐条 ACK 打爆带宽 | 水位线机制：只发一个 `lastReadMsgId`，服务端批量标记，一条指令搞定 |
+
+**连接与状态**
+
+| 难题 | 难在哪 | 解法 |
+|---|---|---|
+| 断线重连 | 移动端 WiFi↔4G 频繁切换，重连不能丢消息 | 指数退避自动重连（1s→30s）+ 待发队列 `_pendingSends` 重连后自动 flush |
+| 在线状态漂移 | 用户连在节点 A，节点 B 还以为他在线 | Netty IdleStateHandler 心跳 + stale channel 定时清理 |
+
+**协议与投递**
+
+| 难题 | 难在哪 | 解法 |
+|---|---|---|
+| 协议开销 | JSON 体积大、解析慢，高频场景是瓶颈 | Protobuf 信封模式 + 字段级优化：`fixed64` 存雪花 ID、`bytes` 存 UUID、chatId 动态计算不传输 |
+| 跨节点投递 | 收发双方不在同一台连接节点 | 三层路由：本地直推 → gRPC 跨节点转发 → 离线推拉结合（通知轻推 + 打开按需拉） |
+| 群消息广播 | 500 人群一条消息全员送达 | RocketMQ 广播消费，每个 im-connect 只推本地在线成员，读扩散只存一份 |
+
+## 📂 仓库结构
 
 | 目录 | 说明 | 主要技术 |
 |---|---|---|
@@ -34,7 +81,7 @@
 | `xzll-im-console-web` | 管理后台前端 | Vue 3、Vite |
 | `xzll-im-ai-service` | AI 服务（助手任务队列、RAG、模型接入） | Python、FastAPI、MongoDB |
 
-## 架构
+## 🏛️ 架构
 
 ```mermaid
 flowchart LR
@@ -55,7 +102,7 @@ flowchart LR
     AI --> AIDB[(AI MongoDB)]
 ```
 
-## 快速开始
+## 🚀 快速开始
 
 > 完整的一键 all-in-one 部署脚本整理中，当前按子目录分步部署。
 
@@ -67,20 +114,38 @@ docker compose up -d
 # 2. AI 服务
 cd xzll-im-ai-service
 cp .env.example .env   # 填入模型配置
+
 # 3. 客户端
 cd xzll-im-flutter-client
 flutter run
 ```
 
-## 历程
+## 🗺️ 路线图
+
+- [x] monorepo 聚合重构 + 六语 README
+- [ ] 一键 all-in-one docker-compose（进行中）
+- [ ] 真机截图与演示动图
+- [ ] uniapp SDK
+- [ ] 英文文档体系补全
+
+## 📜 历程
 
 2024 年 5 月立项，纯手搓一年半；2025 年项目沉寂，陷入"做完了，然后呢"的迷茫；2026 年初全面拥抱 AI 协作，边写书边把系统重构为微服务 + AI 助手形态；2026 年 10 月十二章完结，兑现旧仓库"重新开源"的承诺。**完整故事：[STORY.md](./STORY.md)**。
 
-## 配套资料
+## 🤝 参与贡献
 
-- 📖 **同名新书**（清华大学出版社·撰写中）：十二章覆盖从协议设计、单聊群聊、音视频、安全审计、压测到 AI 助手的完整演进
+Issue 与 PR 都欢迎。提交前请确保 `flutter analyze` / `mvn test` 通过；涉及架构与协议的改动，请先开 Issue 讨论。
+
+## ⭐ Star 历史
+
+[![Star History Chart](https://api.star-history.com/svg?repos=598572/OkIM&type=Date)](https://star-history.com/#598572/OkIM&Date)
+
+## 📮 社区与配套
+
 - 💬 **公众号**：蝎子莱莱爱打怪
+- 📝 **技术长文**：[掘金主页](https://juejin.cn/user/1239904847403927/posts)（IM 干货系列 + AI 协作实践）
+- 📖 **同名新书**（清华大学出版社·撰写中）：十二章覆盖协议设计、单聊群聊、音视频、安全审计、压测到 AI 助手的完整演进
 
-## License
+## 📄 License
 
 [Apache-2.0](./LICENSE)。商业授权、私有化部署与技术支持请通过公众号联系。
