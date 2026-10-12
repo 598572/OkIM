@@ -1,4 +1,4 @@
-# XZLL-IM
+# OkIM
 
 > 从零到一搭起来的生产级即时通讯系统：Spring Cloud 微服务 + Flutter 全端（SDK / App / 管理后台）+ AI 助手。
 > 本仓库是同名新书（清华大学出版社，撰写中）的全十二章配套代码。
@@ -7,6 +7,8 @@
 ![Java](https://img.shields.io/badge/Java-17-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen)
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B)
+
+> 关于名字：项目原名 XZLL-IM，现更名 **OkIM**。仓库路径与子目录保留 `xzll-im-*` 命名，代码内组件（`OkColors` / `OkRadius` / `OkSheet`…）沿用 Ok 前缀。
 
 ## 它能做什么
 
