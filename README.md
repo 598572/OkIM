@@ -52,15 +52,89 @@
 
 ## 🚀 快速开始
 
-> 一键部署脚本已就绪并完成实机全链验证。要求 Linux + Docker；无 Docker 的主机可用 `--mode native`（基础设施容器化 + Java 服务 systemd 裸跑）。
+> 一键部署已完成 Linux 实机全链验证（注册 → 登录 → 好友 → 真机消息，全链落库推送 ✓）。
+
+### 环境要求
+
+| 项 | 要求 |
+|---|---|
+| 系统 | Linux x86_64（实机验证环境：CentOS 7 + Docker 26） |
+| Docker | 20.10+，含 Compose v2 插件 |
+| 构建工具 | JDK 21 + Maven 3.8+（首次构建服务镜像用） |
+| 资源 | 内存 ≥8G（不足时脚本自动创建 4G swap）、磁盘 ≥20G |
+| 端口 | 仅对外发布 **8090**，其余 21 个服务走内部网络 |
+
+### 一键部署（Docker 模式，默认）
 
 ```bash
-git clone https://github.com/598572/OkIM && cd OkIM
-sudo ./deploy/install.sh   # 生成密钥 .env → 构建镜像 → 起全栈 → 注册 systemd
+# 国内建议从 Gitee 克隆（GitHub 同步同版本）
+git clone https://gitee.com/xzll-gitee/OkIM.git && cd OkIM
+sudo ./deploy/install.sh
 ```
 
-完成后：入口 `http://<本机IP>:8090`，服务管理 `systemctl start|stop okim`，日志在 `deploy/logs/`。
-开发调试按子目录分步部署：服务端 `xzll-im-server`、AI 服务 `xzll-im-ai-service`、客户端 `flutter run`。
+脚本自动完成以下步骤，全程无需人工干预：
+
+1. 生成 `deploy/.env`（三把服务间密钥自动随机化，权限 600）
+2. Maven 打包并构建 8 个服务镜像（7 个 Java + 1 个 AI 服务）
+3. 启动全栈 22 个容器：9 中间件 + 8 应用 + 4 个一次性初始化 + nginx 入口
+4. 自动初始化数据：导入 Nacos 配置种子（9 个配置）、创建 9 个 MQ topic、建 Mongo 索引、建 MinIO bucket
+5. 注册 systemd（`okim.service`）并等待入口端口就绪
+
+> ⏱️ 首次部署约 10~25 分钟（拉取基础镜像 + Maven 依赖下载），之后增量重建 3~5 分钟。
+
+### 部署完成后
+
+```bash
+systemctl start okim              # 启动整栈
+systemctl stop okim               # 停止整栈
+docker logs -f okim-business      # 跟踪单个服务日志
+docker compose -p okim ls         # 查看项目状态
+```
+
+- **服务入口**：`http://<本机IP>:8090`（HTTP 与 WebSocket 同端口，nginx 唯一对外）
+- **全链探针**（返回 `"code":1` 即链路健康）：
+
+```bash
+curl -X POST http://127.0.0.1:8090/im-auth/verify/code/send \
+     -H 'Content-Type: application/json' -d '{"phone":"13800000000"}'
+```
+
+- **应用日志**：`deploy/logs/<服务名>/`，或 `docker logs okim-<服务名>`
+
+### 无 Docker 主机？native 模式
+
+```bash
+sudo ./deploy/install.sh --mode native
+```
+
+基础设施仍以容器运行（端口只发布到 127.0.0.1），7 个 Java 服务以 `okim-*.service` 裸跑 systemd，`systemctl start okim.target` 一键拉起、单服务可单独 restart。
+
+### AI 助手接入真实模型
+
+默认使用 `fake` 离线模型，**开箱即用**（无需任何 API Key）。接入真实大模型只需改 `deploy/.env`：
+
+```bash
+AI_CHAT_PROVIDER=openai_compat
+AI_CHAT_BASE_URL=https://api.your-llm.com/v1
+AI_CHAT_API_KEY=sk-xxxx
+AI_CHAT_MODEL=your-model-name
+```
+
+改完重建 AI 容器：`docker compose -p okim --env-file deploy/.env -f deploy/docker-compose.okim.yml up -d --force-recreate okim-ai`
+
+### 常见问题
+
+| 现象 | 处理 |
+|---|---|
+| minio 镜像拉取 401（quay.io 已强制登录） | 用 `deploy/tools/Dockerfile.minio-native` 自建镜像，`.env` 设 `OKIM_MINIO_IMAGE=okim-minio:latest` |
+| 构建时机身卡死 | 内存 <8G 触发，脚本已自动建 swap；老机器建议先手动加 swap |
+| 真机 App 连不上 | 检查服务器防火墙放行 8090；路由器 AP 隔领会拦截手机访问服务器 |
+| 端口 8090 被占 | `.env` 改 `OKIM_HTTP_PORT` 后重新 `up -d okim-nginx` |
+
+### 客户端与卸载
+
+- **客户端**：Flutter 构建（`cd xzll-im-flutter-client && flutter build apk`），服务器地址在 `lib/constant/app_config_env.dart` 配置后重新打包；
+- **卸载**：`systemctl disable --now okim && docker compose -p okim --env-file deploy/.env -f deploy/docker-compose.okim.yml down -v`（`-v` 会一并删除数据卷，谨慎）。
 
 ## 🏆 技术亮点
 

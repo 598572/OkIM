@@ -50,15 +50,88 @@ Companion code for all 12 chapters of the book of the same name (Tsinghua Univer
 
 ## 🚀 Quick start
 
-> The one-command installer is ready and fully verified on a real Linux host. Requires Linux + Docker; hosts without Docker can use `--mode native` (containerized infra + Java services under systemd).
+> The one-command installer has been fully verified on a real Linux host (register → login → friends → real-device message, persisted and pushed ✓).
+
+### Requirements
+
+| Item | Requirement |
+|---|---|
+| OS | Linux x86_64 (verified on CentOS 7 + Docker 26) |
+| Docker | 20.10+ with Compose v2 plugin |
+| Build tools | JDK 21 + Maven 3.8+ (for the first image build) |
+| Resources | RAM ≥8G (a 4G swap is created automatically below that), disk ≥20G |
+| Ports | Only **8090** is published; the other 21 services stay internal |
+
+### One-command deploy (Docker mode, default)
 
 ```bash
-git clone https://github.com/598572/OkIM && cd OkIM
-sudo ./deploy/install.sh   # generates keyed .env → builds images → starts the stack → registers systemd
+git clone https://github.com/598572/OkIM.git && cd OkIM
+sudo ./deploy/install.sh
 ```
 
-When done: entry at `http://<host-ip>:8090`, manage with `systemctl start|stop okim`, logs under `deploy/logs/`.
-For development, deploy per subdirectory: server `xzll-im-server`, AI service `xzll-im-ai-service`, client `flutter run`.
+The script does everything without manual steps:
+
+1. Generates `deploy/.env` (three service-to-service keys randomized, chmod 600)
+2. Maven packaging + builds 8 service images (7 Java + 1 AI)
+3. Starts the full 22-container stack: 9 middleware + 8 apps + 4 one-shot initializers + nginx entry
+4. Auto-initializes data: imports 9 Nacos config seeds, creates 9 MQ topics, Mongo indexes, MinIO bucket
+5. Registers systemd (`okim.service`) and waits for the entry port
+
+> ⏱️ First run takes ~10–25 min (base image pulls + Maven deps); incremental rebuilds take 3–5 min.
+
+### After deployment
+
+```bash
+systemctl start okim              # start the whole stack
+systemctl stop okim               # stop it
+docker logs -f okim-business      # follow one service
+docker compose -p okim ls         # project status
+```
+
+- **Entry**: `http://<host-ip>:8090` (HTTP and WebSocket on the same port via nginx)
+- **Health probe** (`"code":1` means the chain is healthy):
+
+```bash
+curl -X POST http://127.0.0.1:8090/im-auth/verify/code/send \
+     -H 'Content-Type: application/json' -d '{"phone":"13800000000"}'
+```
+
+- **Logs**: `deploy/logs/<service>/`, or `docker logs okim-<service>`
+
+### No Docker? native mode
+
+```bash
+sudo ./deploy/install.sh --mode native
+```
+
+Infrastructure still runs containerized (ports bound to 127.0.0.1 only); the 7 Java services run bare under `okim-*.service` units — `systemctl start okim.target` brings them all up.
+
+### Wiring the AI assistant to a real model
+
+The default `fake` offline model works out of the box. To use a real LLM, edit `deploy/.env`:
+
+```bash
+AI_CHAT_PROVIDER=openai_compat
+AI_CHAT_BASE_URL=https://api.your-llm.com/v1
+AI_CHAT_API_KEY=sk-xxxx
+AI_CHAT_MODEL=your-model-name
+```
+
+Then recreate the AI container: `docker compose -p okim --env-file deploy/.env -f deploy/docker-compose.okim.yml up -d --force-recreate okim-ai`
+
+### Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| minio image pull returns 401 (quay.io now requires login) | Build a local image with `deploy/tools/Dockerfile.minio-native`, then set `OKIM_MINIO_IMAGE=okim-minio:latest` in `.env` |
+| Machine freezes during build | RAM <8G — the script auto-creates swap; on very old boxes add swap manually first |
+| Phone cannot reach the server | Allow port 8090 in the firewall; router AP isolation blocks phone→server traffic |
+| Port 8090 occupied | Change `OKIM_HTTP_PORT` in `.env`, then `up -d okim-nginx` again |
+
+### Client & uninstall
+
+- **Client**: build with Flutter (`cd xzll-im-flutter-client && flutter build apk`); the server address is configured in `lib/constant/app_config_env.dart` before packaging;
+- **Uninstall**: `systemctl disable --now okim && docker compose -p okim --env-file deploy/.env -f deploy/docker-compose.okim.yml down -v` (`-v` also deletes data volumes — careful).
 
 ## 🏆 Technical highlights
 
