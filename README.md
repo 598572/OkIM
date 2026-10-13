@@ -32,6 +32,10 @@
 
 > 关于名字：项目原名 XZLL-IM，现更名 **OkIM**。子目录保留 `xzll-im-*` 命名，代码内组件（`OkColors` / `OkRadius` / `OkSheet`…）沿用 Ok 前缀。
 
+<p align="center">
+  <img src="./assets/readme/hero.svg" width="100%" alt="OkIM：一条命令跑起一整套生产级即时通讯；右侧对话示意展示注册、登录、好友、消息全链验证与已读回执">
+</p>
+
 <p align="center">🔗 国内镜像：<a href="https://gitee.com/xzll-gitee/OkIM">gitee.com/xzll-gitee/OkIM</a>（与 GitHub 同步更新）</p>
 
 ## ✨ 它能做什么
@@ -45,6 +49,18 @@
 - **压测全家桶**：Gatling 仿真 + Go 压测平台（编组、实时驾驶舱、ledger 档案），十万在线 + 15K 单聊混合场景
 - **安全治理**：服务间内部密钥（fail-closed 过滤器）、越权修复（IDOR）、密钥环境变量化
 - **CI/CD**：GitLab 流水线 push 即部署（validate → test → build → deploy，约 10 分钟全链）
+
+## 🚀 快速开始
+
+> 一键部署脚本已就绪并完成实机全链验证。要求 Linux + Docker；无 Docker 的主机可用 `--mode native`（基础设施容器化 + Java 服务 systemd 裸跑）。
+
+```bash
+git clone https://github.com/598572/OkIM && cd OkIM
+sudo ./deploy/install.sh   # 生成密钥 .env → 构建镜像 → 起全栈 → 注册 systemd
+```
+
+完成后：入口 `http://<本机IP>:8090`，服务管理 `systemctl start|stop okim`，日志在 `deploy/logs/`。
+开发调试按子目录分步部署：服务端 `xzll-im-server`、AI 服务 `xzll-im-ai-service`、客户端 `flutter run`。
 
 ## 🏆 技术亮点
 
@@ -104,17 +120,6 @@ flowchart LR
     AI --> AIDB[(AI MongoDB)]
 ```
 
-## 🚀 快速开始
-
-> 一键部署脚本已就绪并完成实机全链验证。要求 Linux + Docker；无 Docker 的主机可用 `--mode native`（基础设施容器化 + Java 服务 systemd 裸跑）。
-
-```bash
-git clone https://github.com/598572/OkIM && cd OkIM
-sudo ./deploy/install.sh   # 生成密钥 .env → 构建镜像 → 起全栈 → 注册 systemd
-```
-
-完成后：入口 `http://<本机IP>:8090`，服务管理 `systemctl start|stop okim`，日志在 `deploy/logs/`。
-开发调试按子目录分步部署：服务端 `xzll-im-server`、AI 服务 `xzll-im-ai-service`、客户端 `flutter run`。
 
 ## 🗺️ 路线图
 

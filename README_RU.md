@@ -20,6 +20,10 @@
 
 > О названии: проект изначально назывался XZLL-IM, теперь это **OkIM**. Подкаталоги сохраняют именование `xzll-im-*`, а компоненты в коде (`OkColors` / `OkRadius` / `OkSheet`…) используют префикс Ok.
 
+<p align="center">
+  <img src="./assets/readme/hero.svg" width="100%" alt="OkIM: one command boots a full production-grade IM system; chat mock shows the verified end-to-end flow">
+</p>
+
 ## ✨ Что умеет
 
 - **Личные и групповые чаты**: отметки о прочтении (в личных — по каждому сообщению, в группах — по «водяному знаку»), роуминг сообщений, офлайн-синхронизация, пересылка обычная и сводная, @упоминания

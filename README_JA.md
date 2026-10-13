@@ -20,6 +20,10 @@
 
 > 名前について：プロジェクトの旧名は XZLL-IM、現在は **OkIM** です。サブディレクトリは `xzll-im-*` の命名をそのまま使い、コード内コンポーネント（`OkColors` / `OkRadius` / `OkSheet`…）は Ok プレフィックスを採用しています。
 
+<p align="center">
+  <img src="./assets/readme/hero.svg" width="100%" alt="OkIM: one command boots a full production-grade IM system; chat mock shows the verified end-to-end flow">
+</p>
+
 ## ✨ できること
 
 - **1対1 / グループチャット**：既読管理（1対1はメッセージ単位、グループはウォーターマーク方式）、メッセージローミング、オフライン同期、転送/まとめて転送、@メンション

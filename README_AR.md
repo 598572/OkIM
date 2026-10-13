@@ -20,6 +20,10 @@
 
 > عن الاسم: كان اسم المشروع في الأصل XZLL-IM وأصبح الآن **OkIM**. تحتفظ المجلدات الفرعية بتسمية `xzll-im-*`، وتحافظ مكونات الشيفرة (`OkColors` / `OkRadius` / `OkSheet`…) على البادئة Ok.
 
+<p align="center">
+  <img src="./assets/readme/hero.svg" width="100%" alt="OkIM: one command boots a full production-grade IM system; chat mock shows the verified end-to-end flow">
+</p>
+
 ## ✨ ماذا يفعل
 
 - **محادثات ثنائية وجماعية**: إيصالات قراءة (لكل رسالة في الثنائية، وعلامة مائية في الجماعية)، تجوال الرسائل، مزامنة دون اتصال، إعادة توجيه/توجيه مجمّع، وإشارات @

@@ -20,6 +20,10 @@ Código de los 12 capítulos del libro homónimo (Editorial de la Universidad de
 
 > Sobre el nombre: el proyecto se llamaba XZLL-IM y ahora es **OkIM**. Los subdirectorios conservan el nombrado `xzll-im-*` y los componentes del código (`OkColors` / `OkRadius` / `OkSheet`…) mantienen el prefijo Ok.
 
+<p align="center">
+  <img src="./assets/readme/hero.svg" width="100%" alt="OkIM: one command boots a full production-grade IM system; chat mock shows the verified end-to-end flow">
+</p>
+
 ## ✨ Qué hace
 
 - **Chat 1:1 y grupal**: confirmaciones de lectura (mensaje a mensaje en 1:1, marca de agua en grupos), itinerancia de mensajes, sincronización offline, reenvío simple y combinado, menciones @

@@ -32,6 +32,10 @@ Companion code for all 12 chapters of the book of the same name (Tsinghua Univer
 
 > About the name: the project was originally called XZLL-IM and is now **OkIM**. Subdirectories keep the `xzll-im-*` naming, and in-code components (`OkColors` / `OkRadius` / `OkSheet`…) follow the Ok prefix.
 
+<p align="center">
+  <img src="./assets/readme/hero.svg" width="100%" alt="OkIM: one command boots a full production-grade IM system; the chat mock shows the verified end-to-end flow (register, login, friends, messages) with read receipts">
+</p>
+
 ## ✨ What it does
 
 - **1:1 & group chat**: read receipts (per-message for 1:1, watermark-based for groups), message roaming, offline sync, forwarding & merged forwarding, @mentions
@@ -43,6 +47,18 @@ Companion code for all 12 chapters of the book of the same name (Tsinghua Univer
 - **Stress-testing suite**: Gatling simulations + a Go stress platform (scenario orchestration, live dashboard, ledger archive); mixed scenario of 100k online + 15K concurrent 1:1 chats
 - **Security hardening**: service-to-service internal keys (fail-closed filter), IDOR fixes, secrets via environment variables only
 - **CI/CD**: GitLab pipeline with push-to-deploy (validate → test → build → deploy, full chain in ~10 minutes)
+
+## 🚀 Quick start
+
+> The one-command installer is ready and fully verified on a real Linux host. Requires Linux + Docker; hosts without Docker can use `--mode native` (containerized infra + Java services under systemd).
+
+```bash
+git clone https://github.com/598572/OkIM && cd OkIM
+sudo ./deploy/install.sh   # generates keyed .env → builds images → starts the stack → registers systemd
+```
+
+When done: entry at `http://<host-ip>:8090`, manage with `systemctl start|stop okim`, logs under `deploy/logs/`.
+For development, deploy per subdirectory: server `xzll-im-server`, AI service `xzll-im-ai-service`, client `flutter run`.
 
 ## 🏆 Technical highlights
 
@@ -102,17 +118,6 @@ flowchart LR
     AI --> AIDB[(AI MongoDB)]
 ```
 
-## 🚀 Quick start
-
-> The one-command installer is ready and fully verified on a real Linux host. Requires Linux + Docker; hosts without Docker can use `--mode native` (containerized infra + Java services under systemd).
-
-```bash
-git clone https://github.com/598572/OkIM && cd OkIM
-sudo ./deploy/install.sh   # generates keyed .env → builds images → starts the stack → registers systemd
-```
-
-When done: entry at `http://<host-ip>:8090`, manage with `systemctl start|stop okim`, logs under `deploy/logs/`.
-For development, deploy per subdirectory: server `xzll-im-server`, AI service `xzll-im-ai-service`, client `flutter run`.
 
 ## 🗺️ Roadmap
 
