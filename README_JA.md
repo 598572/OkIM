@@ -102,7 +102,8 @@ flutter run
 ## 🗺️ ロードマップ
 
 - [x] monorepo 統合 + 6言語 README
-- [ ] ワンコマンド all-in-one docker-compose（進行中）
+- [x] ワンコマンド `deploy/install.sh`（Docker / systemd 両モード）
+- [x] Linux 実機での全链検証（登録 / ログイン / 友達 / 実機メッセージ ✓）
 - [ ] 実機スクリーンショットとデモ GIF
 - [ ] uniapp SDK
 - [ ] 英語ドキュメントの整備

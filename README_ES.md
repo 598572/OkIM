@@ -102,7 +102,8 @@ flutter run
 ## 🗺️ Hoja de ruta
 
 - [x] consolidación en monorepo + README en seis idiomas
-- [ ] despliegue todo-en-uno con un comando (en curso)
+- [x] despliegue con un comando `deploy/install.sh` (modos Docker / systemd)
+- [x] verificación de cadena completa en un host Linux (registro / login / amigos / mensaje desde dispositivo real ✓)
 - [ ] capturas de pantalla reales y GIFs de demostración
 - [ ] uniapp SDK
 - [ ] documentación completa en inglés
