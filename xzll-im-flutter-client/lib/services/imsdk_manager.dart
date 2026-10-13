@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:get/get.dart';
+import 'package:xzll_im_flutter_client/constant/app_config_env.dart';
 import 'package:xzll_im_flutter_client/constant/app_data.dart';
 import 'package:xzll_im_flutter_client/constant/app_event.dart';
 import 'package:xzll_im_flutter_client/constant/custom_log.dart';
@@ -86,8 +87,13 @@ class IMSDKManager extends GetxService {
     }
 
     try {
-      // 1. 创建配置
-      final config = XZLLIMConfig.dev(appId: 'xzll-im-client');
+      // 1. 创建配置（地址取环境配置单一事实源，勿用 SDK 默认值——那是旧云服务器地址）
+      final server = AppConfigEnv.serverConfig;
+      final config = XZLLIMConfig.dev(
+        appId: 'xzll-im-client',
+        baseUrl: server.baseUrl,
+        wsBaseUrl: server.wsBaseUrl,
+      );
 
       // 2. 初始化SDK
       _imClient.init(config);

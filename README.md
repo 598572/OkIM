@@ -106,7 +106,7 @@ flowchart LR
 
 ## 🚀 快速开始
 
-> 一键部署脚本已就绪（beta，全链实机验证进行中）。要求 Linux + Docker；无 Docker 的主机可用 `--mode native`（基础设施容器化 + Java 服务 systemd 裸跑）。
+> 一键部署脚本已就绪并完成实机全链验证。要求 Linux + Docker；无 Docker 的主机可用 `--mode native`（基础设施容器化 + Java 服务 systemd 裸跑）。
 
 ```bash
 git clone https://github.com/598572/OkIM && cd OkIM
@@ -119,8 +119,8 @@ sudo ./deploy/install.sh   # 生成密钥 .env → 构建镜像 → 起全栈 �
 ## 🗺️ 路线图
 
 - [x] monorepo 聚合重构 + 六语 README
-- [x] 一键部署 `deploy/install.sh`（Docker / systemd 双模式，beta）
-- [ ] 一键部署 Linux 全链实机验证
+- [x] 一键部署 `deploy/install.sh`（Docker / systemd 双模式）
+- [x] 一键部署 Linux 全链实机验证（注册 / 登录 / 好友 / 真机消息 ✓）
 - [ ] 真机截图与演示动图
 - [ ] uniapp SDK
 - [ ] 英文文档体系补全

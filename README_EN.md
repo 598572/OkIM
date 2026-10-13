@@ -104,7 +104,7 @@ flowchart LR
 
 ## 🚀 Quick start
 
-> The one-command installer is ready (beta, full-chain verification in progress). Requires Linux + Docker; hosts without Docker can use `--mode native` (containerized infra + Java services under systemd).
+> The one-command installer is ready and fully verified on a real Linux host. Requires Linux + Docker; hosts without Docker can use `--mode native` (containerized infra + Java services under systemd).
 
 ```bash
 git clone https://github.com/598572/OkIM && cd OkIM
@@ -117,8 +117,8 @@ For development, deploy per subdirectory: server `xzll-im-server`, AI service `x
 ## 🗺️ Roadmap
 
 - [x] monorepo consolidation + six-language README
-- [x] one-command `deploy/install.sh` (Docker / systemd dual mode, beta)
-- [ ] full-chain verification on a Linux host
+- [x] one-command `deploy/install.sh` (Docker / systemd dual mode)
+- [x] full-chain verification on a Linux host (register / login / friends / real-device message ✓)
 - [ ] device screenshots & demo GIFs
 - [ ] uniapp SDK
 - [ ] full English documentation
