@@ -6,14 +6,18 @@
 
 <p align="center">
 A production-grade instant messaging system built from scratch: Spring Cloud microservices + full-stack Flutter (SDK / app / admin console) + AI assistant<br>
-Companion code for all 12 chapters of the book of the same name (Tsinghua University Press, in progress)
+Companion source code for 《驾驭存量项目：Claude Code+OpenCode实现AI全链路开发》
 </p>
+
+## Book companion version
+
+The book develops an existing V1 project into V2. The Git tag `v2` preserves the completed V2 state at the end of the book. Use this tag or the companion source archive to study the complete project. Development will continue from this version on the default branch, while `v2` remains fixed. For intermediate chapter snapshots, consult `repos/branches.md` in the companion materials.
 
 <p align="center">
 <a href="https://github.com/598572/OkIM/stargazers"><img src="https://img.shields.io/github/stars/598572/OkIM?style=for-the-badge&logo=github" alt="Stars"></a>
 <a href="https://github.com/598572/OkIM/network/members"><img src="https://img.shields.io/github/forks/598572/OkIM?style=for-the-badge&logo=github" alt="Forks"></a>
 <a href="https://github.com/598572/OkIM/issues"><img src="https://img.shields.io/github/issues/598572/OkIM?style=for-the-badge&logo=github" alt="Issues"></a>
-<a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue?style=for-the-badge" alt="License"></a>
+<a href="./LICENSE"><img src="https://img.shields.io/badge/License-Community%20Learning-blue?style=for-the-badge" alt="License"></a>
 <img src="https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 17">
 <img src="https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot 3">
 <img src="https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter 3">
@@ -65,7 +69,7 @@ Companion code for all 12 chapters of the book of the same name (Tsinghua Univer
 ### One-command deploy (Docker mode, default)
 
 ```bash
-git clone https://github.com/598572/OkIM.git && cd OkIM
+git clone --branch v2 https://github.com/598572/OkIM.git && cd OkIM
 sudo ./deploy/install.sh
 ```
 
@@ -203,7 +207,7 @@ flowchart LR
 
 ## 📜 History
 
-Started in May 2024 and hand-coded for a year and a half; 2025 went quiet in a "it's done — now what?" phase; in early 2026 the project fully embraced AI collaboration and, alongside writing the book, was rebuilt into microservices + an AI assistant; in October 2026 all 12 chapters were completed, honoring the old repo's open-source promise. **Full story: [STORY.md](./STORY.md)** (Chinese).
+Started in May 2024 and hand-coded for a year and a half; 2025 went quiet in a "it's done — now what?" phase; in early 2026 the project fully embraced AI collaboration and, alongside writing the book, was rebuilt into microservices + an AI assistant; in October 2026 the manuscript was completed, providing the book companion source code as OkIM. **Full story: [STORY.md](./STORY.md)** (Chinese).
 
 ## 🤝 Contributing
 
@@ -217,8 +221,8 @@ Issues and PRs are welcome. Please make sure `flutter analyze` / `mvn test` pass
 
 - 💬 **WeChat official account**: 蝎子莱莱爱打怪
 - 📝 **Long-form articles**: [Juejin profile](https://juejin.cn/user/1239904847403927/posts) (IM deep-dives + AI collaboration practices, in Chinese)
-- 📖 **Companion book** (Tsinghua University Press, in progress, Chinese): 12 chapters covering protocol design, 1:1 & group chat, audio/video, security audit, stress testing, and the AI assistant
+- 📖 **Companion book** (Tsinghua University Press, Chinese): 13 chapters covering protocol design, 1:1 & group chat, audio/video, security audit, stress testing, and the AI assistant
 
 ## 📄 License
 
-[Apache-2.0](./LICENSE). For commercial licensing, private deployment and technical support, contact via the WeChat official account.
+This project uses the OkIM Community Learning License: free for non-commercial learning, teaching, research and experiments. Commercial use of the covered material requires prior written authorization. See LICENSE for the terms and NOTICE.md for third-party materials. Contact: WeChat h15230853779.

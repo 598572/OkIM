@@ -14,7 +14,7 @@
     <groupId>com.xzll</groupId>
     <artifactId>xzll-im-parent</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <description>开源im项目</description>
+    <description>OkIM社区学习版服务端</description>
 
     <modules>
         <module>im-common</module>

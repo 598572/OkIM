@@ -1,10 +1,10 @@
 
 # 前言
-## 蝎子莱莱爱打怪 的 IM开源项目 (服务端)
+## 蝎子莱莱爱打怪 的 IM项目 (服务端)
 
 [![GitHub Stars](https://img.shields.io/github/stars/598572/xzll-im-server?style=flat-square&logo=github)](https://github.com/598572/xzll-im-server)
 [![GitHub Forks](https://img.shields.io/github/forks/598572/xzll-im-server?style=flat-square&logo=github)](https://github.com/598572/xzll-im-server)
-[![License](https://img.shields.io/github/license/598572/xzll-im-server?style=flat-square)](https://github.com/598572/xzll-im-server/blob/main/LICENSE)
+[![License](https://img.shields.io/badge/License-Community%20Learning-blue)](./LICENSE)
 [![GitHub Issues](https://img.shields.io/github/issues/598572/xzll-im-server?style=flat-square)](https://github.com/598572/xzll-im-server/issues)
 
 ### 📱 项目仓库
@@ -447,7 +447,6 @@ sequenceDiagram
 **本人稀土掘金博客**： https://juejin.cn/user/1239904847403927/posts
 一些中间件部署，各类技术知识点和IM开发过程中遇到的问题，甚至硬件环境搭建都会记录到 **此博客**
 
+## 许可
 
-
-
-
+本项目采用《OkIM社区学习版许可协议》，免费用于非商业学习、教学、研究和实验；本许可覆盖内容的商业使用须事先取得作者书面授权。完整条款见LICENSE，第三方材料说明见OkIM仓库根目录NOTICE.md。

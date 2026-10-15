@@ -19,7 +19,7 @@
 
   <!-- ============ 左：定位与验证徽章 ============ -->
   <g id="title-block" transform="translate(56 0)">
-    <text x="0" y="76" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="18" fill="#8B82A0" letter-spacing="3">生产级即时通讯系统 · 全栈开源</text>
+    <text x="0" y="76" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="18" fill="#8B82A0" letter-spacing="3">生产级即时通讯系统 · 全栈源码</text>
 
     <text x="0" y="152" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="72" font-weight="800" fill="#F2EEF8">Ok<tspan fill="#A855F7">IM</tspan></text>
 

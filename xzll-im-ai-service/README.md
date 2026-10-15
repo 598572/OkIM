@@ -26,3 +26,7 @@ uv run python -m app.worker_main                     # worker 进程（分进程
 - `app/adapters/`：Chat 模型适配（fake / OpenAI 兼容）与 Java 取数客户端
 - `app/worker/lease_worker.py`：租约抢占执行器 + 回调 outbox 投递
 - `app/store/`：AI Mongo（库 `im_ai`，集合 `ai_jobs`/`ai_callback_outbox`）
+
+## 许可
+
+本项目采用《OkIM社区学习版许可协议》，免费用于非商业学习、教学、研究和实验；本许可覆盖内容的商业使用须事先取得作者书面授权。完整条款见LICENSE，第三方材料说明见OkIM仓库根目录NOTICE.md。

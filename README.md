@@ -6,14 +6,20 @@
 
 <p align="center">
 从零到一搭起来的生产级即时通讯系统：Spring Cloud 微服务 + Flutter 全端（SDK / App / 管理后台）+ AI 助手<br>
-同名新书（清华大学出版社，撰写中）全十二章配套代码
+《驾驭存量项目：Claude Code+OpenCode实现AI全链路开发》配套源码
 </p>
+
+## 本书配套版本
+
+OkIM是《驾驭存量项目：Claude Code+OpenCode实现AI全链路开发》的配套项目。书中以已有的V1为起点，逐步演进到V2；Git标签`v2`固定保存本书完成时的V2终态。
+
+跟随本书学习完整项目时，请下载`v2`标签或使用随书源码包。后续功能将在这一版本基础上继续迭代，默认分支随开发推进更新；`v2`标签保留不动。各章过程中的源码快照、配置与实践材料，按随书资料的`repos/branches.md`选择。
 
 <p align="center">
 <a href="https://github.com/598572/OkIM/stargazers"><img src="https://img.shields.io/github/stars/598572/OkIM?style=for-the-badge&logo=github" alt="Stars"></a>
 <a href="https://github.com/598572/OkIM/network/members"><img src="https://img.shields.io/github/forks/598572/OkIM?style=for-the-badge&logo=github" alt="Forks"></a>
 <a href="https://github.com/598572/OkIM/issues"><img src="https://img.shields.io/github/issues/598572/OkIM?style=for-the-badge&logo=github" alt="Issues"></a>
-<a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue?style=for-the-badge" alt="License"></a>
+<a href="./LICENSE"><img src="https://img.shields.io/badge/License-Community%20Learning-blue?style=for-the-badge" alt="License"></a>
 <img src="https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 17">
 <img src="https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot 3">
 <img src="https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter 3">
@@ -68,7 +74,7 @@
 
 ```bash
 # 国内建议从 Gitee 克隆（GitHub 同步同版本）
-git clone https://gitee.com/xzll-gitee/OkIM.git && cd OkIM
+git clone --branch v2 https://gitee.com/xzll-gitee/OkIM.git && cd OkIM
 sudo ./deploy/install.sh
 ```
 
@@ -206,7 +212,7 @@ flowchart LR
 
 ## 📜 历程
 
-2024 年 5 月立项，纯手搓一年半；2025 年项目沉寂，陷入"做完了，然后呢"的迷茫；2026 年初全面拥抱 AI 协作，边写书边把系统重构为微服务 + AI 助手形态；2026 年 10 月十二章完结，兑现旧仓库"重新开源"的承诺。**完整故事：[STORY.md](./STORY.md)**。
+2024 年 5 月立项，纯手搓一年半；2025 年项目沉寂，陷入"做完了，然后呢"的迷茫；2026 年初全面拥抱 AI 协作，边写书边把系统重构为微服务 + AI 助手形态；2026 年 10 月全书完成，以OkIM之名提供本书配套源码。**完整故事：[STORY.md](./STORY.md)**。
 
 ## 🤝 参与贡献
 
@@ -220,8 +226,8 @@ Issue 与 PR 都欢迎。提交前请确保 `flutter analyze` / `mvn test` 通�
 
 - 💬 **公众号**：蝎子莱莱爱打怪
 - 📝 **技术长文**：[掘金主页](https://juejin.cn/user/1239904847403927/posts)（IM 干货系列 + AI 协作实践）
-- 📖 **同名新书**（清华大学出版社·撰写中）：十二章覆盖协议设计、单聊群聊、音视频、安全审计、压测到 AI 助手的完整演进
+- 📖 **配套书籍**（清华大学出版社）：全书十三章覆盖协议设计、单聊群聊、音视频、安全审计、压测到 AI 助手的完整演进
 
 ## 📄 License
 
-[Apache-2.0](./LICENSE)。商业授权、私有化部署与技术支持请通过公众号联系。
+本项目采用《OkIM社区学习版许可协议》，免费用于非商业学习、教学、研究和实验；本许可覆盖内容的商业使用须事先取得作者书面授权。完整条款见LICENSE，第三方材料说明见OkIM仓库根目录NOTICE.md。商业授权、私有化部署与技术支持，可联系作者微信h15230853779或公众号“蝎子莱莱爱打怪”。

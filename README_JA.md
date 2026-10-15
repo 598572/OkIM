@@ -6,13 +6,17 @@
 
 <p align="center">
 ゼロから作り上げたプロダクションレベルのインスタントメッセージングシステム：Spring Cloud マイクロサービス + Flutter フルスタック（SDK / アプリ / 管理コンソール）+ AI アシスタント<br>
-同名書籍（清华大学出版社・執筆中）の全12章に対応するコード
+《驾驭存量项目：Claude Code+OpenCode实现AI全链路开发》の付属ソースコード
 </p>
+
+## 書籍対応バージョン
+
+本書では既存のV1をV2へ発展させます。Gitタグ`v2`は本書完成時のV2の状態を固定して保存します。学習にはこのタグまたは付属ソースコードを使用してください。以後の開発はこの版を基にデフォルトブランチで継続し、`v2`タグは変更しません。各章の途中段階は付属資料の`repos/branches.md`を参照してください。
 
 <p align="center">
 <a href="https://github.com/598572/OkIM/stargazers"><img src="https://img.shields.io/github/stars/598572/OkIM?style=for-the-badge&logo=github" alt="Stars"></a>
 <a href="https://github.com/598572/OkIM/network/members"><img src="https://img.shields.io/github/forks/598572/OkIM?style=for-the-badge&logo=github" alt="Forks"></a>
-<a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue?style=for-the-badge" alt="License"></a>
+<a href="./LICENSE"><img src="https://img.shields.io/badge/License-Community%20Learning-blue?style=for-the-badge" alt="License"></a>
 <img src="https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 17">
 <img src="https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot 3">
 <img src="https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter 3">
@@ -86,7 +90,7 @@ flowchart LR
 > 一键部署脚本已就绪（beta）——`sudo ./deploy/install.sh`（Docker / systemd 双模式，说明见中文或英文 README）。
 
 ```bash
-git clone https://github.com/598572/OkIM && cd OkIM
+git clone --branch v2 https://github.com/598572/OkIM && cd OkIM
 sudo ./deploy/install.sh
 ```
 bash
@@ -114,7 +118,7 @@ flutter run
 
 ## 📜 歴史
 
-2024年5月に着手し、1年半を手作業で開発。2025年は「完成したけど、この先は？」という迷いの中でプロジェクトは沈黙。2026年初めに AI コラボレーションを全面導入し、書籍の執筆と並行してシステムをマイクロサービス + AI アシスタント形態へ再構築。2026年10月に全12章が完成し、旧リポジトリでの「再オープンソース化」の約束を果たしました。**完全なストーリー：[STORY.md](./STORY.md)**（中国語）。
+2024年5月に着手し、1年半を手作業で開発。2025年は「完成したけど、この先は？」という迷いの中でプロジェクトは沈黙。2026年初めに AI コラボレーションを全面導入し、書籍の執筆と並行してシステムをマイクロサービス + AI アシスタント形態へ再構築。2026年10月に原稿が完成し、書籍の付属コードをOkIMとして公開しました。**完全なストーリー：[STORY.md](./STORY.md)**（中国語）。
 
 ## 🤝 コントリビューション
 
@@ -128,8 +132,8 @@ Issue と PR を歓迎します。提出前に `flutter analyze` / `mvn test` �
 
 - 💬 **WeChat 公式アカウント**：蝎子莱莱爱打怪
 - 📝 **技術長文**：[Juejin（掘金）](https://juejin.cn/user/1239904847403927/posts)（IM 深掘りシリーズ + AI 協作実践、中国語）
-- 📖 **同名書籍**（清华大学出版社・執筆中・中国語）：プロトコル設計から 1対1/グループチャット、音声通話、セキュリティ監査、負荷テスト、AI アシスタントまでの12章
+- 📖 **関連書籍**（清华大学出版社・中国語）：プロトコル設計から 1対1/グループチャット、音声通話、セキュリティ監査、負荷テスト、AI アシスタントまでの13章
 
 ## 📄 ライセンス
 
-[Apache-2.0](./LICENSE)。商用ライセンス、プライベートデプロイ、技術サポートは WeChat 公式アカウントまでご連絡ください。
+本プロジェクトはOkIMコミュニティ学習ライセンスを採用し、非商用の学習・教育・研究・実験に無料で利用できます。対象となる内容の商用利用には事前の書面による許可が必要です。詳細はLICENSE、第三者の資料についてはNOTICE.mdをご覧ください。連絡先：WeChat h15230853779。

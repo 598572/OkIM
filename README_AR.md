@@ -6,13 +6,17 @@
 
 <p align="center">
 نظام مراسلة فورية جاهز للإنتاج، بُني من الصفر: خدمات مصغّرة Spring Cloud + حزمة Flutter كاملة (SDK / تطبيق / لوحة إدارة) + مساعد ذكاء اصطناعي<br>
-الشيفرة المصاحبة لفصول الكتاب الاثني عشر بالكامل (دار نشر جامعة تسينغهوا، قيد الإعداد)
+الشيفرة المصدرية المرافقة لكتاب 《驾驭存量项目：Claude Code+OpenCode实现AI全链路开发》
 </p>
+
+## إصدار الكتاب
+
+يطوّر الكتاب مشروع V1 القائم حتى V2. تحفظ علامة Git المسماة `v2` الحالة النهائية عند اكتمال الكتاب. استخدم هذه العلامة أو أرشيف الشيفرة المرافق للدراسة. يستمر التطوير انطلاقًا من هذا الإصدار في الفرع الافتراضي، بينما تبقى علامة `v2` ثابتة. للإصدارات الوسيطة راجع `repos/branches.md` في المواد المرافقة.
 
 <p align="center">
 <a href="https://github.com/598572/OkIM/stargazers"><img src="https://img.shields.io/github/stars/598572/OkIM?style=for-the-badge&logo=github" alt="Stars"></a>
 <a href="https://github.com/598572/OkIM/network/members"><img src="https://img.shields.io/github/forks/598572/OkIM?style=for-the-badge&logo=github" alt="Forks"></a>
-<a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue?style=for-the-badge" alt="License"></a>
+<a href="./LICENSE"><img src="https://img.shields.io/badge/License-Community%20Learning-blue?style=for-the-badge" alt="License"></a>
 <img src="https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 17">
 <img src="https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot 3">
 <img src="https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter 3">
@@ -85,7 +89,7 @@ flowchart LR
 > 一键部署脚本已就绪（beta）——`sudo ./deploy/install.sh`（Docker / systemd 双模式，说明见中文或英文 README）。
 
 ```bash
-git clone https://github.com/598572/OkIM && cd OkIM
+git clone --branch v2 https://github.com/598572/OkIM && cd OkIM
 sudo ./deploy/install.sh
 ```
 bash
@@ -113,7 +117,7 @@ flutter run
 
 ## 📜 المسيرة
 
-بدأ المشروع في مايو 2024 ببرمجة يدوية لمدة عام ونصف؛ في 2025 صمت المشروع وسط سؤال «انتهى العمل، وماذا بعد؟»؛ في مطلع 2026 تبنّى التعاون مع الذكاء الاصطناعي وأُعيد بناء النظام إلى خدمات مصغّرة + مساعد ذكي أثناء كتابة الكتاب؛ في أكتوبر 2026 اكتملت الفصول الاثنا عشر ووُفيت بوعيد إعادة فتح المصدر. **القصة الكاملة: [STORY.md](./STORY.md)** (بالصينية).
+بدأ المشروع في مايو 2024 ببرمجة يدوية لمدة عام ونصف؛ في 2025 صمت المشروع وسط سؤال «انتهى العمل، وماذا بعد؟»؛ في مطلع 2026 تبنّى التعاون مع الذكاء الاصطناعي وأُعيد بناء النظام إلى خدمات مصغّرة + مساعد ذكي أثناء كتابة الكتاب؛ في أكتوبر 2026 اكتملت المخطوطة وأُتيحت الشيفرة المرافقة باسم OkIM. **القصة الكاملة: [STORY.md](./STORY.md)** (بالصينية).
 
 ## 🤝 المساهمة
 
@@ -127,8 +131,8 @@ flutter run
 
 - 💬 **حساب WeChat الرسمي**: 蝎子莱莱爱打怪
 - 📝 **مقالات تقنية**: [Juejin (掘金)](https://juejin.cn/user/1239904847403927/posts) (سلسلة متعمقة في IM + ممارسات التعاون مع الذكاء الاصطناعي، بالصينية)
-- 📖 **الكتاب المرافق** (دار نشر جامعة تسينغهوا، قيد الإعداد، بالصينية): 12 فصلًا من تصميم البروتوكول إلى المحادثات والصوت والفيديو وتدقيق الأمان واختبار الضغط والمساعد الذكي
+- 📖 **الكتاب المرافق** (دار نشر جامعة تسينغهوا، بالصينية): 13 فصلًا من تصميم البروتوكول إلى المحادثات والصوت والفيديو وتدقيق الأمان واختبار الضغط والمساعد الذكي
 
 ## 📄 الترخيص
 
-[Apache-2.0](./LICENSE). للترخيص التجاري أو النشر الخاص أو الدعم الفني، تواصل عبر حساب WeChat الرسمي.
+يستخدم المشروع ترخيص OkIM للتعلم المجتمعي، مع استخدام مجاني للتعلم والتعليم والبحث والتجارب غير التجارية. يتطلب الاستخدام التجاري للمواد المشمولة إذنًا كتابيًا مسبقًا. راجع LICENSE للشروط وNOTICE.md لمواد الأطراف الثالثة. للتواصل: WeChat h15230853779.

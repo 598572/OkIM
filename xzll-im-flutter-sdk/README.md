@@ -2,7 +2,7 @@
 
 [![GitHub Stars](https://img.shields.io/github/stars/598572/xzll-im-sdk?style=flat-square&logo=github)](https://github.com/598572/xzll-im-sdk)
 [![GitHub Issues](https://img.shields.io/github/issues/598572/xzll-im-sdk?style=flat-square)](https://github.com/598572/xzll-im-sdk/issues)
-[![License](https://img.shields.io/github/license/598572/xzll-im-sdk?style=flat-square)](https://github.com/598572/xzll-im-sdk/blob/main/LICENSE)
+[![License](https://img.shields.io/badge/License-Community%20Learning-blue)](./LICENSE)
 [![Pub Version](https://img.shields.io/pub/v/xzll_im_sdk?style=flat-square)](https://pub.dev/packages/xzll_im_sdk)
 
 > 企业级即时通讯SDK，支持单聊、群聊、好友管理等功能
@@ -302,7 +302,7 @@ class _MyAppState extends State<MyApp> {
 
 ## 📄 许可证
 
-MIT License
+本项目采用《OkIM社区学习版许可协议》，免费用于非商业学习、教学、研究和实验；本许可覆盖内容的商业使用须事先取得作者书面授权。完整条款见LICENSE，第三方材料说明见OkIM仓库根目录NOTICE.md。
 
 ## 🤝 贡献
 

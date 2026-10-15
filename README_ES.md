@@ -6,13 +6,17 @@
 
 <p align="center">
 Un sistema de mensajería instantánea listo para producción, construido desde cero: microservicios Spring Cloud + stack completo en Flutter (SDK / app / consola de administración) + asistente de IA<br>
-Código de los 12 capítulos del libro homónimo (Editorial de la Universidad de Tsinghua, en preparación)
+Código fuente complementario de 《驾驭存量项目：Claude Code+OpenCode实现AI全链路开发》
 </p>
+
+## Versión del libro
+
+El libro desarrolla un proyecto V1 existente hasta V2. La etiqueta Git `v2` conserva el estado final al completar el libro. Utilice esta etiqueta o el archivo de código complementario. El desarrollo continuará desde esta versión en la rama predeterminada, manteniendo fija la etiqueta `v2`. Para versiones intermedias, consulte `repos/branches.md` en los materiales complementarios.
 
 <p align="center">
 <a href="https://github.com/598572/OkIM/stargazers"><img src="https://img.shields.io/github/stars/598572/OkIM?style=for-the-badge&logo=github" alt="Stars"></a>
 <a href="https://github.com/598572/OkIM/network/members"><img src="https://img.shields.io/github/forks/598572/OkIM?style=for-the-badge&logo=github" alt="Forks"></a>
-<a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue?style=for-the-badge" alt="License"></a>
+<a href="./LICENSE"><img src="https://img.shields.io/badge/License-Community%20Learning-blue?style=for-the-badge" alt="License"></a>
 <img src="https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 17">
 <img src="https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot 3">
 <img src="https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter 3">
@@ -86,7 +90,7 @@ flowchart LR
 > 一键部署脚本已就绪（beta）——`sudo ./deploy/install.sh`（Docker / systemd 双模式，说明见中文或英文 README）。
 
 ```bash
-git clone https://github.com/598572/OkIM && cd OkIM
+git clone --branch v2 https://github.com/598572/OkIM && cd OkIM
 sudo ./deploy/install.sh
 ```
 bash
@@ -114,7 +118,7 @@ flutter run
 
 ## 📜 Historia
 
-Comenzó en mayo de 2024, programado a mano durante año y medio; en 2025 el proyecto calló en una fase de «está terminado, ¿y ahora qué?»; a comienzos de 2026 abrazó la colaboración con IA y, mientras se escribía el libro, se reconstruyó como microservicios + asistente de IA; en octubre de 2026 se completaron los 12 capítulos y se cumplió la promesa de volver a abrir el código. **Historia completa: [STORY.md](./STORY.md)** (en chino).
+Comenzó en mayo de 2024, programado a mano durante año y medio; en 2025 el proyecto calló en una fase de «está terminado, ¿y ahora qué?»; a comienzos de 2026 abrazó la colaboración con IA y, mientras se escribía el libro, se reconstruyó como microservicios + asistente de IA; en octubre de 2026 se completó el manuscrito y se proporcionó el código complementario como OkIM. **Historia completa: [STORY.md](./STORY.md)** (en chino).
 
 ## 🤝 Contribuir
 
@@ -128,8 +132,8 @@ Issues y PRs son bienvenidos. Asegúrate de que `flutter analyze` / `mvn test` p
 
 - 💬 **Cuenta oficial de WeChat**: 蝎子莱莱爱打怪
 - 📝 **Artículos técnicos**: [Juejin (掘金)](https://juejin.cn/user/1239904847403927/posts) (serie de deep-dives de IM + prácticas de colaboración con IA, en chino)
-- 📖 **Libro complementario** (Editorial de la Universidad de Tsinghua, en preparación, en chino): 12 capítulos desde el diseño de protocolos hasta chats, audio/vídeo, auditoría de seguridad, pruebas de carga y el asistente de IA
+- 📖 **Libro complementario** (Editorial de la Universidad de Tsinghua, en chino): 13 capítulos desde el diseño de protocolos hasta chats, audio/vídeo, auditoría de seguridad, pruebas de carga y el asistente de IA
 
 ## 📄 Licencia
 
-[Apache-2.0](./LICENSE). Para licencias comerciales, despliegue privado y soporte técnico, contacta a través de la cuenta oficial de WeChat.
+Este proyecto utiliza la licencia de aprendizaje comunitario de OkIM: uso gratuito para aprendizaje, enseñanza, investigación y experimentos no comerciales. El uso comercial del material cubierto requiere autorización previa por escrito. Consulte LICENSE y NOTICE.md para los materiales de terceros. Contacto: WeChat h15230853779.
