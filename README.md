@@ -1,233 +1,224 @@
 <p align="center">
-简体中文 | <a href="./README_EN.md">English</a> | <a href="./README_JA.md">日本語</a> | <a href="./README_AR.md">العربية</a> | <a href="./README_ES.md">Español</a> | <a href="./README_RU.md">Русский</a>
-</p>
-
-<h1 align="center">OkIM</h1>
-
-<p align="center">
-从零到一搭起来的生产级即时通讯系统：Spring Cloud 微服务 + Flutter 全端（SDK / App / 管理后台）+ AI 助手<br>
-《驾驭存量项目：Claude Code+OpenCode实现AI全链路开发》配套源码
-</p>
-
-## 本书配套版本
-
-OkIM是《驾驭存量项目：Claude Code+OpenCode实现AI全链路开发》的配套项目。书中以已有的V1为起点，逐步演进到V2；Git标签`v2`固定保存本书完成时的V2终态。
-
-跟随本书学习完整项目时，请下载`v2`标签或使用随书源码包。后续功能将在这一版本基础上继续迭代，默认分支随开发推进更新；`v2`标签保留不动。各章过程中的源码快照、配置与实践材料，按随书资料的`repos/branches.md`选择。
-
-<p align="center">
-<a href="https://github.com/598572/OkIM/stargazers"><img src="https://img.shields.io/github/stars/598572/OkIM?style=for-the-badge&logo=github" alt="Stars"></a>
-<a href="https://github.com/598572/OkIM/network/members"><img src="https://img.shields.io/github/forks/598572/OkIM?style=for-the-badge&logo=github" alt="Forks"></a>
-<a href="https://github.com/598572/OkIM/issues"><img src="https://img.shields.io/github/issues/598572/OkIM?style=for-the-badge&logo=github" alt="Issues"></a>
-<a href="./LICENSE"><img src="https://img.shields.io/badge/License-Community%20Learning-blue?style=for-the-badge" alt="License"></a>
-<img src="https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 17">
-<img src="https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot 3">
-<img src="https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter 3">
+简体中文 · <a href="./README_EN.md">English</a> · <a href="./README_JA.md">日本語</a> · <a href="./README_AR.md">العربية</a> · <a href="./README_ES.md">Español</a> · <a href="./README_RU.md">Русский</a>
 </p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Netty-长连接-green" alt="Netty">
-<img src="https://img.shields.io/badge/RocketMQ-消息队列-orange" alt="RocketMQ">
-<img src="https://img.shields.io/badge/MongoDB-分片集群-47A248?logo=mongodb&logoColor=white" alt="MongoDB">
-<img src="https://img.shields.io/badge/Redis-哨兵-DC382D?logo=redis&logoColor=white" alt="Redis">
-<img src="https://img.shields.io/badge/Protobuf-二进制协议-blue" alt="Protobuf">
-<img src="https://img.shields.io/badge/WebRTC-音视频-333333?logo=webrtc&logoColor=white" alt="WebRTC">
-<img src="https://img.shields.io/badge/GetX-状态管理-8A2BE2" alt="GetX">
-<img src="https://img.shields.io/badge/FastAPI-AI服务-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="./assets/readme/hero.svg" width="100%" alt="OkIM：聊天、社交、音视频与 AI 助手；Java 服务端、Flutter SDK 与 App、Vue 管理后台、Python AI 服务组成一套全栈 IM 项目">
 </p>
 
-> 关于名字：项目原名 XZLL-IM，现更名 **OkIM**。子目录保留 `xzll-im-*` 命名，代码内组件（`OkColors` / `OkRadius` / `OkSheet`…）沿用 Ok 前缀。
+**OkIM 是一套持续迭代的全栈即时通讯项目**，将单聊群聊、朋友圈、音视频和 AI 消息助手放在同一套业务中。你可以运行完整项目，也可以沿着一条消息的发送、投递、存储和已读过程，学习各端怎样协作。
+
+这是《驾驭存量项目：Claude Code+OpenCode实现AI全链路开发》的配套源码：从已有 V1 出发，用 AI 协作推进需求、开发、测试、压测、安全审查与交付，形成书中的 V2。
 
 <p align="center">
-  <img src="./assets/readme/hero.svg" width="100%" alt="OkIM：一条命令跑起一整套生产级即时通讯；右侧对话示意展示注册、登录、好友、消息全链验证与已读回执">
+<a href="https://github.com/598572/OkIM/tree/v2"><img src="https://img.shields.io/badge/配套版本-v2-7C3AED?style=flat-square" alt="本书配套版本 v2"></a>
+<a href="./LICENSE"><img src="https://img.shields.io/badge/许可-社区学习版-4B5563?style=flat-square" alt="社区学习版：非商业学习免费，商业使用需授权"></a>
 </p>
 
-<p align="center">🔗 国内镜像：<a href="https://gitee.com/xzll-gitee/OkIM">gitee.com/xzll-gitee/OkIM</a>（与 GitHub 同步更新）</p>
+<p align="center">
+<a href="#showcase">实际界面</a> · <a href="#engineering">工程设计</a> · <a href="#quickstart">开始运行</a> · <a href="#source-map">源码导航</a> · <a href="https://github.com/598572/xzll-ai-im-book-companion">随书资料</a> · <a href="https://gitee.com/xzll-gitee/OkIM">Gitee 镜像</a>
+</p>
 
-## ✨ 它能做什么
+<a id="showcase"></a>
+## 从产品界面看项目
 
-- **单聊 / 群聊**：已读回执（单聊精确到条、群聊水位线）、消息漫游、离线同步、转发/合并转发、@提醒
-- **朋友圈**：微信级重做——九宫格发图、时间格式、点赞墙、楼层式评论、sticky 评论栏
-- **音视频通话**：WebRTC 信令 + 健壮性治理（断网重连、来电冲突、通话质量）
-- **发现页**：附近的人（定位上报 + 距离筛选）、打招呼（接受/拒绝）、话题、扫一扫
-- **AI 助手**：会话总结、任务执行轨迹、RAG 知识库，配套评测数据集与独立复核驱动的迭代流程
-- **管理后台**：用户/群/内容治理全流程
-- **压测全家桶**：Gatling 仿真 + Go 压测平台（编组、实时驾驶舱、ledger 档案），十万在线 + 15K 单聊混合场景
-- **安全治理**：服务间内部密钥（fail-closed 过滤器）、越权修复（IDOR）、密钥环境变量化
-- **CI/CD**：GitLab 流水线 push 即部署（validate → test → build → deploy，约 10 分钟全链）
+<p align="center">
+  <a href="./assets/readme/chat.png"><img src="./assets/readme/chat.png" width="280" alt="单聊界面：消息、已读标记与通话记录"></a>
+  &nbsp;&nbsp;
+  <a href="./assets/readme/moments.png"><img src="./assets/readme/moments.png" width="280" alt="朋友圈界面：九宫格图片、点赞与评论回复"></a>
+</p>
 
-## 🚀 快速开始
+<p align="center">单聊与通话记录 · 朋友圈图文互动（点击查看原图）</p>
 
-> 一键部署已完成 Linux 实机全链验证（注册 → 登录 → 好友 → 真机消息，全链落库推送 ✓）。
+<details>
+<summary><strong>查看 Vue 管理后台：数据看板与业务管理</strong></summary>
 
-### 环境要求
+<img src="./assets/readme/console.png" width="100%" alt="OkIM 管理后台：数据看板，以及用户、消息、群、话题、举报和 AI 管理入口">
 
-| 项 | 要求 |
+</details>
+
+以上为 2026 年 9 月实战中的真实界面，使用测试账号与测试数据；当前界面随项目迭代更新。后台展示的用户总数是测试数据规模。
+
+| 你能体验什么 | 已有功能 |
 |---|---|
-| 系统 | Linux x86_64（实机验证环境：CentOS 7 + Docker 26） |
-| Docker | 20.10+，含 Compose v2 插件 |
-| 构建工具 | JDK 21 + Maven 3.8+（首次构建服务镜像用） |
-| 资源 | 内存 ≥8G（不足时脚本自动创建 4G swap）、磁盘 ≥20G |
-| 端口 | 仅对外发布 **8090**，其余 21 个服务走内部网络 |
+| **消息与关系** | 单聊、群聊、好友管理、撤回、转发、已读状态、离线消息同步 |
+| **社交与互动** | 朋友圈图文、点赞与评论、话题、附近的人、打招呼 |
+| **音视频通话** | 音视频呼叫、群通话信令，以及通话状态与异常处理 |
+| **AI 消息助手** | 会话总结、历史消息问答、待办候选提取，保留原消息引用供用户核对 |
+| **管理与治理** | 用户、群、消息、举报、封禁、话题和 AI 任务管理 |
 
-### 一键部署（Docker 模式，默认）
+<a id="engineering"></a>
+## 值得读源码的地方
+
+这些功能依赖连接、协议、状态与数据存储的配合。下面这些问题，可以直接在仓库中找到实现：
+
+| 工程问题 | 项目中的处理方式 | 从哪里读 |
+|---|---|---|
+| **发送、重试、已读如何串起来** | `clientMsgId` 与 `msgId` 分工，配合回执、重试和读水位线处理消息状态 | [消息协议](./xzll-im-server/im-common/src/main/proto/message_service.proto) · [SDK 核心](./xzll-im-flutter-sdk/lib/src/core/xzll_im_client.dart) |
+| **网络切换后怎样继续聊天** | SDK 维护连接生命周期、本地消息库和待发队列，重连后继续处理待发消息 | [Flutter SDK](./xzll-im-flutter-sdk/lib/src/) |
+| **不同连接节点怎样投递消息** | Netty 长连接、节点间转发、RocketMQ 和离线消息处理共同组织投递 | [连接服务](./xzll-im-server/im-connect/) · [业务服务](./xzll-im-server/im-business/) |
+| **AI 怎样接入已有业务** | Java 管身份、权限和业务任务；Python 管模型调用、检索及任务执行；客户端展示结果和消息引用 | [AI 流程](./xzll-im-ai-service/app/flows/) · [AI 服务说明](./xzll-im-ai-service/README.md) |
+| **如何准备运行环境、分析容量** | 部署脚本组织中间件和应用初始化；Go 发压器提供场景配置、指标与报告 | [部署目录](./deploy/) · [压测工具](./xzll-im-server/im-stress-test/) |
+
+**如果你想学习 AI 开发如何进入真实工程**，配套[实战资料库](https://github.com/598572/xzll-ai-im-book-companion)还提供源码分析 Skill、取证 MCP、规格案例、产品打磨工作流、安全审查团队与 CI 配置，方便把方法迁移到自己的项目。
+
+<a id="quickstart"></a>
+## 开始运行
+
+### 1. 选择本书配套版本
+
+`v2` 固定保存书中 V1 → V2 的终态；`main` 继续承接后续开发。跟书学习完整项目时使用 `v2`，跟做具体章节时按[章节源码清单](https://github.com/598572/xzll-ai-im-book-companion/blob/main/repos/branches.md)选择历史快照。
 
 ```bash
-# 国内建议从 Gitee 克隆（GitHub 同步同版本）
-git clone --branch v2 https://gitee.com/xzll-gitee/OkIM.git && cd OkIM
-sudo ./deploy/install.sh
+git clone --branch v2 https://gitee.com/xzll-gitee/OkIM.git
+cd OkIM
 ```
 
-脚本自动完成以下步骤，全程无需人工干预：
+也可以从 GitHub 克隆：https://github.com/598572/OkIM.git
 
-1. 生成 `deploy/.env`（三把服务间密钥自动随机化，权限 600）
-2. Maven 打包并构建 8 个服务镜像（7 个 Java + 1 个 AI 服务）
-3. 启动全栈 22 个容器：9 中间件 + 8 应用 + 4 个一次性初始化 + nginx 入口
-4. 自动初始化数据：导入 Nacos 配置种子（9 个配置）、创建 9 个 MQ topic、建 Mongo 索引、建 MinIO bucket
-5. 注册 systemd（`okim.service`）并等待入口端口就绪
+### 2. 准备 Linux 服务端环境
 
-> ⏱️ 首次部署约 10~25 分钟（拉取基础镜像 + Maven 依赖下载），之后增量重建 3~5 分钟。
-
-### 部署完成后
+| 项目 | 准备条件 |
+|---|---|
+| 主机 | Linux x86_64；使用 systemd 时可托管整套服务 |
+| 容器 | Docker 20.10+、Compose v2 插件，Docker 服务已启动 |
+| 构建 | **JDK 21、Maven 3.8+**，以及 Git、OpenSSL |
+| 资源 | 建议至少 8 GB 内存、20 GB 可用磁盘，首次构建预留额外内存和依赖下载空间 |
+| 网络 | 能下载 Maven 依赖与容器镜像；客户端可访问服务器的 **8090** 端口 |
 
 ```bash
-systemctl start okim              # 启动整栈
-systemctl stop okim               # 停止整栈
-docker logs -f okim-business      # 跟踪单个服务日志
-docker compose -p okim ls         # 查看项目状态
+sudo ./deploy/install.sh --mode docker
 ```
 
-- **服务入口**：`http://<本机IP>:8090`（HTTP 与 WebSocket 同端口，nginx 唯一对外）
-- **全链探针**（返回 `"code":1` 即链路健康）：
+安装脚本生成 `deploy/.env` 和三把随机服务间密钥，构建 7 个 Java 服务及 AI 服务镜像，再启动中间件、初始化任务、应用和 nginx 入口。主机有 systemd 时会注册 `okim.service`。**App 和 Vue 管理后台前端分别构建**，见后文入口。
+
+部署配置见 [`deploy/env.example`](./deploy/env.example)。脚本生成的 `deploy/.env` 仅 root 可读写，后续修改时使用 `sudoedit deploy/.env`。手机连接地址通过后文的 `HOST` 编译参数设置；需要对公网提供服务时，先设置自己的中间件凭据、访问控制和 TLS。
+
+### 3. 检查服务，再连接 App
+
+```bash
+# 在仓库根目录查看容器状态和业务服务日志
+sudo docker compose -p okim --env-file deploy/.env -f deploy/docker-compose.okim.yml ps
+sudo docker logs -f okim-business
+```
+
+HTTP 与 WebSocket 共用 `http://<服务器IP>:8090` / `ws://<服务器IP>:8090` 入口。可先检查验证码接口是否响应：
 
 ```bash
 curl -X POST http://127.0.0.1:8090/im-auth/verify/code/send \
-     -H 'Content-Type: application/json' -d '{"phone":"13800000000"}'
+  -H 'Content-Type: application/json' \
+  -d '{"phone":"13800000000"}'
 ```
 
-- **应用日志**：`deploy/logs/<服务名>/`，或 `docker logs okim-<服务名>`
+该请求检查验证码接口的连通性。接着在两个客户端中完成注册、登录、添加好友、发送消息并查看已读状态，同时核对服务日志，走完自己的首次业务验证。
 
-### 无 Docker 主机？native 模式
+在装有 Flutter 的开发机上构建 Android App。当前 Dart SDK 要求为 `>=3.9.0 <4.0.0`，客户端通过本地路径引用同仓 SDK：
+
+```bash
+cd xzll-im-flutter-client
+flutter pub get
+# 将 192.168.1.100 替换为手机可访问的服务器 IP
+flutter build apk --dart-define=ENVIRONMENT=dev \
+  --dart-define=HOST=192.168.1.100 \
+  --dart-define=HTTP_PORT=8090 --dart-define=WS_PORT=8090
+```
+
+编译参数见[客户端环境配置](./xzll-im-flutter-client/lib/constant/app_config_env.dart)。Vue 管理后台从 [`xzll-im-console-web/`](./xzll-im-console-web/) 单独启动，开发代理配置位于 [`vite.config.ts`](./xzll-im-console-web/vite.config.ts)。
+
+<details>
+<summary><strong>AI 助手：接入真实模型</strong></summary>
+
+默认 `fake` 模型用于离线协议与故障流程调试。体验真实的消息总结、问答与待办提取时，在 `deploy/.env` 中配置模型服务：
+
+```dotenv
+AI_CHAT_PROVIDER=openai_compat
+AI_CHAT_BASE_URL=https://api.your-llm.com/v1
+AI_CHAT_API_KEY=your-api-key
+AI_CHAT_MODEL=your-model-name
+```
+
+然后在仓库根目录重建 AI 容器：
+
+```bash
+sudo docker compose -p okim --env-file deploy/.env \
+  -f deploy/docker-compose.okim.yml up -d --force-recreate okim-ai
+```
+
+向量检索还需按 [`xzll-im-ai-service/.env.example`](./xzll-im-ai-service/.env.example) 配置嵌入模型。Java 业务权限与 Python 执行流程的分工见 [AI 服务说明](./xzll-im-ai-service/README.md)。
+
+</details>
+
+<details>
+<summary><strong>运行管理、native 模式与常见问题</strong></summary>
+
+Docker 模式下，有 systemd 的主机可以使用：
+
+```bash
+sudo systemctl start okim
+sudo systemctl stop okim
+```
+
+需要将 Java 服务交给 systemd 分别管理时，在仓库根目录运行：
 
 ```bash
 sudo ./deploy/install.sh --mode native
 ```
 
-基础设施仍以容器运行（端口只发布到 127.0.0.1），7 个 Java 服务以 `okim-*.service` 裸跑 systemd，`systemctl start okim.target` 一键拉起、单服务可单独 restart。
+此模式仍用 Docker 运行基础设施，`okim.target` 用于统一启动 Java 服务；停止或重启某个服务时，操作对应的 `okim-*.service`。AI 服务按其[部署说明](./xzll-im-ai-service/README.md)单独准备。
 
-### AI 助手接入真实模型
+| 现象 | 检查位置 |
+|---|---|
+| 镜像拉取失败 | 检查镜像仓库访问与登录状态；MinIO 替代镜像构建文件见 [`deploy/tools/`](./deploy/tools/) |
+| 构建因内存不足中断 | 检查内存与 swap，先准备足够资源再构建 |
+| 手机连不上 | 核对服务器 IP、8090 端口、防火墙、同网段访问及路由器 AP 隔离设置 |
+| 8090 已被占用 | 调整 `deploy/.env` 中的 `OKIM_HTTP_PORT`，同时更新客户端编译参数 |
 
-默认使用 `fake` 离线模型，**开箱即用**（无需任何 API Key）。接入真实大模型只需改 `deploy/.env`：
+应用日志位于 `deploy/logs/`，也可以通过 `sudo docker logs okim-<服务名>` 查看。停止 Docker 栈并保留数据卷：
 
 ```bash
-AI_CHAT_PROVIDER=openai_compat
-AI_CHAT_BASE_URL=https://api.your-llm.com/v1
-AI_CHAT_API_KEY=sk-xxxx
-AI_CHAT_MODEL=your-model-name
+sudo systemctl disable --now okim
+sudo docker compose -p okim --env-file deploy/.env -f deploy/docker-compose.okim.yml down
 ```
 
-改完重建 AI 容器：`docker compose -p okim --env-file deploy/.env -f deploy/docker-compose.okim.yml up -d --force-recreate okim-ai`
+需要彻底清理时，先备份数据；`down -v` 会同时删除数据卷。
 
-### 常见问题
+</details>
 
-| 现象 | 处理 |
-|---|---|
-| minio 镜像拉取 401（quay.io 已强制登录） | 用 `deploy/tools/Dockerfile.minio-native` 自建镜像，`.env` 设 `OKIM_MINIO_IMAGE=okim-minio:latest` |
-| 构建时机身卡死 | 内存 <8G 触发，脚本已自动建 swap；老机器建议先手动加 swap |
-| 真机 App 连不上 | 检查服务器防火墙放行 8090；路由器 AP 隔领会拦截手机访问服务器 |
-| 端口 8090 被占 | `.env` 改 `OKIM_HTTP_PORT` 后重新 `up -d okim-nginx` |
+<a id="source-map"></a>
+## 源码导航
 
-### 客户端与卸载
-
-- **客户端**：Flutter 构建（`cd xzll-im-flutter-client && flutter build apk`），服务器地址在 `lib/constant/app_config_env.dart` 配置后重新打包；
-- **卸载**：`systemctl disable --now okim && docker compose -p okim --env-file deploy/.env -f deploy/docker-compose.okim.yml down -v`（`-v` 会一并删除数据卷，谨慎）。
-
-## 🏆 技术亮点
-
-> IM 的"欺骗性"在于看起来人人都能写，Demo 和生产级系统之间的差距，可能比 Java 和 JavaScript 的差距还大。这张表是两年踩坑换来的核心设计。
-
-**消息可靠性**
-
-| 难题 | 难在哪 | 解法 |
+| 模块 | 职责 | 主要技术 |
 |---|---|---|
-| 消息不丢 | 网络抖动、服务重启、客户端崩溃，任何一环都可能丢 | Redis ZSet 延迟重试队列 + RocketMQ 持久化兜底，5s→30s→300s 渐进重试，超限转离线存储 |
-| 消息重复 | 重试、重传、断线重连都会产生副本 | 双 ID 设计：`clientMsgId`（UUID）客户端去重 + `msgId`（雪花算法）服务端排序 |
-| 已读回执风暴 | 逐条 ACK 打爆带宽 | 水位线机制：只发一个 `lastReadMsgId`，服务端批量标记，一条指令搞定 |
+| [`xzll-im-server`](./xzll-im-server/) | 网关、认证、连接、业务、社交、后台服务与数据同步 | Java 21、Spring Boot 3、Spring Cloud、Netty、RocketMQ、MySQL、MongoDB、Redis |
+| [`xzll-im-flutter-sdk`](./xzll-im-flutter-sdk/) | 协议、连接管理、本地消息、重连与回执 | Dart、Protobuf、SQLite |
+| [`xzll-im-flutter-client`](./xzll-im-flutter-client/) | 聊天、社交、音视频与 AI 助手界面 | Flutter、GetX |
+| [`xzll-im-console-web`](./xzll-im-console-web/) | Web 管理后台 | Vue 3、Vite、Element Plus |
+| [`xzll-im-ai-service`](./xzll-im-ai-service/) | 模型调用、检索、助手作业与回调 | Python、FastAPI、LangGraph、MongoDB |
 
-**连接与状态**
+App 的请求入口按协议分流：**HTTP 经 nginx 到网关，WebSocket 经 nginx 到连接服务**。具体路由见 [`deploy/conf/nginx.conf`](./deploy/conf/nginx.conf)。管理后台的开发代理单独连接 `im-console`，默认目标端口为 `8084`，配置见 [`vite.config.ts`](./xzll-im-console-web/vite.config.ts)。
 
-| 难题 | 难在哪 | 解法 |
-|---|---|---|
-| 断线重连 | 移动端 WiFi↔4G 频繁切换，重连不能丢消息 | 指数退避自动重连（1s→30s）+ 待发队列 `_pendingSends` 重连后自动 flush |
-| 在线状态漂移 | 用户连在节点 A，节点 B 还以为他在线 | Netty IdleStateHandler 心跳 + stale channel 定时清理 |
+<p align="center">
+<img src="./assets/readme/architecture.svg" width="600" alt="OkIM 请求路径：App 的 HTTP 经 nginx 到网关，WebSocket 到连接服务；Vue 开发代理连接管理服务；Java 业务调用 Python AI 服务">
+</p>
 
-**协议与投递**
+## 配套资料、交流与贡献
 
-| 难题 | 难在哪 | 解法 |
-|---|---|---|
-| 协议开销 | JSON 体积大、解析慢，高频场景是瓶颈 | Protobuf 信封模式 + 字段级优化：`fixed64` 存雪花 ID、`bytes` 存 UUID、chatId 动态计算不传输 |
-| 跨节点投递 | 收发双方不在同一台连接节点 | 三层路由：本地直推 → gRPC 跨节点转发 → 离线推拉结合（通知轻推 + 打开按需拉） |
-| 群消息广播 | 500 人群一条消息全员送达 | RocketMQ 广播消费，每个 im-connect 只推本地在线成员，读扩散只存一份 |
+- **随书实战资料**：[GitHub](https://github.com/598572/xzll-ai-im-book-companion) · [Gitee](https://gitee.com/xzll-gitee/xzll-ai-im-book-companion)。按章节获取固定源码、配置、案例、记录和可复用工具。
+- **技术文章**：[蝎子莱莱爱打怪的掘金主页](https://juejin.cn/user/1239904847403927/posts)，分享 IM 原理与 AI 工程实践。
+- **联系作者**：微信 `h15230853779`；公众号「蝎子莱莱爱打怪」。
+- **参与改进**：欢迎提交 [Issue](https://github.com/598572/OkIM/issues) 或 [PR](https://github.com/598572/OkIM/pulls)，附复现步骤、相关日志和验证结果；架构与协议调整先讨论方案。
 
-## 📂 仓库结构
+OkIM 原名 XZLL-IM，子目录保留 `xzll-im-*` 命名。项目从独立开发逐步走向 AI 协作，更多经历见 [STORY.md](./STORY.md)。
 
-| 目录 | 说明 | 主要技术 |
-|---|---|---|
-| `xzll-im-server` | 服务端：网关 / 认证 / 业务 / 连接 / 社交 / 控制台 + 压测模块 | Java 17、Spring Boot 3、Spring Cloud、Netty、RocketMQ、MySQL、MongoDB、Redis、Nacos |
-| `xzll-im-flutter-sdk` | Flutter IM SDK（协议、连接管理、本地存储、已读回执） | Dart、protobuf、sqflite |
-| `xzll-im-flutter-client` | Flutter 客户端 App（聊天、朋友圈、音视频、AI 助手） | Flutter 3、GetX |
-| `xzll-im-console-web` | 管理后台前端 | Vue 3、Vite |
-| `xzll-im-ai-service` | AI 服务（助手任务队列、RAG、模型接入） | Python、FastAPI、MongoDB |
+<details>
+<summary>后续方向</summary>
 
-## 🏛️ 架构
+- uniapp SDK。
+- 补充更多产品演示与英文文档。
+- 基于本书 `v2` 继续完善功能、体验与工程实践。
 
-```mermaid
-flowchart LR
-    subgraph 客户端
-        A[Flutter App]
-        B[Console Web]
-    end
-    A -->|HTTPS / WebSocket| G[im-gateway<br/>网关+RBAC]
-    B --> G
-    G --> AUTH[im-auth<br/>认证]
-    G --> BIZ[im-business<br/>业务逻辑]
-    G --> SOC[im-social<br/>朋友圈/社交]
-    G --> CON[im-console<br/>后台服务]
-    BIZ <-->|RocketMQ| CONN[im-connect<br/>长连接推送]
-    BIZ --> DB[(MySQL / MongoDB / Redis)]
-    SOC --> DB
-    BIZ -.->|内部密钥调用| AI[im-ai-service<br/>AI 助手]
-    AI --> AIDB[(AI MongoDB)]
-```
+</details>
 
+## 许可
 
-## 🗺️ 路线图
-
-- [x] monorepo 聚合重构 + 六语 README
-- [x] 一键部署 `deploy/install.sh`（Docker / systemd 双模式）
-- [x] 一键部署 Linux 全链实机验证（注册 / 登录 / 好友 / 真机消息 ✓）
-- [ ] 真机截图与演示动图
-- [ ] uniapp SDK
-- [ ] 英文文档体系补全
-
-## 📜 历程
-
-2024 年 5 月立项，纯手搓一年半；2025 年项目沉寂，陷入"做完了，然后呢"的迷茫；2026 年初全面拥抱 AI 协作，边写书边把系统重构为微服务 + AI 助手形态；2026 年 10 月全书完成，以OkIM之名提供本书配套源码。**完整故事：[STORY.md](./STORY.md)**。
-
-## 🤝 参与贡献
-
-Issue 与 PR 都欢迎。提交前请确保 `flutter analyze` / `mvn test` 通过；涉及架构与协议的改动，请先开 Issue 讨论。
-
-## ⭐ Star 历史
-
-[![Star History Chart](https://api.star-history.com/svg?repos=598572/OkIM&type=Date)](https://star-history.com/#598572/OkIM&Date)
-
-## 📮 社区与配套
-
-- 💬 **公众号**：蝎子莱莱爱打怪
-- 📝 **技术长文**：[掘金主页](https://juejin.cn/user/1239904847403927/posts)（IM 干货系列 + AI 协作实践）
-- 📖 **配套书籍**（清华大学出版社）：全书十三章覆盖协议设计、单聊群聊、音视频、安全审计、压测到 AI 助手的完整演进
-
-## 📄 License
-
-本项目采用《OkIM社区学习版许可协议》，免费用于非商业学习、教学、研究和实验；本许可覆盖内容的商业使用须事先取得作者书面授权。完整条款见LICENSE，第三方材料说明见OkIM仓库根目录NOTICE.md。商业授权、私有化部署与技术支持，可联系作者微信h15230853779或公众号“蝎子莱莱爱打怪”。
+本项目采用[《OkIM 社区学习版许可协议》](./LICENSE)，免费用于非商业学习、教学、研究和实验；本许可覆盖内容的商业使用须事先取得作者书面授权。第三方材料见 [NOTICE.md](./NOTICE.md)。商业授权、私有化部署与技术支持，可通过上述微信或公众号联系作者。

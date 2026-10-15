@@ -1,0 +1,12 @@
+flowchart TB
+    App[Flutter App + SDK] --> N[nginx 入口]
+    Web[Vue 管理后台] -->|开发代理| Console[im-console]
+    N -->|HTTP| G[im-gateway]
+    N -->|WebSocket| C[im-connect]
+    G --> S[认证 / 业务 / 社交服务]
+    C <-->|消息流转| MQ[RocketMQ]
+    MQ <--> S
+    S --> D[(MySQL / MongoDB / Redis)]
+    Console --> D
+    S -->|内部调用| AI[Python AI 服务]
+    AI --> M[模型与检索]
