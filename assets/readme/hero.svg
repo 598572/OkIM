@@ -1,34 +1,107 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
-  <title id="title">OkIM · 全栈即时通讯与 AI 协作实战</title>
-  <desc id="desc">OkIM 将聊天、社交、音视频和 AI 助手组合为一个项目。五个模块分别是 Flutter App、Flutter SDK、Java 服务端、Vue 管理后台和 Python AI 服务。右侧展示模块关系示意。</desc>
-  <rect width="1200" height="300" rx="20" fill="#17121F"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" aria-labelledby="title desc">
+  <title id="title">OkIM · 生产级全栈分布式 IM 与 LangGraph/RAG AI 消息助手</title>
+  <desc id="desc">OkIM 全栈分布式即时通讯与 AI 工程实战开源项目（《驾驭存量项目：Claude Code+OpenCode实现AI全链路开发》配套源码），包含 15 万长连接、2.2 万条/s 单聊稳态压测、29 项 AI 安全修复闭环与 Flutter/Netty/Java/Python LangGraph+Qdrant 全链路架构。</desc>
+  <defs>
+    <radialGradient id="glow-teal" cx="82%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#0D9488" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0B1320" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-blue" cx="72%" cy="88%" r="42%">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0B1320" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1200" height="380" rx="20" fill="#0B1320"/>
+  <rect width="1200" height="380" rx="20" fill="url(#glow-teal)"/>
+  <rect width="1200" height="380" rx="20" fill="url(#glow-blue)"/>
+  <rect x="1" y="1" width="1198" height="378" rx="19" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+
   <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
-    <g id="project-title" transform="translate(56 0)">
-      <text x="0" y="59" fill="#C9C0DC" font-size="22" letter-spacing="2">全栈源码 · 真实项目 · AI 协作</text>
-      <text x="0" y="151" fill="#FFFFFF" font-size="90" font-weight="750">Ok<tspan fill="#C4A5FF">IM</tspan></text>
-      <text x="0" y="216" fill="#FFFFFF" font-size="38" font-weight="600">聊天 · 社交 · 音视频 · AI</text>
-      <text x="0" y="260" fill="#C9C0DC" font-size="24">《驾驭存量项目》配套项目</text>
+    <!-- Left column: Identity, Value, Metrics -->
+    <g id="title-block" transform="translate(52 0)">
+      <!-- Live status eyebrow -->
+      <circle cx="8" cy="56" r="5" fill="#10B981"/>
+      <circle cx="8" cy="56" r="9" fill="#10B981" fill-opacity="0.22"/>
+      <text x="26" y="62" fill="#5EEAD4" font-size="18" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" letter-spacing="0.8">PRODUCTION IM · AI ENGINEERING · V2</text>
+
+      <!-- Project Wordmark + Double-check IM motif -->
+      <text x="0" y="150" fill="#F8FAFC" font-size="84" font-weight="800" letter-spacing="-1">Ok<tspan fill="#2DD4BF">IM</tspan></text>
+      <g transform="translate(238 96)">
+        <rect width="136" height="36" rx="18" fill="#0F292E" stroke="#14B8A6" stroke-width="1.5"/>
+        <path d="M 16 19 L 21 24 L 30 13 M 23 19 L 28 24 L 37 13" fill="none" stroke="#2DD4BF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="48" y="24" fill="#CCFBF1" font-size="18" font-weight="600">全栈开源</text>
+      </g>
+
+      <!-- Value Proposition -->
+      <text x="0" y="198" fill="#E2E8F0" font-size="25" font-weight="600">生产级分布式 IM · LangGraph / RAG AI 助手</text>
+      <text x="0" y="232" fill="#94A3B8" font-size="18">《驾驭存量项目：Claude Code+OpenCode实现AI全链路开发》</text>
+      <text x="0" y="256" fill="#64748B" font-size="16">清华大学出版社配套实战源码 · Java / Flutter / Vue / Python</text>
+
+      <!-- Verified Metrics Strip -->
+      <g transform="translate(0 272)">
+        <rect x="0" y="0" width="178" height="68" rx="12" fill="#111C2E" stroke="#233554" stroke-width="1.2"/>
+        <text x="16" y="30" fill="#2DD4BF" font-size="22" font-weight="700">15 万</text>
+        <text x="16" y="55" fill="#CBD5E1" font-size="18">长连接零掉线</text>
+
+        <rect x="192" y="0" width="182" height="68" rx="12" fill="#111C2E" stroke="#233554" stroke-width="1.2"/>
+        <text x="208" y="30" fill="#2DD4BF" font-size="22" font-weight="700">2.2 万条/s</text>
+        <text x="208" y="55" fill="#CBD5E1" font-size="18">单聊稳态压测</text>
+
+        <rect x="388" y="0" width="182" height="68" rx="12" fill="#111C2E" stroke="#233554" stroke-width="1.2"/>
+        <text x="404" y="30" fill="#60A5FA" font-size="22" font-weight="700">29 项闭环</text>
+        <text x="404" y="55" fill="#CBD5E1" font-size="18">AI 安全审查修复</text>
+      </g>
     </g>
-    <g id="module-map" transform="translate(722 38)">
-      <g fill="none" stroke="#84729B" stroke-width="2">
-        <path d="M 192 38 H 222 V 112 H 244"/>
-        <path d="M 192 112 H 244"/>
-        <path d="M 192 186 H 222 V 112"/>
+
+    <!-- Right column: Native Message & AI Pipeline Proof Card -->
+    <g id="pipeline-card" transform="translate(658 36)">
+      <rect width="490" height="308" rx="16" fill="#0F192B" stroke="#243754" stroke-width="1.5"/>
+
+      <!-- Card Header -->
+      <circle cx="24" cy="24" r="5" fill="#334155"/>
+      <circle cx="42" cy="24" r="5" fill="#334155"/>
+      <circle cx="60" cy="24" r="5" fill="#334155"/>
+      <text x="80" y="30" fill="#94A3B8" font-size="18" font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace">MESSAGE &amp; AI PIPELINE</text>
+      <path d="M 418 24 L 423 29 L 432 18 M 425 24 L 430 29 L 439 18" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="446" y="30" fill="#10B981" font-size="18" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace">ACK</text>
+      <line x1="20" y1="44" x2="470" y2="44" stroke="#1E293B" stroke-width="1.2"/>
+
+      <!-- Vertical spine connectors -->
+      <path d="M 48 106 V 118 M 48 168 V 180 M 48 230 V 242" stroke="#2DD4BF" stroke-width="2" stroke-dasharray="3 3"/>
+
+      <!-- Row 1: Client / SDK -->
+      <g transform="translate(20 58)">
+        <rect width="450" height="48" rx="10" fill="#162338" stroke="#263B5C" stroke-width="1.2"/>
+        <rect x="0" y="0" width="5" height="48" rx="2.5" fill="#14B8A6"/>
+        <text x="20" y="31" fill="#F8FAFC" font-size="19" font-weight="600">Flutter App / SDK</text>
+        <text x="434" y="31" fill="#94A3B8" font-size="18" text-anchor="end">Protobuf · 断线重连</text>
       </g>
-      <g fill="#282033" stroke="#574563">
-        <rect x="0" y="10" width="192" height="56" rx="9"/>
-        <rect x="0" y="84" width="192" height="56" rx="9"/>
-        <rect x="0" y="158" width="192" height="56" rx="9"/>
-        <rect x="244" y="80" width="174" height="64" rx="9" fill="#6D28D9" stroke="#A78BFA"/>
+
+      <!-- Row 2: Connect / Gateway -->
+      <g transform="translate(20 120)">
+        <rect width="450" height="48" rx="10" fill="#162338" stroke="#263B5C" stroke-width="1.2"/>
+        <rect x="0" y="0" width="5" height="48" rx="2.5" fill="#14B8A6"/>
+        <text x="20" y="31" fill="#F8FAFC" font-size="19" font-weight="600">Nginx · Netty 长连接</text>
+        <text x="434" y="31" fill="#94A3B8" font-size="18" text-anchor="end">一致性哈希 · gRPC</text>
       </g>
-      <g fill="#F3EDF9" font-size="24" text-anchor="middle">
-        <text x="96" y="47">Flutter App</text>
-        <text x="96" y="121">Vue 管理后台</text>
-        <text x="96" y="195">Python AI</text>
-        <text x="331" y="121" font-weight="600">Java 服务端</text>
+
+      <!-- Row 3: Java Business & MQ -->
+      <g transform="translate(20 182)">
+        <rect width="450" height="48" rx="10" fill="#162338" stroke="#263B5C" stroke-width="1.2"/>
+        <rect x="0" y="0" width="5" height="48" rx="2.5" fill="#10B981"/>
+        <text x="20" y="31" fill="#F8FAFC" font-size="19" font-weight="600">Java 微服务 · RocketMQ</text>
+        <text x="434" y="31" fill="#94A3B8" font-size="18" text-anchor="end">Lua 去重 · 持久化</text>
       </g>
-      <text x="96" y="78" fill="#C4A5FF" font-size="18" text-anchor="middle">+ Flutter SDK</text>
-      <text x="418" y="244" fill="#B8ABC9" font-size="18" text-anchor="end">五个模块 · 同一套业务</text>
+
+      <!-- Row 4: Python AI RAG -->
+      <g transform="translate(20 244)">
+        <rect width="450" height="48" rx="10" fill="#142645" stroke="#2563EB" stroke-width="1.4"/>
+        <rect x="0" y="0" width="5" height="48" rx="2.5" fill="#3B82F6"/>
+        <text x="20" y="31" fill="#93C5FD" font-size="19" font-weight="600">Python AI · LangGraph</text>
+        <text x="434" y="31" fill="#BFDBFE" font-size="18" text-anchor="end">Qdrant 双路 RAG</text>
+      </g>
     </g>
   </g>
 </svg>

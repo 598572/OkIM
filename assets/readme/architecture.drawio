@@ -1,0 +1,286 @@
+<mxfile host="app.diagrams.net" modified="2026-12-25T15:32:00.000Z" agent="Antigravity" version="24.7.17">
+  <diagram id="okim-arch" name="OkIM System Architecture">
+    <mxGraphModel dx="1360" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="860" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Outer Frame -->
+        <mxCell id="frame" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="16" y="16" width="1268" height="828" as="geometry" />
+        </mxCell>
+
+        <!-- Two-Line Clean Header (Zero Collision) -->
+        <mxCell id="title" value="&lt;b style=&quot;font-size:22px;color:#0F172A;&quot;&gt;OkIM 生产级全栈分布式 IM 与 AI 消息助手系统架构&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="40" y="28" width="600" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="&lt;span style=&quot;font-size:13px;color:#475569;&quot;&gt;Java 21 微服务 · Netty 长连接 + gRPC 跨节点转发 · RocketMQ 异步削峰 · Java 权限边界 + Python LangGraph / Qdrant 双路 RAG&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="840" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="divider" value="" style="line;strokeWidth=1.2;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#E2E8F0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="1220" height="8" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== LAYER 1: CLIENTS (Zero-Crossing Column Alignment!) ==================== -->
+        <mxCell id="lane-client" value="&lt;b style=&quot;color:#0F766E;font-size:13px;&quot;&gt;01 · 客户端与压测层（Client &amp;amp; LoadGen）&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#99F6E4;strokeWidth=1.5;dashed=1;dashPattern=6 4;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="40" y="108" width="800" height="114" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c-flutter" value="&lt;b style=&quot;font-size:14px;&quot;&gt;Flutter App + 自研 IM SDK&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11.5px;&quot; color=&quot;#475569&quot;&gt;Protobuf 编解码 · SQLite 本地库 · 双 ID 回执 · 断线重连&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.5;fontColor=#0F172A;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="58" y="144" width="308" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Swapped: Go Stress directly above im-connect, Vue directly above im-gateway! -->
+        <mxCell id="c-stress" value="&lt;b style=&quot;font-size:14px;&quot;&gt;Go 分布式压测器&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11.5px;&quot; color=&quot;#475569&quot;&gt;15 万连接 · 2.2 万/s 稳态发压&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.3;fontColor=#0F172A;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="384" y="144" width="206" height="62" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c-vue" value="&lt;b style=&quot;font-size:14px;&quot;&gt;Vue 3 管理后台&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11.5px;&quot; color=&quot;#475569&quot;&gt;数据看板 · 敏感词 / 封禁 · AI 治理&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.3;fontColor=#0F172A;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="608" y="144" width="214" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== LAYER 2: EDGE & CONNECT ==================== -->
+        <mxCell id="lane-edge" value="&lt;b style=&quot;color:#0F766E;font-size:13px;&quot;&gt;02 · 统一入口与长连接接入层（Edge &amp;amp; Access）&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1.5;dashed=1;dashPattern=6 4;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="40" y="264" width="800" height="134" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-nginx" value="&lt;b style=&quot;font-size:14px;&quot;&gt;Nginx 统一入口 (:8090)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11.5px;&quot; color=&quot;#475569&quot;&gt;HTTP / WebSocket 协议分流&lt;br&gt;一致性哈希路由 · TLS 终止&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ECFDF5;strokeColor=#10B981;strokeWidth=1.5;fontColor=#0F172A;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="58" y="302" width="212" height="72" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-connect" value="&lt;b style=&quot;font-size:14px;&quot;&gt;im-connect（Netty 集群）&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11.5px;&quot; color=&quot;#475569&quot;&gt;WebSocket 长连接 · 心跳保活 · 三维限流&lt;br&gt;gRPC 跨节点转发 · 在线状态维护&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#0F172A;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="304" y="302" width="278" height="72" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-gateway" value="&lt;b style=&quot;font-size:14px;&quot;&gt;im-gateway（API 网关）&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11.5px;&quot; color=&quot;#475569&quot;&gt;5 层 Filter 链 · JWT 双重校验&lt;br&gt;Redis RBAC 通配符鉴权&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#F8FAFC;strokeColor=#475569;strokeWidth=1.4;fontColor=#0F172A;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="608" y="302" width="214" height="72" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== LAYER 3: MICROSERVICES & MQ ==================== -->
+        <mxCell id="lane-biz" value="&lt;b style=&quot;color:#0F172A;font-size:13px;&quot;&gt;03 · 核心微服务集群与异步事件总线（Java 21 · Spring Cloud · RocketMQ）&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=5;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1.5;dashed=1;dashPattern=6 4;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="40" y="444" width="800" height="178" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b-mq" value="&lt;b style=&quot;font-size:14px;color:#9A3412;&quot;&gt;RocketMQ 事件总线&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11.5px;&quot; color=&quot;#7C2D12&quot;&gt;消息削峰解耦 · 离线投递 · 群广播扇出 · 异步落库&lt;/font&gt;" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;size=0.05;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=1.5;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="58" y="482" width="446" height="54" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b-rtc" value="&lt;b style=&quot;font-size:13.5px;color:#5B21B6;&quot;&gt;WebRTC / LiveKit SFU&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11.5px;&quot; color=&quot;#6D28D9&quot;&gt;单聊与群聊音视频通话信令 / 媒体流&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.4;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="524" y="482" width="298" height="54" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b-business" value="&lt;b style=&quot;font-size:13.5px;&quot;&gt;im-business&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot; color=&quot;#475569&quot;&gt;单聊/群聊 · 已读水位线&lt;br&gt;AI 权限复核 · 业务编排&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#F0F9FF;strokeColor=#0284C7;strokeWidth=1.5;fontColor=#0F172A;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="58" y="550" width="206" height="56" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b-auth" value="&lt;b style=&quot;font-size:13.5px;&quot;&gt;im-auth&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot; color=&quot;#475569&quot;&gt;OAuth2 · 多端 Token&lt;br&gt;RLock 分布式锁&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.3;fontColor=#0F172A;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="280" y="550" width="170" height="56" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b-social" value="&lt;b style=&quot;font-size:13.5px;&quot;&gt;im-social&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot; color=&quot;#475569&quot;&gt;朋友圈 · 话题 · 附近的人&lt;br&gt;好友关系与打招呼&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.3;fontColor=#0F172A;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="466" y="550" width="176" height="56" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b-console" value="&lt;b style=&quot;font-size:13.5px;&quot;&gt;im-console&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot; color=&quot;#475569&quot;&gt;风控举报 · 封禁治理&lt;br&gt;AI 任务管理&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.3;fontColor=#0F172A;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="658" y="550" width="164" height="56" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== LAYER 4: DATA & INFRA ==================== -->
+        <mxCell id="lane-data" value="&lt;b style=&quot;color:#334155;font-size:13px;&quot;&gt;04 · 多模存储与基础设施层（Storage &amp;amp; Infra）&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=5;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1.5;dashed=1;dashPattern=6 4;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="40" y="662" width="800" height="158" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d-mysql" value="&lt;b style=&quot;font-size:13.5px;&quot;&gt;MySQL&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot; color=&quot;#475569&quot;&gt;用户 / 好友 / 群组&lt;br&gt;交易与管理元数据&lt;/font&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.4;fontColor=#0F172A;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="58" y="700" width="174" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d-mongo" value="&lt;b style=&quot;font-size:13.5px;&quot;&gt;MongoDB&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot; color=&quot;#475569&quot;&gt;海量聊天消息持久化&lt;br&gt;历史同步 / 会话归档&lt;/font&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#ECFDF5;strokeColor=#10B981;strokeWidth=1.4;fontColor=#0F172A;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="252" y="700" width="176" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d-redis" value="&lt;b style=&quot;font-size:13.5px;&quot;&gt;Redis / Lua&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot; color=&quot;#475569&quot;&gt;长连接路由 · Lua 去重&lt;br&gt;ZSet 重试 · 未读计数&lt;/font&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#FEF2F2;strokeColor=#EF4444;strokeWidth=1.4;fontColor=#0F172A;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="448" y="700" width="180" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d-infra" value="&lt;b style=&quot;font-size:13.5px;&quot;&gt;Nacos · MinIO&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot; color=&quot;#475569&quot;&gt;注册中心 / 动态配置&lt;br&gt;图片语音对象存储&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.3;fontColor=#0F172A;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="648" y="710" width="174" height="82" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== RIGHT SWIMLANE: PYTHON AI ENGINE (Wide 90px Highway Gap!) ==================== -->
+        <mxCell id="lane-ai" value="&lt;b style=&quot;color:#1D4ED8;font-size:13.5px;&quot;&gt;Python AI 服务与 RAG 引擎（FastAPI）&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.8;verticalAlign=top;align=left;spacingLeft=16;spacingTop=10;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="928" y="108" width="332" height="712" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ai-boundary" value="&lt;b style=&quot;font-size:13.5px;color:#1E3A8A;&quot;&gt;安全边界与权限复核&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11.5px;&quot; color=&quot;#1E40AF&quot;&gt;校验会话 / 群成员访问权限&lt;br&gt;待办写入强制人工确认闭环&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="948" y="156" width="292" height="72" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ai-graph" value="&lt;b style=&quot;font-size:14px;color:#1E3A8A;&quot;&gt;LangGraph 任务编排工作流&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11.5px;&quot; color=&quot;#334155&quot;&gt;• 会话分段总结（窗口切分）&lt;br&gt;• 历史消息连续问答（带原消息引用）&lt;br&gt;• 待办候选提取 + 原生工具补查&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.8;align=left;spacingLeft=14;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="948" y="268" width="292" height="112" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ai-rag" value="&lt;b style=&quot;font-size:13.5px;color:#0F766E;&quot;&gt;混合检索与融合重排（RAG）&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11.5px;&quot; color=&quot;#334155&quot;&gt;向量语义检索 + 关键词 BM25 双路召回&lt;br&gt;RRF 倒排融合 + 重排打分&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.5;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="948" y="422" width="292" height="76" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ai-qdrant" value="&lt;b style=&quot;font-size:13.5px;color:#1E3A8A;&quot;&gt;Qdrant 向量库&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot; color=&quot;#475569&quot;&gt;消息分片 Embedding&lt;br&gt;会话级元数据过滤&lt;/font&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="948" y="540" width="138" height="98" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ai-llm" value="&lt;b style=&quot;font-size:13.5px;color:#1E3A8A;&quot;&gt;LLM / Embedding&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot; color=&quot;#475569&quot;&gt;OpenAI 兼容接口&lt;br&gt;支持 fake 离线调试&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="1102" y="550" width="138" height="82" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ai-eval" value="&lt;b style=&quot;font-size:13.5px;color:#0F172A;&quot;&gt;离线评测与质量观测&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11.5px;&quot; color=&quot;#475569&quot;&gt;4 种检索方案对照 · 量化质量 / 时延 / Token 成本&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=1.4;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="948" y="680" width="292" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ai-badge" value="&lt;b style=&quot;font-size:11.5px;color:#1E40AF;&quot;&gt;结果回调业务层 · 前端展示原消息引用卡片&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#FFFFFF;strokeColor=#93C5FD;strokeWidth=1.2;fontFamily=PingFang SC;" vertex="1" parent="1">
+          <mxGeometry x="958" y="762" width="272" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ZERO-CROSSING CONNECTORS ==================== -->
+        <!-- Tier 1 -> Tier 2: Three Parallel Straight Vertical Connectors! -->
+        <mxCell id="edge-fl-ng" value="HTTP / WS + Protobuf" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0D9488;strokeWidth=2;fontColor=#0F766E;fontSize=11;fontStyle=1;labelBackgroundColor=#F8FAFC;fontFamily=PingFang SC;" edge="1" parent="1" source="c-flutter" target="e-nginx">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="164" y="242" />
+              <mxPoint x="164" y="242" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="edge-st-cn" value="WS 压测流" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0D9488;strokeWidth=1.6;dashed=1;fontColor=#0F766E;fontSize=11;labelBackgroundColor=#F8FAFC;fontFamily=PingFang SC;" edge="1" parent="1" source="c-stress" target="e-connect">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="466" y="242" />
+              <mxPoint x="466" y="242" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="edge-vue-gw" value="HTTP / 管理 API" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#64748B;strokeWidth=1.6;fontColor=#475569;fontSize=11;labelBackgroundColor=#F8FAFC;fontFamily=PingFang SC;" edge="1" parent="1" source="c-vue" target="e-gateway">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Inside Tier 2: Nginx -> Connect (WS) & Nginx -> Gateway (HTTP via top rail y=290) -->
+        <mxCell id="edge-ng-cn" value="WS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0D9488;strokeWidth=2;fontColor=#0F766E;fontSize=11;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=PingFang SC;" edge="1" parent="1" source="e-nginx" target="e-connect">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge-ng-gw" value="HTTP 分流" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#475569;strokeWidth=1.6;fontColor=#475569;fontSize=11;labelBackgroundColor=#FFFFFF;fontFamily=PingFang SC;" edge="1" parent="1" source="e-nginx" target="e-gateway">
+          <mxGeometry x="-0.52" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="164" y="388" />
+              <mxPoint x="668" y="388" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Tier 2 -> Tier 3: Clean Non-Overlapping Channels! -->
+        <mxCell id="edge-cn-mq" value="上行 / 下行消息" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=classic;endArrow=classic;strokeColor=#EA580C;strokeWidth=2;fontColor=#9A3412;fontSize=11;fontStyle=1;labelBackgroundColor=#F8FAFC;fontFamily=PingFang SC;" edge="1" parent="1" source="e-connect" target="b-mq">
+          <mxGeometry x="-0.15" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="438" y="422" />
+              <mxPoint x="438" y="422" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="edge-gw-biz" value="路由转发" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#475569;strokeWidth=1.8;fontColor=#475569;fontSize=11;labelBackgroundColor=#F8FAFC;fontFamily=PingFang SC;" edge="1" parent="1" source="e-gateway" target="lane-biz">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="740" y="420" />
+              <mxPoint x="740" y="420" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- RocketMQ <-> Business -->
+        <mxCell id="edge-mq-biz" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=classic;endArrow=classic;strokeColor=#EA580C;strokeWidth=1.8;" edge="1" parent="1" source="b-mq" target="b-business">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Business -> Storage Layer -->
+        <mxCell id="edge-biz-mysql" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3B82F6;strokeWidth=1.6;" edge="1" parent="1" source="b-business" target="d-mysql">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-biz-mongo" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#10B981;strokeWidth=1.6;" edge="1" parent="1" source="b-business" target="d-mongo">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="200" y="642" />
+              <mxPoint x="340" y="642" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-auth-redis" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#EF4444;strokeWidth=1.6;" edge="1" parent="1" source="b-auth" target="d-redis">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="365" y="636" />
+              <mxPoint x="538" y="636" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Clean Highway (x=864 & x=902): Java <-> Python AI + MongoDB -> RAG -->
+        <mxCell id="edge-java-ai" value="调用&lt;br&gt;与回调" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=classic;endArrow=classic;strokeColor=#2563EB;strokeWidth=2.2;fontColor=#1D4ED8;fontSize=11;fontStyle=1;labelBackgroundColor=#F8FAFC;fontFamily=PingFang SC;" edge="1" parent="1" source="lane-biz" target="ai-boundary">
+          <mxGeometry x="0.1" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="872" y="530" />
+              <mxPoint x="872" y="192" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="edge-mongo-ai" value="消息&lt;br&gt;索引" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0D9488;strokeWidth=1.8;dashed=1;fontColor=#0F766E;fontSize=11;labelBackgroundColor=#F8FAFC;fontFamily=PingFang SC;" edge="1" parent="1" source="lane-data" target="ai-rag">
+          <mxGeometry x="-0.15" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="904" y="742" />
+              <mxPoint x="904" y="460" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Internal AI Engine Edges -->
+        <mxCell id="edge-ai-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2563EB;strokeWidth=1.8;" edge="1" parent="1" source="ai-boundary" target="ai-graph">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-ai-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=classic;endArrow=classic;strokeColor=#0D9488;strokeWidth=1.8;" edge="1" parent="1" source="ai-graph" target="ai-rag">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-ai-3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=classic;endArrow=classic;strokeColor=#2563EB;strokeWidth=1.6;" edge="1" parent="1" source="ai-rag" target="ai-qdrant">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1017" y="518" />
+              <mxPoint x="1017" y="518" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-ai-4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=classic;endArrow=classic;strokeColor=#2563EB;strokeWidth=1.6;" edge="1" parent="1" source="ai-rag" target="ai-llm">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1171" y="518" />
+              <mxPoint x="1171" y="518" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-ai-5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1D4ED8;strokeWidth=1.5;dashed=1;" edge="1" parent="1" source="ai-qdrant" target="ai-eval">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1017" y="658" />
+              <mxPoint x="1094" y="658" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-ai-6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1D4ED8;strokeWidth=1.5;dashed=1;" edge="1" parent="1" source="ai-llm" target="ai-eval">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1171" y="658" />
+              <mxPoint x="1094" y="658" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
