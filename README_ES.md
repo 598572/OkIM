@@ -1,139 +1,178 @@
 <p align="center">
-<a href="./README.md">简体中文</a> | <a href="./README_EN.md">English</a> | <a href="./README_JA.md">日本語</a> | <a href="./README_AR.md">العربية</a> | Español | <a href="./README_RU.md">Русский</a>
+<a href="./README.md">简体中文</a> · <a href="./README_EN.md">English</a> · <a href="./README_JA.md">日本語</a> · <a href="./README_AR.md">العربية</a> · Español · <a href="./README_RU.md">Русский</a>
 </p>
-
-<h1 align="center">OkIM</h1>
 
 <p align="center">
-Un sistema de mensajería instantánea listo para producción, construido desde cero: microservicios Spring Cloud + stack completo en Flutter (SDK / app / consola de administración) + asistente de IA<br>
-Código fuente complementario de 《驾驭存量项目：Claude Code+OpenCode实现AI全链路开发》
+  <img src="./assets/readme/hero.svg" width="100%" alt="OkIM: Sistema distribuido de mensajería instantánea listo para producción con asistente de IA LangGraph/RAG, 150K conexiones persistentes, 22K msg/s y 29 hallazgos de seguridad cerrados">
 </p>
-
-## Versión del libro
-
-El libro desarrolla un proyecto V1 existente hasta V2. La etiqueta Git `v2` conserva el estado final al completar el libro. Utilice esta etiqueta o el archivo de código complementario. El desarrollo continuará desde esta versión en la rama predeterminada, manteniendo fija la etiqueta `v2`. Para versiones intermedias, consulte `repos/branches.md` en los materiales complementarios.
 
 <p align="center">
-<a href="https://github.com/598572/OkIM/stargazers"><img src="https://img.shields.io/github/stars/598572/OkIM?style=for-the-badge&logo=github" alt="Stars"></a>
-<a href="https://github.com/598572/OkIM/network/members"><img src="https://img.shields.io/github/forks/598572/OkIM?style=for-the-badge&logo=github" alt="Forks"></a>
-<a href="./LICENSE"><img src="https://img.shields.io/badge/License-Community%20Learning-blue?style=for-the-badge" alt="License"></a>
-<img src="https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 17">
-<img src="https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot 3">
-<img src="https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter 3">
+  <a href="https://github.com/598572/OkIM/tree/v2"><img src="https://img.shields.io/badge/Versión%20Libro-v2-0F766E?style=flat-square" alt="Versión del libro v2"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/Licencia-Aprendizaje%20Comunitario-334155?style=flat-square" alt="Licencia de Aprendizaje Comunitario"></a>
+  <img src="https://img.shields.io/badge/Backend-Java%2021%20%7C%20Netty%20%7C%20gRPC-0D9488?style=flat-square" alt="Java 21 Netty gRPC">
+  <img src="https://img.shields.io/badge/AI-FastAPI%20%7C%20LangGraph%20%7C%20Qdrant-2563EB?style=flat-square" alt="FastAPI LangGraph Qdrant">
+  <img src="https://img.shields.io/badge/Clients-Flutter%20%7C%20Vue%203-475569?style=flat-square" alt="Flutter and Vue 3">
 </p>
-
-> Sobre el nombre: el proyecto se llamaba XZLL-IM y ahora es **OkIM**. Los subdirectorios conservan el nombrado `xzll-im-*` y los componentes del código (`OkColors` / `OkRadius` / `OkSheet`…) mantienen el prefijo Ok.
 
 <p align="center">
-  <img src="./assets/readme/hero.svg" width="100%" alt="OkIM: one command boots a full production-grade IM system; chat mock shows the verified end-to-end flow">
+  <a href="#showcase">Interfaces</a> ·
+  <a href="#benchmarks">Benchmarks y Seguridad</a> ·
+  <a href="#architecture">Arquitectura</a> ·
+  <a href="#book">Libro Complementario</a> ·
+  <a href="#quickstart">Inicio Rápido</a> ·
+  <a href="#source-map">Mapa de Código</a> ·
+  <a href="https://gitee.com/xzll-gitee/OkIM">Espejo Gitee</a>
 </p>
 
-## ✨ Qué hace
+---
 
-- **Chat 1:1 y grupal**: confirmaciones de lectura (mensaje a mensaje en 1:1, marca de agua en grupos), itinerancia de mensajes, sincronización offline, reenvío simple y combinado, menciones @
-- **Momentos**: reconstruido al nivel de WeChat — publicación en cuadrícula de 3×3, formato de tiempo, muro de likes, comentarios por hilos, barra de comentarios fija
-- **Llamadas de voz y vídeo**: señalización WebRTC + robustez (reconexión tras cortes de red, conflicto de llamadas, calidad de llamada)
-- **Descubrir**: gente cerca (reporte de ubicación + filtro por distancia), saludos (aceptar/rechazar), temas, escáner QR
-- **Asistente de IA**: resúmenes de conversación, trazas de ejecución de tareas, base de conocimiento RAG — con dataset de evaluación e iteración basada en revisión independiente
-- **Consola de administración**: gobernanza completa de usuarios/grupos/contenidos
-- **Suite de pruebas de carga**: simulaciones Gatling + plataforma en Go (orquestación de escenarios, panel en vivo, archivo ledger); escenario mixto de 100k conectados + 15K chats 1:1 simultáneos
-- **Seguridad**: claves internas entre servicios (filtro fail-closed), corrección de IDOR, secretos únicamente por variables de entorno
-- **CI/CD**: pipeline de GitLab con despliegue al hacer push (validate → test → build → deploy, cadena completa en ~10 minutos)
+**OkIM es un proyecto full-stack distribuido de mensajería instantánea (IM) e ingeniería de IA evolucionado con estándares de producción.** Integra chat 1:1 y grupal de alta concurrencia, feed social tipo Momentos, llamadas de audio/vídeo WebRTC y un **asistente de mensajes con IA sobre LangGraph + Qdrant RAG**, abarcando microservicios Java 21, SDK y app Flutter propios, consola web Vue 3 y servicio de IA en Python.
 
-## 🏆 Puntos técnicos destacados
+Este repositorio contiene el código fuente complementario del libro de Tsinghua University Press ***《驾驭存量项目：Claude Code+OpenCode实现AI全链路开发》*** (publicación prevista a finales de diciembre de 2026): partiendo de una base existente V1, recorre desarrollo guiado por especificaciones, entrega multiplataforma, 17 rondas de pruebas de carga, auditoría de seguridad multi-rol con IA y despliegue CI/CD hasta la versión abierta `v2`.
 
-> El «engaño» de la mensajería instantánea es que parece que cualquiera puede escribir una; la distancia entre una demo y un sistema de producción puede ser mayor que la que hay entre Java y JavaScript. Esta tabla costó dos años de cicatrices de combate.
+---
 
-| Problema | Por qué es difícil | Solución |
-|---|---|---|
-| Cero pérdida de mensajes | Un giro de red, reinicio o cuelgue puede perder mensajes en cualquier salto | Cola de reintentos diferidos en Redis ZSet + respaldo persistente en RocketMQ; reintentos progresivos 5s→30s→300s |
-| Sin duplicados | Reintentos, retransmisiones y reconexiones crean copias | Doble ID: `clientMsgId` (UUID) deduplica en el cliente + `msgId` (snowflake) ordena en el servidor |
-| Tormenta de confirmaciones de lectura | Los ACK mensaje a mensaje saturan el ancho de banda | Mecanismo de marca de agua: un solo `lastReadMsgId` y el servidor marca todo en lote |
-| Reconexión | La red móvil alterna entre Wi-Fi y 4G sin permitirse pérdida | Reconexión con backoff exponencial (1s→30s) + cola pendiente `_pendingSends` vaciada automáticamente |
-| Sobrecoste del protocolo | JSON es pesado y lento de parsear, un cuello de botella a alta frecuencia | Patrón sobre de Protobuf + optimización de campos `fixed64`/`bytes`; chatId calculado, nunca transmitido |
-| Entrega entre nodos | Emisor y receptor en nodos de conexión distintos | Enrutado de tres niveles: push local → reenvío gRPC → push-pull offline |
-| Difusión grupal | Un mensaje debe llegar a los 500 miembros del grupo | Consumo en difusión de RocketMQ; cada im-connect solo empuja a sus conectados locales, con almacenamiento de lectura única |
+<a id="showcase"></a>
+## Interfaces del Producto
 
-## 📂 Estructura del repositorio
+<p align="center">
+  <img src="./assets/readme/showcase.webp" width="100%" alt="Interfaces reales de OkIM: lista de conversaciones con no leídos y @menciones, Momentos con comentarios y consola administrativa Vue 3">
+</p>
 
-| Directorio | Descripción | Tecnologías principales |
-|---|---|---|
-| `xzll-im-server` | Servidor: gateway / auth / business / connection / social / console + módulos de pruebas de carga | Java 17, Spring Boot 3, Spring Cloud, Netty, RocketMQ, MySQL, MongoDB, Redis, Nacos |
-| `xzll-im-flutter-sdk` | SDK de IM para Flutter (protocolo, gestión de conexiones, almacenamiento local, confirmaciones de lectura) | Dart, protobuf, sqflite |
-| `xzll-im-flutter-client` | App cliente Flutter (chat, momentos, llamadas, asistente de IA) | Flutter 3, GetX |
-| `xzll-im-console-web` | Frontend de la consola de administración | Vue 3, Vite |
-| `xzll-im-ai-service` | Servicio de IA (cola de tareas del asistente, RAG, acceso a modelos) | Python, FastAPI, MongoDB |
+> Capturas reales de pruebas en septiembre de 2026 con cuentas y datos de prueba.
 
-## 🏛️ Arquitectura
+| Dominio | Capacidades Implementadas |
+| :--- | :--- |
+| **Mensajería y Contactos** | Chat 1:1 y grupal, solicitudes de amistad, retirada y reenvío, confirmaciones de lectura multidispositivo, sincronización offline, no leídos y `@menciones` |
+| **Social y Llamadas** | Momentos con cuadrícula de 9 fotos, likes y comentarios anidados, temas, gente cerca y señalización WebRTC / LiveKit |
+| **Asistente de IA** | Resúmenes segmentados de chats, preguntas con citas verificables a mensajes originales y extracción de tareas con confirmación humana |
+| **Administración y Gobernanza** | Panel analítico, moderación de usuarios/grupos/mensajes, palabras sensibles, reportes, bloqueos y control de tareas de IA |
 
-```mermaid
-flowchart LR
-    subgraph Clients
-        A[Flutter App]
-        B[Console Web]
-    end
-    A -->|HTTPS / WebSocket| G[im-gateway<br/>Gateway + RBAC]
-    B --> G
-    G --> AUTH[im-auth<br/>Auth]
-    G --> BIZ[im-business<br/>Business Logic]
-    G --> SOC[im-social<br/>Social / Moments]
-    G --> CON[im-console<br/>Admin API]
-    BIZ <-->|RocketMQ| CONN[im-connect<br/>Realtime Push]
-    BIZ --> DB[(MySQL / MongoDB / Redis)]
-    SOC --> DB
-    BIZ -.->|Internal key| AI[im-ai-service<br/>AI Assistant]
-    AI --> AIDB[(AI MongoDB)]
-```
+---
 
-## 🚀 Inicio rápido
+<a id="benchmarks"></a>
+## Benchmarks Verificados, Asistente IA y Cierre de Seguridad
 
-> 一键部署脚本已就绪（beta）——`sudo ./deploy/install.sh`（Docker / systemd 双模式，说明见中文或英文 README）。
+### 1. Resultados de Pruebas de Carga (Línea Base Congelada)
+
+> Entorno: ESXi de instancia única (1 `im-connect` + 1 `im-business`, broker RocketMQ único, generador de carga Go en dos nodos, payload de 256 bytes). Resultados válidos bajo estas condiciones.
+
+| Escenario | Métricas Medidas | Estabilidad y Consistencia |
+| :--- | :--- | :--- |
+| **Alto rendimiento 1:1 (5 min estables)** | **22,000 msg/s** subida · Ack P99 `255 / 231 ms` · Entrega P99 `274 / 253 ms` | Cero pérdidas, persistencia DB 1:1 |
+| **Conexiones persistentes** | **150,000** conexiones concurrentes en línea | `0` desconexiones anómalas |
+| **Tormenta de reconexión 50%** | 50,000 conexiones recuperadas en **40.2 s** | Recuperación estable sin efecto cascada |
+| **Resistencia de 30 minutos** | 10K msg/s durante 30 min (**18.3M** mensajes totales) | `Missing = 0`, persistencia 1:1 |
+| **Carga mixta intensiva** | 150K conn + 15K/s 1:1 (P99 `228 ms`); 150K conn + ~50K/s difusión grupal (P99 `495 ms`) | Cero caídas anómalas, persistencia 1:1 |
+
+### 2. RAG y Asistente de IA con Límites de Producción
+
+- **Separación Java / Python**: Java aplica autenticación, permisos de conversación/grupo y estado de negocio; Python (FastAPI) ejecuta modelos, recuperación y flujos asíncronos.
+- **Recuperación híbrida y reordenamiento**: **LangGraph** orquesta flujos multipaso y **Qdrant** combina **búsqueda vectorial + palabras clave con fusión RRF**, citando mensajes fuente y exigiendo confirmación humana para guardar tareas.
+- **Evaluación cuantitativa**: comparativa offline de 4 estrategias según calidad, latencia y coste de tokens.
+
+### 3. Auditoría de Seguridad Multi-Rol con IA
+
+- Mediante flujos multi-rol en OpenCode (`lead`, `fix-engineer`, `dynamic-tester`), se detectaron, corrigieron y re-verificaron **29 problemas de seguridad** en 6 rondas (autenticación, IDOR, suplantación de mensajes y endurecimiento de configuración).
+
+> **¿Quieres ver el proceso completo?** Las **17 rondas de pruebas de carga, los 29 casos de seguridad corregidos, la evaluación LangGraph/RAG y la metodología completa de ingeniería con IA** se detallan en [《驾驭存量项目：Claude Code+OpenCode实现AI全链路开发》](#book).
+
+---
+
+<a id="architecture"></a>
+## Arquitectura del Sistema y Puntos Clave del Código
+
+<p align="center">
+  <img src="./assets/readme/architecture.webp" width="100%" alt="Arquitectura completa de OkIM: clientes y generador Go a través de Nginx hacia im-gateway y Netty im-connect, microservicios Java 21, RocketMQ, almacenamiento multimodelo y motor Python LangGraph + Qdrant RAG">
+</p>
+
+| Reto de Ingeniería | Solución en OkIM | Código |
+| :--- | :--- | :--- |
+| **Entrega fiable y estado de lectura** | Doble ID (`clientMsgId` + `msgId`), acuses, reintentos y deduplicación atómica Redis Lua | [Protobuf](./xzll-im-server/im-common/src/main/proto/message_service.proto) · [SDK Core](./xzll-im-flutter-sdk/lib/src/core/xzll_im_client.dart) |
+| **Red inestable y reconexión** | SDK Flutter con máquina de estados, SQLite local y cola de reenvío automático | [Flutter SDK](./xzll-im-flutter-sdk/lib/src/) |
+| **Enrutamiento y control de picos** | Hash consistente en Nginx + Netty, reenvío gRPC entre nodos y RocketMQ asíncrono | [Connect](./xzll-im-server/im-connect/) · [Business](./xzll-im-server/im-business/) |
+| **Integración segura de IA** | Validación de permisos en Java + flujos LangGraph/Qdrant en Python/FastAPI | [AI Flows](./xzll-im-ai-service/app/flows/) · [AI Docs](./xzll-im-ai-service/README.md) |
+| **Verificación y despliegue rápido** | Shell + Docker Compose para 7 servicios Java, IA y middleware + tester en Go | [Deploy](./deploy/) · [Go Stress Test](./xzll-im-server/im-stress-test/) |
+
+---
+
+<a id="book"></a>
+## Libro Complementario: 《驾驭存量项目：Claude Code+OpenCode实现AI全链路开发》
+
+**《驾驭存量项目：Claude Code+OpenCode实现AI全链路开发》**  
+Tsinghua University Press · **13 capítulos + Apéndice A (296,000 caracteres chinos)** · **Previsto para finales de diciembre de 2026**
+
+| Bloques | Prácticas reales documentadas sobre este repositorio |
+| :--- | :--- |
+| **Cap. 1–4 · Comprensión y evidencia** | 6 principios de ingeniería IA, Skill/Hook/MCP/Subagent/Workflow, mapas de código y auditoría asistida por evidencia |
+| **Cap. 5–7 · SDD y entrega multiplataforma** | OpenSpec, permisos/lectura grupal, llamadas WebRTC/LiveKit y pulido continuo de Flutter y Vue |
+| **Cap. 8–10 · Carga, seguridad y CI/CD** | **17 rondas de pruebas de carga**, **auditoría de seguridad multi-rol (29 correcciones)** y GitLab CI/CD bajo tráfico continuo |
+| **Cap. 11–13 · IA en producto y método** | Fundamentos LLM/RAG/MCP/Agent, **asistente LangGraph + Qdrant RAG y evaluación**, más métricas de productividad |
+
+> El repositorio gratuito de materiales complementarios se abrirá junto con la publicación del libro.
+
+---
+
+<a id="quickstart"></a>
+## Inicio Rápido
 
 ```bash
-git clone --branch v2 https://github.com/598572/OkIM && cd OkIM
-sudo ./deploy/install.sh
-```
-bash
-# 1. Servidor (prepara antes el .env: Nacos/Redis/Mongo/claves internas — ver los compose)
-cd xzll-im-server
-docker compose up -d
-
-# 2. Servicio de IA
-cd xzll-im-ai-service
-cp .env.example .env   # introduce la configuración del modelo
-
-# 3. Cliente
-cd xzll-im-flutter-client
-flutter run
+git clone --branch v2 https://github.com/598572/OkIM.git
+cd OkIM
+# Despliegue completo en Linux x86_64 (Docker Compose v2, JDK 21, Maven 3.8+, 8 GB+ RAM)
+sudo ./deploy/install.sh --mode docker
 ```
 
-## 🗺️ Hoja de ruta
+Espejo Gitee: `git clone --branch v2 https://gitee.com/xzll-gitee/OkIM.git`
 
-- [x] consolidación en monorepo + README en seis idiomas
-- [x] despliegue con un comando `deploy/install.sh` (modos Docker / systemd)
-- [x] verificación de cadena completa en un host Linux (registro / login / amigos / mensaje desde dispositivo real ✓)
-- [ ] capturas de pantalla reales y GIFs de demostración
-- [ ] uniapp SDK
-- [ ] documentación completa en inglés
+```bash
+# Comprobar servicios y entrada unificada en puerto 8090 (HTTP + WS)
+sudo docker compose -p okim --env-file deploy/.env -f deploy/docker-compose.okim.yml ps
+curl -X POST http://127.0.0.1:8090/im-auth/verify/code/send \
+  -H 'Content-Type: application/json' -d '{"phone":"13800000000"}'
 
-## 📜 Historia
+# Compilar Android App (Dart SDK >=3.9.0 <4.0.0)
+cd xzll-im-flutter-client && flutter pub get
+flutter build apk --dart-define=ENVIRONMENT=dev \
+  --dart-define=HOST=192.168.1.100 --dart-define=HTTP_PORT=8090 --dart-define=WS_PORT=8090
+```
 
-Comenzó en mayo de 2024, programado a mano durante año y medio; en 2025 el proyecto calló en una fase de «está terminado, ¿y ahora qué?»; a comienzos de 2026 abrazó la colaboración con IA y, mientras se escribía el libro, se reconstruyó como microservicios + asistente de IA; en octubre de 2026 se completó el manuscrito y se proporcionó el código complementario como OkIM. **Historia completa: [STORY.md](./STORY.md)** (en chino).
+<details>
+<summary><strong>Conectar un LLM real y gestión operativa</strong></summary>
 
-## 🤝 Contribuir
+Configura `AI_CHAT_PROVIDER=openai_compat`, `AI_CHAT_BASE_URL`, `AI_CHAT_API_KEY` y `AI_CHAT_MODEL` en `deploy/.env` y recrea `okim-ai`. Consulta [`xzll-im-ai-service/README.md`](./xzll-im-ai-service/README.md) y [`deploy/env.example`](./deploy/env.example).
 
-Issues y PRs son bienvenidos. Asegúrate de que `flutter analyze` / `mvn test` pasen antes de enviar; para cambios de arquitectura o protocolo, abre primero un issue.
+</details>
 
-## ⭐ Historial de estrellas
+---
 
-[![Star History Chart](https://api.star-history.com/svg?repos=598572/OkIM&type=Date)](https://star-history.com/#598572/OkIM&Date)
+<a id="source-map"></a>
+## Mapa de Código
 
-## 📮 Comunidad y recursos
+| Módulo | Responsabilidades | Tecnologías |
+| :--- | :--- | :--- |
+| [`xzll-im-server`](./xzll-im-server/) | Gateway, auth, connect, business, social, console, sync y tester Go | Java 21, Spring Cloud, Netty, gRPC, RocketMQ, MySQL, MongoDB, Redis |
+| [`xzll-im-flutter-sdk`](./xzll-im-flutter-sdk/) | Protocolo, conexiones, SQLite local, reconexión y acuses | Dart, Protobuf, SQLite |
+| [`xzll-im-flutter-client`](./xzll-im-flutter-client/) | Chat, Momentos, llamadas y UI del asistente IA | Flutter, GetX |
+| [`xzll-im-console-web`](./xzll-im-console-web/) | Consola de administración y moderación | Vue 3, Vite, Element Plus |
+| [`xzll-im-ai-service`](./xzll-im-ai-service/) | Modelos, recuperación híbrida, orquestación y evaluación | Python, FastAPI, LangGraph, Qdrant, MongoDB |
 
-- 💬 **Cuenta oficial de WeChat**: 蝎子莱莱爱打怪
-- 📝 **Artículos técnicos**: [Juejin (掘金)](https://juejin.cn/user/1239904847403927/posts) (serie de deep-dives de IM + prácticas de colaboración con IA, en chino)
-- 📖 **Libro complementario** (Editorial de la Universidad de Tsinghua, en chino): 13 capítulos desde el diseño de protocolos hasta chats, audio/vídeo, auditoría de seguridad, pruebas de carga y el asistente de IA
+> Antiguamente llamado `xzll-im`; conoce toda la historia en [STORY.md](./STORY.md).
 
-## 📄 Licencia
+---
 
-Este proyecto utiliza la licencia de aprendizaje comunitario de OkIM: uso gratuito para aprendizaje, enseñanza, investigación y experimentos no comerciales. El uso comercial del material cubierto requiere autorización previa por escrito. Consulte LICENSE y NOTICE.md para los materiales de terceros. Contacto: WeChat h15230853779.
+## Comunidad, Contribuciones y Licencia
+
+- **Columnas técnicas y debate IM**: Knowledge Planet [**「蝎子莱莱爱打怪·AI与IM学习」**](https://t.zsxq.com/Vvopc) — serie continua de **arquitectura IM distribuida**, ingeniería de IA y **temas dedicados a dudas sobre IM**. Artículos públicos en WeChat (`蝎子莱莱爱打怪`) y [Juejin](https://juejin.cn/user/1239904847403927/posts). WeChat del autor: `h15230853779` (agrégame también para unirte al grupo técnico de discusión).
+- **Guía Open-Source Complementaria**: [xzll-allin-ai](https://github.com/598572/xzll-allin-ai) (12 áreas, 150+ guías prácticas).
+- **Contribución y Licencia**: [Issues](https://github.com/598572/OkIM/issues) y [PRs](https://github.com/598572/OkIM/pulls) bienvenidos. Publicado bajo la [Licencia de Aprendizaje Comunitario OkIM](./LICENSE) (gratuita para aprendizaje e investigación no comercial; uso comercial sujeto a autorización escrita). Ver [NOTICE.md](./NOTICE.md).
+
+<details>
+<summary>Escanea en WeChat para unirte a Knowledge Planet「蝎子莱莱爱打怪·AI与IM学习」</summary>
+<br />
+<p align="left">
+  <a href="https://t.zsxq.com/Vvopc">
+    <img src="./assets/readme/zsxq-qr.jpg" width="180" alt="Código QR de Knowledge Planet: 蝎子莱莱爱打怪·AI与IM学习">
+  </a>
+</p>
+</details>
